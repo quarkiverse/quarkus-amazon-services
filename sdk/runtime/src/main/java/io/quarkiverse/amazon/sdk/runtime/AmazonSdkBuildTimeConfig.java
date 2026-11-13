@@ -3,11 +3,11 @@ package io.quarkiverse.amazon.sdk.runtime;
 import java.util.Map;
 import java.util.Optional;
 
-import io.quarkiverse.amazon.common.runtime.DevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig.AwsStack;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkus.runtime.annotations.ConfigDocMapKey;
+import io.quarkus.runtime.annotations.ConfigDocSection;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
@@ -22,13 +22,31 @@ public interface AmazonSdkBuildTimeConfig extends HasSdkBuildTimeConfig, HasTran
         return "aws";
     }
 
-    /** Default Dev Services settings for generic clients. */
-    DevServicesBuildTimeConfig devservices();
+    /** Dev Services configurations */
+    @ConfigDocSection
+    GenericDevServicesConfig devservices();
 
     /** Named client Dev Services overrides. */
     @WithParentName
     @ConfigDocMapKey("client-name")
     Map<String, NamedClientBuildTimeConfig> clients();
+
+    /** Dev Services settings of generic clients; their provider is {@code quarkus.aws.devservices.provider}. */
+    @ConfigGroup
+    interface GenericDevServicesConfig {
+        /**
+         * If a local AWS stack should be used. (default to true)
+         *
+         * If this is true and endpoint-override is not configured then a local AWS stack
+         * will be started and will be used instead of the given configuration.
+         */
+        Optional<Boolean> enabled();
+
+        /**
+         * Generic properties that are pass for additional container configuration.
+         */
+        Map<String, String> containerProperties();
+    }
 
     @ConfigGroup
     interface NamedClientBuildTimeConfig {

@@ -13,9 +13,20 @@
     "signingName":"fake",
     "targetPrefix":"Fake_20260101",
     "uid":"fake-2026-01-01",
-    "auth":["aws.auth#sigv4"]
+    "auth":["aws.auth#sigv4","aws.auth#sigv4a"]
   },
   "operations":{
+    "DescribeEndpoints":{
+      "name":"DescribeEndpoints",
+      "http":{
+        "method":"POST",
+        "requestUri":"/"
+      },
+      "input":{"shape":"DescribeEndpointsRequest"},
+      "output":{"shape":"DescribeEndpointsResponse"},
+      "documentation":"<p>Returns the endpoints used by endpoint discovery.</p>",
+      "endpointoperation":true
+    },
     "ListThings":{
       "name":"ListThings",
       "http":{
@@ -24,10 +35,35 @@
       },
       "input":{"shape":"ListThingsRequest"},
       "output":{"shape":"ListThingsResponse"},
-      "documentation":"<p>Lists the things.</p>"
+      "documentation":"<p>Lists the things.</p>",
+      "endpointdiscovery":{}
     }
   },
   "shapes":{
+    "DescribeEndpointsRequest":{
+      "type":"structure",
+      "members":{}
+    },
+    "DescribeEndpointsResponse":{
+      "type":"structure",
+      "required":["Endpoints"],
+      "members":{
+        "Endpoints":{"shape":"Endpoints"}
+      }
+    },
+    "Endpoint":{
+      "type":"structure",
+      "required":["Address","CachePeriodInMinutes"],
+      "members":{
+        "Address":{"shape":"String"},
+        "CachePeriodInMinutes":{"shape":"Long"}
+      }
+    },
+    "Endpoints":{
+      "type":"list",
+      "member":{"shape":"Endpoint"}
+    },
+    "Long":{"type":"long"},
     "ListThingsRequest":{
       "type":"structure",
       "members":{
@@ -50,6 +86,12 @@
     "StringList":{
       "type":"list",
       "member":{"shape":"String"}
+    }
+  },
+  "clientContextParams":{
+    "ServiceType":{
+      "documentation":"The service endpoint type.",
+      "type":"string"
     }
   },
   "documentation":"<p>A fake service used to test the behaviour shared by all the Quarkus Amazon Services extensions.</p>"

@@ -285,6 +285,22 @@ echo "#### Tests init completed"
 
 Some extensions support additional configuration to be applied at startup. Refer to the extension documentation.
 
-== Global DevServices Configuration Reference
+== Dev Services Configuration Reference
 
-include::./includes/quarkus-amazon_quarkus.aws.adoc[]
+include::./includes/quarkus-amazon-devservices.adoc[]
+
+=== Floci
+
+include::./includes/quarkus-amazon-devservices-floci.adoc[]
+
+=== LocalStack
+
+include::./includes/quarkus-amazon-devservices-localstack.adoc[]
+
+=== MiniStack
+
+include::./includes/quarkus-amazon-devservices-ministack.adoc[]
+
+=== Moto
+
+include::./includes/quarkus-amazon-devservices-moto.adoc[]

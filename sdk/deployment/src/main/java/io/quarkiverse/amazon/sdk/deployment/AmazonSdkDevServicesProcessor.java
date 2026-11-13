@@ -45,7 +45,7 @@ public class AmazonSdkDevServicesProcessor {
 
     static List<DevServicesAwsStackProviderBuildItem> providers(String service, List<String> clients,
             AmazonSdkBuildTimeConfig config, GlobalDevServicesBuildTimeConfig globalConfig, Config properties) {
-        AwsStack defaultProvider = config.devservices().provider().orElse(globalConfig.provider());
+        AwsStack defaultProvider = globalConfig.provider();
         Map<AwsStack, List<String>> groups = clients.stream().collect(Collectors.groupingBy(name -> {
             var named = config.clients().get(name);
             return named == null ? defaultProvider : named.devservices().provider().orElse(defaultProvider);
@@ -62,7 +62,7 @@ public class AmazonSdkDevServicesProcessor {
         return result;
     }
 
-    private record StackSettings(Optional<Boolean> enabled, Map<String, String> containerProperties,
+    record StackSettings(Optional<Boolean> enabled, Map<String, String> containerProperties,
             Optional<AwsStack> provider) implements DevServicesBuildTimeConfig {
     }
 

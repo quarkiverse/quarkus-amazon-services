@@ -624,3 +624,7 @@ include::../includes/quarkus-amazon-{extension-name}.adoc[]
 ifdef::extra-config-reference[]
 include::../includes/quarkus-amazon-{extra-config-reference}.adoc[]
 endif::[]
+
+ifdef::generic-extension[]
+include::../includes/quarkus-amazon-clients.adoc[]
+endif::[]

@@ -2,6 +2,7 @@ package io.quarkiverse.amazon.common.runtime;
 
 import java.util.Optional;
 
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -9,6 +10,7 @@ import io.smallrye.config.WithDefault;
 
 @ConfigMapping(prefix = "quarkus.aws.devservices.ministack")
 @ConfigRoot(phase = ConfigPhase.BUILD_AND_RUN_TIME_FIXED)
+@ConfigDocFilename("quarkus-amazon-devservices-ministack.adoc")
 public interface MiniStackDevServicesBuildTimeConfig extends AwsStackDevServicesBuildTimeConfig {
     /**
      * The MiniStack container image to use.

@@ -7,6 +7,10 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
+h|[[quarkus-amazon-account_section_quarkus-account]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account[AWS SDK client configurations]##
+h|Type
+h|Default
+
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-interceptors]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-interceptors[`+++quarkus.account.interceptors+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.interceptors+++[]
@@ -50,117 +54,6 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true when quarkus-opentelemetry is present, false otherwise+++`
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-sync-client-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-type[`+++quarkus.account.sync-client.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.sync-client.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Type of the sync HTTP client implementation
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`url`, `apache`, `apache5`, `aws-crt`
-|`+++url+++`
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-async-client-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-type[`+++quarkus.account.async-client.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Type of the async HTTP client implementation
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`netty`, `aws-crt`
-|`+++netty+++`
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-enabled[`+++quarkus.account.devservices.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.devservices.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-container-properties-container-properties[`+++quarkus.account.devservices.container-properties."container-properties"+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.devservices.container-properties."container-properties"+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Generic properties that are pass for additional container configuration.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
-endif::add-copy-button-to-env-var[]
---
-|Map<String,String>
-|
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-provider]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-provider[`+++quarkus.account.devservices.provider+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.devservices.provider+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto"
-
-This allows per-service override of the global stack selection.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_PROVIDER+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_PROVIDER+++`
-endif::add-copy-button-to-env-var[]
---
-a|`floci`, `localstack`, `ministack`, `moto`
-|
-
-h|[[quarkus-amazon-account_section_quarkus-account]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account[AWS SDK client configurations]##
-h|Type
-h|Default
 
 a| [[quarkus-amazon-account_quarkus-account-endpoint-override]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-endpoint-override[`+++quarkus.account.endpoint-override+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -248,6 +141,460 @@ endif::add-copy-button-to-env-var[]
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
 |
 
+a| [[quarkus-amazon-account_quarkus-account-headers-header-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-headers-header-name[`+++quarkus.account.headers."header-name"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.headers."header-name"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".headers."header-name"+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".headers."header-name"+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Additional HTTP headers. A higher-priority header replaces all values of the same header.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_HEADERS__HEADER_NAME_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_HEADERS__HEADER_NAME_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,List<String>>
+|
+
+a| [[quarkus-amazon-account_quarkus-account-app-id]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-app-id[`+++quarkus.account.app-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.app-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".app-id+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".app-id+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Application identifier appended to the SDK user agent.
+
+If absent, the SDK resolves it from `AWS_SDK_UA_APP_ID`, then the profile's `sdk_ua_app_id`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_APP_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_APP_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-default-profile-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-default-profile-name[`+++quarkus.account.default-profile-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.default-profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".default-profile-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".default-profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+SDK profile name, independent of the credentials provider's profile name.
+
+If absent, the SDK resolves it from `AWS_PROFILE`, then `default`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEFAULT_PROFILE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_DEFAULT_PROFILE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-compression-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-compression-enabled[`+++quarkus.account.compression.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.compression.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".compression.enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".compression.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Enable request compression where supported by the operation.
+
+If absent, the SDK resolves it from `AWS_DISABLE_REQUEST_COMPRESSION`, then the profile's `disable_request_compression`, then enables compression.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_COMPRESSION_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_COMPRESSION_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-account_quarkus-account-compression-minimum-threshold-in-bytes]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-compression-minimum-threshold-in-bytes[`+++quarkus.account.compression.minimum-threshold-in-bytes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.compression.minimum-threshold-in-bytes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".compression.minimum-threshold-in-bytes+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".compression.minimum-threshold-in-bytes+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Minimum request size for compression, in bytes (0 through 10485760).
+
+If absent, the SDK resolves it from `AWS_REQUEST_MIN_COMPRESSION_SIZE_BYTES`, then the profile's `request_min_compression_size_bytes`, then `10240`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_COMPRESSION_MINIMUM_THRESHOLD_IN_BYTES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_COMPRESSION_MINIMUM_THRESHOLD_IN_BYTES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-mode]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-mode[`+++quarkus.account.retry.mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.mode+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.mode+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Retry mode. Legacy adaptive supports mode selection only, not tuning.
+
+If absent, the SDK resolves it from `AWS_RETRY_MODE`, then the profile's `retry_mode`, then `defaults-mode` (standard for every mode except legacy), then `legacy`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`legacy`, `standard`, `adaptive`, `adaptive-v2`
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-max-attempts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-max-attempts[`+++quarkus.account.retry.max-attempts+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.max-attempts+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.max-attempts+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.max-attempts+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Maximum attempts, including the initial request; must be at least one.
+
+If absent, the SDK resolves it from `AWS_MAX_ATTEMPTS`, then the profile's `max_attempts`, then 3 (standard and adaptive) or 4 (legacy).
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_MAX_ATTEMPTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_MAX_ATTEMPTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-circuit-breaker-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-circuit-breaker-enabled[`+++quarkus.account.retry.circuit-breaker-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.circuit-breaker-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.circuit-breaker-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.circuit-breaker-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Circuit breaker for standard and legacy modes; not supported by adaptive modes.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_CIRCUIT_BREAKER_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_CIRCUIT_BREAKER_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-retry-backoff-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-backoff-type[`+++quarkus.account.retry.backoff.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.backoff.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.backoff.type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.backoff.type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Built-in backoff type; exponential full jitter when a delay is configured without a type.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_BACKOFF_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_BACKOFF_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`immediate`, `fixed`, `fixed-without-jitter`, `exponential`, `exponential-half-jitter`, `exponential-without-jitter`
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-backoff-base-delay]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-backoff-base-delay[`+++quarkus.account.retry.backoff.base-delay+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.backoff.base-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.backoff.base-delay+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.backoff.base-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Base delay; defaults to 100ms (normal) or 1s (throttling) when configured. Jittered backoffs require at least 1ms.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_BACKOFF_BASE_DELAY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_BACKOFF_BASE_DELAY+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-backoff-max-delay]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-backoff-max-delay[`+++quarkus.account.retry.backoff.max-delay+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.backoff.max-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.backoff.max-delay+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.backoff.max-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Maximum exponential delay; defaults to 20s when configured and must be at least 1ms.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_BACKOFF_MAX_DELAY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_BACKOFF_MAX_DELAY+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-throttling-backoff-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-throttling-backoff-type[`+++quarkus.account.retry.throttling-backoff.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.throttling-backoff.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.throttling-backoff.type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.throttling-backoff.type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Built-in backoff type; exponential full jitter when a delay is configured without a type.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`immediate`, `fixed`, `fixed-without-jitter`, `exponential`, `exponential-half-jitter`, `exponential-without-jitter`
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-throttling-backoff-base-delay]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-throttling-backoff-base-delay[`+++quarkus.account.retry.throttling-backoff.base-delay+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.throttling-backoff.base-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.throttling-backoff.base-delay+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.throttling-backoff.base-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Base delay; defaults to 100ms (normal) or 1s (throttling) when configured. Jittered backoffs require at least 1ms.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_BASE_DELAY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_BASE_DELAY+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-retry-throttling-backoff-max-delay]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-retry-throttling-backoff-max-delay[`+++quarkus.account.retry.throttling-backoff.max-delay+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.retry.throttling-backoff.max-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".retry.throttling-backoff.max-delay+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".retry.throttling-backoff.max-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Maximum exponential delay; defaults to 20s when configured and must be at least 1ms.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_MAX_DELAY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_RETRY_THROTTLING_BACKOFF_MAX_DELAY+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-advanced-user-agent-prefix]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-advanced-user-agent-prefix[`+++quarkus.account.advanced.user-agent-prefix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.advanced.user-agent-prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".advanced.user-agent-prefix+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".advanced.user-agent-prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Prefix added to the SDK user agent.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ADVANCED_USER_AGENT_PREFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ADVANCED_USER_AGENT_PREFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-advanced-user-agent-suffix]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-advanced-user-agent-suffix[`+++quarkus.account.advanced.user-agent-suffix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.advanced.user-agent-suffix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".advanced.user-agent-suffix+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".advanced.user-agent-suffix+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Suffix added to the SDK user agent.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ADVANCED_USER_AGENT_SUFFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ADVANCED_USER_AGENT_SUFFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-advanced-disable-host-prefix-injection]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-advanced-disable-host-prefix-injection[`+++quarkus.account.advanced.disable-host-prefix-injection+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.advanced.disable-host-prefix-injection+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".advanced.disable-host-prefix-injection+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".advanced.disable-host-prefix-injection+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Disable endpoint host-prefix injection.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ADVANCED_DISABLE_HOST_PREFIX_INJECTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ADVANCED_DISABLE_HOST_PREFIX_INJECTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
 a| [[quarkus-amazon-account_quarkus-account-advanced-use-quarkus-scheduled-executor-service]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-advanced-use-quarkus-scheduled-executor-service[`+++quarkus.account.advanced.use-quarkus-scheduled-executor-service+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.advanced.use-quarkus-scheduled-executor-service+++[]
@@ -277,422 +624,30 @@ endif::add-copy-button-to-env-var[]
 |`+++true+++`
 
 
-h|[[quarkus-amazon-account_section_quarkus-account-aws]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account-aws[AWS services configurations]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-region]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-region[`+++quarkus.account.aws.region+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.region+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.region+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.region+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-An Amazon Web Services region that hosts the given service.
-
-It overrides region provider chain with static value of
-region with which the service client should communicate.
-
-If not set, region is retrieved via the default providers chain in the following order:
-
-* `aws.region` system property
-* `region` property from the profile file
-* Instance profile file
-
-See `software.amazon.awssdk.regions.Region` for available regions.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_REGION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_REGION+++`
-endif::add-copy-button-to-env-var[]
---
-|Region
-|
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-type[`+++quarkus.account.aws.credentials.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.type+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.type+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Configure the credentials provider that should be used to authenticate with AWS.
-
-Available values:
-
-* `default` - the provider will attempt to identify the credentials automatically using the following checks:
-** Java System Properties - `aws.accessKeyId` and `aws.secretAccessKey`
-** Environment Variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
-** Credential profiles file at the default location (`~/.aws/credentials`) shared by all AWS SDKs and the AWS CLI
-** Credentials delivered through the Amazon EC2 container service if `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` environment variable is set and security manager has permission to access the variable.
-** Instance profile credentials delivered through the Amazon EC2 metadata service
-* `static` - the provider that uses the access key and secret access key specified in the `static-provider` section of the config.
-* `system-property` - it loads credentials from the `aws.accessKeyId`, `aws.secretAccessKey` and `aws.sessionToken` system properties.
-* `env-variable` - it loads credentials from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables.
-* `profile` - credentials are based on AWS configuration profiles. This loads credentials from
-              a http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-started.html[profile file],
-              allowing you to share multiple sets of AWS security credentials between different tools like the AWS SDK for Java and the AWS CLI.
-* `container` - It loads credentials from a local metadata service. Containers currently supported by the AWS SDK are
-                **Amazon Elastic Container Service (ECS)** and **AWS Greengrass**
-* `instance-profile` - It loads credentials from the Amazon EC2 Instance Metadata Service.
-* `process` - Credentials are loaded from an external process. This is used to support the credential_process setting in the profile
-              credentials file. See https://docs.aws.amazon.com/cli/latest/topic/config-vars.html#sourcing-credentials-from-external-processes[Sourcing Credentials From External Processes]
-              for more information.
-* `custom` - Credentials are loaded from a registered bean of type `AwsCredentialsProvider` matching the specified name.
-* `anonymous` - It always returns anonymous AWS credentials. Anonymous AWS credentials result in un-authenticated requests and will
-                fail unless the resource or API's policy has been configured to specifically allow anonymous access.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`default`, `static`, `system-property`, `env-variable`, `profile`, `container`, `instance-profile`, `process`, `custom`, `anonymous`
-|`+++default+++`
-
-h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-default-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-default-provider[Default credentials provider configuration]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.default-provider.async-credential-update-enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.default-provider.async-credential-update-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.default-provider.async-credential-update-enabled+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.default-provider.async-credential-update-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Whether this provider should fetch credentials asynchronously in the background.
-
-If this is `true`, threads are less likely to block, but additional resources are used to maintain the provider.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-reuse-last-provider-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-reuse-last-provider-enabled[`+++quarkus.account.aws.credentials.default-provider.reuse-last-provider-enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.default-provider.reuse-last-provider-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.default-provider.reuse-last-provider-enabled+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.default-provider.reuse-last-provider-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Whether the provider should reuse the last successful credentials provider in the chain.
-
-Reusing the last successful credentials provider will typically return credentials faster than searching through the chain.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_REUSE_LAST_PROVIDER_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_REUSE_LAST_PROVIDER_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
-
-
-h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-static-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-static-provider[Static credentials provider configuration]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-access-key-id]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-access-key-id[`+++quarkus.account.aws.credentials.static-provider.access-key-id+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.access-key-id+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.static-provider.access-key-id+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.access-key-id+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-AWS Access key id
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-secret-access-key]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-secret-access-key[`+++quarkus.account.aws.credentials.static-provider.secret-access-key+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.secret-access-key+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.static-provider.secret-access-key+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.secret-access-key+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-AWS Secret access key
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-session-token]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-session-token[`+++quarkus.account.aws.credentials.static-provider.session-token+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.session-token+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.static-provider.session-token+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.session-token+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-AWS Session token
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SESSION_TOKEN+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SESSION_TOKEN+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-
-h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-profile-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-profile-provider[AWS Profile credentials provider configuration]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-profile-provider-profile-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-profile-provider-profile-name[`+++quarkus.account.aws.credentials.profile-provider.profile-name+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.profile-provider.profile-name+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.profile-provider.profile-name+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.profile-provider.profile-name+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-The name of the profile that should be used by this credentials provider.
-
-If not specified, the value in `AWS_PROFILE` environment variable or `aws.profile` system property is used and defaults to `default` name.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROFILE_PROVIDER_PROFILE_NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROFILE_PROVIDER_PROFILE_NAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-
-h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-process-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-process-provider[Process credentials provider configuration]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.process-provider.async-credential-update-enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.async-credential-update-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.process-provider.async-credential-update-enabled+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.async-credential-update-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Whether the provider should fetch credentials asynchronously in the background.
-
-If this is true, threads are less likely to block when credentials are loaded, but additional resources are used to maintain the provider.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-credential-refresh-threshold]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-credential-refresh-threshold[`+++quarkus.account.aws.credentials.process-provider.credential-refresh-threshold+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.credential-refresh-threshold+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.process-provider.credential-refresh-threshold+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.credential-refresh-threshold+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-The amount of time between when the credentials expire and when the credentials should start to be refreshed.
-
-This allows the credentials to be refreshed ++*++before++*++ they are reported to expire.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_CREDENTIAL_REFRESH_THRESHOLD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_CREDENTIAL_REFRESH_THRESHOLD+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|`+++15S+++`
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-process-output-limit]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-process-output-limit[`+++quarkus.account.aws.credentials.process-provider.process-output-limit+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.process-output-limit+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.process-provider.process-output-limit+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.process-output-limit+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-The maximum size of the output that can be returned by the external process before an exception is raised.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_PROCESS_OUTPUT_LIMIT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_PROCESS_OUTPUT_LIMIT+++`
-endif::add-copy-button-to-env-var[]
---
-|MemorySize link:#memory-size-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the MemorySize format]]
-|`+++1M+++`
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-command]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-command[`+++quarkus.account.aws.credentials.process-provider.command+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.command+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.process-provider.command+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.command+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-The command that should be executed to retrieve credentials. Command and parameters are seperated list entries.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_COMMAND+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_COMMAND+++`
-endif::add-copy-button-to-env-var[]
---
-|list of string
-|
-
-
-h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-custom-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-custom-provider[Custom credentials provider configuration]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-aws-credentials-custom-provider-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-custom-provider-name[`+++quarkus.account.aws.credentials.custom-provider.name+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.aws.credentials.custom-provider.name+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.account."client-name".aws.credentials.custom-provider.name+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account."client-name".aws.credentials.custom-provider.name+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-The name of custom AwsCredentialsProvider bean.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CUSTOM_PROVIDER_NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CUSTOM_PROVIDER_NAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-
-
 h|[[quarkus-amazon-account_section_quarkus-account-sync-client]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account-sync-client[Sync HTTP transport configurations]##
 h|Type
 h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-sync-client-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-type[`+++quarkus.account.sync-client.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Type of the sync HTTP client implementation
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`url`, `apache`, `apache5`, `aws-crt`
+|`+++url+++`
 
 a| [[quarkus-amazon-account_quarkus-account-sync-client-connection-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-connection-timeout[`+++quarkus.account.sync-client.connection-timeout+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -723,7 +678,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The amount of time to wait for data to be transferred over an established, open connection before the connection is timed out.
+The amount of time to wait for data to be transferred over an established, open connection before the connection is timed out. Applies to Apache and URLConnection; the CRT transport does not support a socket timeout.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -928,6 +883,27 @@ h|[[quarkus-amazon-account_section_quarkus-account-sync-client-apache]] [.sectio
 h|Type
 h|Default
 
+a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-local-address]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-local-address[`+++quarkus.account.sync-client.apache.local-address+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.apache.local-address+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Local network address to bind outgoing connections to.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_LOCAL_ADDRESS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_LOCAL_ADDRESS+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/InetAddress.html[InetAddress]
+|
+
 a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-connection-acquisition-timeout[`+++quarkus.account.sync-client.apache.connection-acquisition-timeout+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.sync-client.apache.connection-acquisition-timeout+++[]
@@ -989,7 +965,7 @@ Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_CONNECTION_TIME_TO_
 endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|
+|`+++0S+++`
 
 a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-max-connections]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-max-connections[`+++quarkus.account.sync-client.apache.max-connections+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -1123,6 +1099,69 @@ endif::add-copy-button-to-env-var[]
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
 |
 
+a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-scheme[`+++quarkus.account.sync-client.apache.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.apache.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++http+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-use-system-property-values[`+++quarkus.account.sync-client.apache.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.apache.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-use-environment-variable-values[`+++quarkus.account.sync-client.apache.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.apache.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
 a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-username]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-username[`+++quarkus.account.sync-client.apache.proxy.username+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.sync-client.apache.proxy.username+++[]
@@ -1226,7 +1265,7 @@ Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_APACHE_PROXY_PREEMPTIVE_BA
 endif::add-copy-button-to-env-var[]
 --
 |boolean
-|
+|`+++false+++`
 
 a| [[quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-apache-proxy-non-proxy-hosts[`+++quarkus.account.sync-client.apache.proxy.non-proxy-hosts+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -1262,7 +1301,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The maximum amount of time that a connection should be allowed to remain open while idle.
+The maximum amount of time that a connection should be allowed to remain open while idle. For async CRT clients an explicit value overrides `async-client.connection-max-idle-time`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1283,7 +1322,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The maximum number of allowed concurrent requests.
+The maximum number of allowed concurrent requests. For async CRT clients an explicit value overrides `async-client.max-concurrency`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1316,6 +1355,153 @@ endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
 |`+++10S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-read-buffer-size-in-bytes]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-read-buffer-size-in-bytes[`+++quarkus.account.sync-client.crt.read-buffer-size-in-bytes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.read-buffer-size-in-bytes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Read buffer size in bytes.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_READ_BUFFER_SIZE_IN_BYTES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_READ_BUFFER_SIZE_IN_BYTES+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|`+++16777216+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-num-event-loop-threads]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-num-event-loop-threads[`+++quarkus.account.sync-client.crt.num-event-loop-threads+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.num-event-loop-threads+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Number of CRT event-loop threads. Must be greater than one. Unset retains the SDK default.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_NUM_EVENT_LOOP_THREADS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_NUM_EVENT_LOOP_THREADS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-tls-negotiation-timeout[`+++quarkus.account.sync-client.crt.tls-negotiation-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.tls-negotiation-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Maximum time allowed for the TLS handshake.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++10S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-post-quantum-tls-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-post-quantum-tls-enabled[`+++quarkus.account.sync-client.crt.post-quantum-tls-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.post-quantum-tls-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to enable post-quantum TLS.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_POST_QUANTUM_TLS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_POST_QUANTUM_TLS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-min-tls-version]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-min-tls-version[`+++quarkus.account.sync-client.crt.min-tls-version+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.min-tls-version+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Minimum TLS version.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_MIN_TLS_VERSION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_MIN_TLS_VERSION+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`tls-1-3`, `system-default`
+|`+++system-default+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-connection-health-configuration-minimum-throughput-in-bps]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-connection-health-configuration-minimum-throughput-in-bps[`+++quarkus.account.sync-client.crt.connection-health-configuration.minimum-throughput-in-bps+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.connection-health-configuration.minimum-throughput-in-bps+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Minimum connection throughput in bytes per second. Must be non-negative and set together with the timeout.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_IN_BPS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_IN_BPS+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-connection-health-configuration-minimum-throughput-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-connection-health-configuration-minimum-throughput-timeout[`+++quarkus.account.sync-client.crt.connection-health-configuration.minimum-throughput-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.connection-health-configuration.minimum-throughput-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long throughput may remain below the minimum before closing the connection. Must be at least two seconds and set together with the throughput. CRT truncates fractional seconds.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
 
 a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-enabled[`+++quarkus.account.sync-client.crt.proxy.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -1403,6 +1589,90 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-non-proxy-hosts[`+++quarkus.account.sync-client.crt.proxy.non-proxy-hosts+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.proxy.non-proxy-hosts+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Hosts accessible without the proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_NON_PROXY_HOSTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_NON_PROXY_HOSTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-scheme[`+++quarkus.account.sync-client.crt.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-use-system-property-values[`+++quarkus.account.sync-client.crt.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-proxy-use-environment-variable-values[`+++quarkus.account.sync-client.crt.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.crt.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_CRT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
 a| [[quarkus-amazon-account_quarkus-account-sync-client-crt-tcp-keep-alive-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-crt-tcp-keep-alive-enabled[`+++quarkus.account.sync-client.crt.tcp-keep-alive.enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.sync-client.crt.tcp-keep-alive.enabled+++[]
@@ -1488,10 +1758,204 @@ endif::add-copy-button-to-env-var[]
 |`+++9+++`
 
 
+h|[[quarkus-amazon-account_section_quarkus-account-sync-client-url-connection]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-sync-client-url-connection[URLConnection HTTP client specific configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-enabled[`+++quarkus.account.sync-client.url-connection.proxy.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Enable HTTP proxy configuration, including SDK system-property and environment lookup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-endpoint]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-endpoint[`+++quarkus.account.sync-client.url-connection.proxy.endpoint+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy endpoint, containing only a scheme, host and optional port.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_ENDPOINT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_ENDPOINT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-username]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-username[`+++quarkus.account.sync-client.url-connection.proxy.username+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.username+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy username.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USERNAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USERNAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-password]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-password[`+++quarkus.account.sync-client.url-connection.proxy.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy password.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-non-proxy-hosts[`+++quarkus.account.sync-client.url-connection.proxy.non-proxy-hosts+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.non-proxy-hosts+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Hosts accessible without the proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_NON_PROXY_HOSTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_NON_PROXY_HOSTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-scheme[`+++quarkus.account.sync-client.url-connection.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++http+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-use-system-property-values[`+++quarkus.account.sync-client.url-connection.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-sync-client-url-connection-proxy-use-environment-variable-values[`+++quarkus.account.sync-client.url-connection.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.sync-client.url-connection.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_SYNC_CLIENT_URL_CONNECTION_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+
 
 h|[[quarkus-amazon-account_section_quarkus-account-async-client]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account-async-client[Async HTTP transport configurations]##
 h|Type
 h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-async-client-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-type[`+++quarkus.account.async-client.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Type of the async HTTP client implementation
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`netty`, `aws-crt`
+|`+++netty+++`
 
 a| [[quarkus-amazon-account_quarkus-account-async-client-max-concurrency]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-max-concurrency[`+++quarkus.account.async-client.max-concurrency+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -1614,7 +2078,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The amount of time to wait when acquiring a connection from the pool before giving up and timing out.
+The amount of time to wait when acquiring a connection from the pool before giving up and timing out. For CRT use `crt.connection-acquisition-timeout`, whose SDK default is retained when unset.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1646,7 +2110,7 @@ Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CONNECTION_TIME_TO_LIVE++
 endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|
+|`+++0S+++`
 
 a| [[quarkus-amazon-account_quarkus-account-async-client-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-connection-max-idle-time[`+++quarkus.account.async-client.connection-max-idle-time+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -1715,244 +2179,6 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++false+++`
 
-h|[[quarkus-amazon-account_section_quarkus-account-async-client-crt]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-async-client-crt[AWS CRT-based HTTP client specific configurations]##
-h|Type
-h|Default
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-max-idle-time[`+++quarkus.account.async-client.crt.connection-max-idle-time+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.connection-max-idle-time+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum amount of time that a connection should be allowed to remain open while idle.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|`+++60S+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-max-concurrency]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-max-concurrency[`+++quarkus.account.async-client.crt.max-concurrency+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.max-concurrency+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum number of allowed concurrent requests.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++50+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-acquisition-timeout[`+++quarkus.account.async-client.crt.connection-acquisition-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.connection-acquisition-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait when initially establishing a connection before giving up and timing out.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|`+++10S+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-enabled[`+++quarkus.account.async-client.crt.proxy.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.proxy.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Enable HTTP proxy
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-endpoint]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-endpoint[`+++quarkus.account.async-client.crt.proxy.endpoint+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.proxy.endpoint+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The endpoint of the proxy server that the SDK should connect through.
-
-Currently, the endpoint is limited to a host and port. Any other URI components will result in an exception being raised.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENDPOINT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENDPOINT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
-|
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-username]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-username[`+++quarkus.account.async-client.crt.proxy.username+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.proxy.username+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The username to use when connecting through a proxy.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USERNAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USERNAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-password]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-password[`+++quarkus.account.async-client.crt.proxy.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.proxy.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The password to use when connecting through a proxy.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-enabled[`+++quarkus.account.async-client.crt.tcp-keep-alive.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Configure whether to enable or disable TCP KeepAlive.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-interval]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-interval[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-interval+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-interval+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Time between TCP keepalive packets being sent to the peer.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_INTERVAL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_INTERVAL+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|`+++75MS+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-timeout[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Time to wait for a keepalive response before considering the connection timed out.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
-|`+++7200MS+++`
-
-a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-probes]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-probes[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-probes+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-probes+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Number of keepalive probes allowed to fail before the connection is considered lost.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_PROBES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_PROBES+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++9+++`
-
-
 a| [[quarkus-amazon-account_quarkus-account-async-client-protocol]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-protocol[`+++quarkus.account.async-client.protocol+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.account.async-client.protocol+++[]
@@ -1973,6 +2199,71 @@ endif::add-copy-button-to-env-var[]
 --
 a|`http1-1`, `http2`
 |`+++http1-1+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-protocol-negotiation]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-protocol-negotiation[`+++quarkus.account.async-client.protocol-negotiation+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.protocol-negotiation+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty protocol negotiation strategy: assume the configured protocol or negotiate using ALPN.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`assume-protocol`, `alpn`
+|`+++assume-protocol+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-tls-negotiation-timeout[`+++quarkus.account.async-client.tls-negotiation-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.tls-negotiation-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty TLS handshake timeout. For CRT use `crt.tls-negotiation-timeout`.
+
+The SDK default changes with `defaults-mode`: 3.1s for standard and cross-region, 1.1s for in-region, 30s for mobile.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++5S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-use-non-blocking-dns-resolver]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-use-non-blocking-dns-resolver[`+++quarkus.account.async-client.use-non-blocking-dns-resolver+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.use-non-blocking-dns-resolver+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether Netty should resolve DNS asynchronously.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
 
 a| [[quarkus-amazon-account_quarkus-account-async-client-ssl-provider]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-ssl-provider[`+++quarkus.account.async-client.ssl-provider+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -2109,6 +2400,132 @@ endif::add-copy-button-to-env-var[]
 --
 |link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
 |
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-username]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-username[`+++quarkus.account.async-client.proxy.username+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.username+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy username. Also supported by the CRT async transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USERNAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USERNAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-password]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-password[`+++quarkus.account.async-client.proxy.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy password. Also supported by the CRT async transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-proxy-auth-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-proxy-auth-scheme[`+++quarkus.account.async-client.proxy.proxy-auth-scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.proxy-auth-scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty proxy authentication scheme. Not supported by the CRT transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`basic`, `negotiate`
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-scheme[`+++quarkus.account.async-client.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++http+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-use-system-property-values[`+++quarkus.account.async-client.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-use-environment-variable-values[`+++quarkus.account.async-client.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
 
 a| [[quarkus-amazon-account_quarkus-account-async-client-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-proxy-non-proxy-hosts[`+++quarkus.account.async-client.proxy.non-proxy-hosts+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -2375,8 +2792,6 @@ The thread name prefix for threads created by this thread factory used by event 
 
 The prefix will be appended with a number unique to the thread factory and a number unique to the thread.
 
-If not specified it defaults to `aws-java-sdk-NettyEventLoop`
-
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PREFIX+++[]
@@ -2386,7 +2801,7 @@ Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PR
 endif::add-copy-button-to-env-var[]
 --
 |string
-|
+|`+++aws-java-sdk-NettyEventLoop+++`
 
 a| [[quarkus-amazon-account_quarkus-account-async-client-advanced-use-future-completion-thread-pool]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-advanced-use-future-completion-thread-pool[`+++quarkus.account.async-client.advanced.use-future-completion-thread-pool+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -2437,6 +2852,1364 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true+++`
+
+h|[[quarkus-amazon-account_section_quarkus-account-async-client-crt]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-async-client-crt[AWS CRT-based HTTP client specific configurations]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-max-idle-time[`+++quarkus.account.async-client.crt.connection-max-idle-time+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.connection-max-idle-time+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum amount of time that a connection should be allowed to remain open while idle. For async CRT clients an explicit value overrides `async-client.connection-max-idle-time`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++60S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-max-concurrency]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-max-concurrency[`+++quarkus.account.async-client.crt.max-concurrency+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.max-concurrency+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum number of allowed concurrent requests. For async CRT clients an explicit value overrides `async-client.max-concurrency`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++50+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-acquisition-timeout[`+++quarkus.account.async-client.crt.connection-acquisition-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.connection-acquisition-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait when initially establishing a connection before giving up and timing out.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++10S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-read-buffer-size-in-bytes]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-read-buffer-size-in-bytes[`+++quarkus.account.async-client.crt.read-buffer-size-in-bytes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.read-buffer-size-in-bytes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Read buffer size in bytes.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_READ_BUFFER_SIZE_IN_BYTES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_READ_BUFFER_SIZE_IN_BYTES+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|`+++16777216+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-num-event-loop-threads]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-num-event-loop-threads[`+++quarkus.account.async-client.crt.num-event-loop-threads+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.num-event-loop-threads+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Number of CRT event-loop threads. Must be greater than one. Unset retains the SDK default.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_NUM_EVENT_LOOP_THREADS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_NUM_EVENT_LOOP_THREADS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tls-negotiation-timeout[`+++quarkus.account.async-client.crt.tls-negotiation-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.tls-negotiation-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Maximum time allowed for the TLS handshake.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++10S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-post-quantum-tls-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-post-quantum-tls-enabled[`+++quarkus.account.async-client.crt.post-quantum-tls-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.post-quantum-tls-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to enable post-quantum TLS.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_POST_QUANTUM_TLS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_POST_QUANTUM_TLS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-min-tls-version]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-min-tls-version[`+++quarkus.account.async-client.crt.min-tls-version+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.min-tls-version+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Minimum TLS version.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MIN_TLS_VERSION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_MIN_TLS_VERSION+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`tls-1-3`, `system-default`
+|`+++system-default+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-health-configuration-minimum-throughput-in-bps]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-health-configuration-minimum-throughput-in-bps[`+++quarkus.account.async-client.crt.connection-health-configuration.minimum-throughput-in-bps+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.connection-health-configuration.minimum-throughput-in-bps+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Minimum connection throughput in bytes per second. Must be non-negative and set together with the timeout.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_IN_BPS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_IN_BPS+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-connection-health-configuration-minimum-throughput-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-connection-health-configuration-minimum-throughput-timeout[`+++quarkus.account.async-client.crt.connection-health-configuration.minimum-throughput-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.connection-health-configuration.minimum-throughput-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How long throughput may remain below the minimum before closing the connection. Must be at least two seconds and set together with the throughput. CRT truncates fractional seconds.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_CONNECTION_HEALTH_CONFIGURATION_MINIMUM_THROUGHPUT_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-enabled[`+++quarkus.account.async-client.crt.proxy.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Enable HTTP proxy
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-endpoint]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-endpoint[`+++quarkus.account.async-client.crt.proxy.endpoint+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The endpoint of the proxy server that the SDK should connect through.
+
+Currently, the endpoint is limited to a host and port. Any other URI components will result in an exception being raised.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENDPOINT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_ENDPOINT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-username]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-username[`+++quarkus.account.async-client.crt.proxy.username+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.username+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The username to use when connecting through a proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USERNAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USERNAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-password]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-password[`+++quarkus.account.async-client.crt.proxy.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The password to use when connecting through a proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-non-proxy-hosts[`+++quarkus.account.async-client.crt.proxy.non-proxy-hosts+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.non-proxy-hosts+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Hosts accessible without the proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_NON_PROXY_HOSTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_NON_PROXY_HOSTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-scheme]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-scheme[`+++quarkus.account.async-client.crt.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-use-system-property-values[`+++quarkus.account.async-client.crt.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-proxy-use-environment-variable-values[`+++quarkus.account.async-client.crt.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-enabled[`+++quarkus.account.async-client.crt.tcp-keep-alive.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Configure whether to enable or disable TCP KeepAlive.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-interval]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-interval[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-interval+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-interval+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Time between TCP keepalive packets being sent to the peer.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_INTERVAL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_INTERVAL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++75MS+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-timeout]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-timeout[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Time to wait for a keepalive response before considering the connection timed out.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++7200MS+++`
+
+a| [[quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-probes]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-async-client-crt-tcp-keep-alive-keep-alive-probes[`+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-probes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.async-client.crt.tcp-keep-alive.keep-alive-probes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Number of keepalive probes allowed to fail before the connection is considered lost.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_PROBES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_KEEP_ALIVE_PROBES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++9+++`
+
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-devservices]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account-devservices[Dev Services configurations]##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-enabled[`+++quarkus.account.devservices.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.devservices.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-container-properties-container-properties[`+++quarkus.account.devservices.container-properties."container-properties"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.devservices.container-properties."container-properties"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Generic properties that are pass for additional container configuration.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-account_quarkus-account-devservices-provider]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-devservices-provider[`+++quarkus.account.devservices.provider+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.devservices.provider+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto"
+
+This allows per-service override of the global stack selection.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_DEVSERVICES_PROVIDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_DEVSERVICES_PROVIDER+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`floci`, `localstack`, `ministack`, `moto`
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws]] [.section-name.section-level0]##link:#quarkus-amazon-account_section_quarkus-account-aws[AWS services configurations]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-region]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-region[`+++quarkus.account.aws.region+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.region+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.region+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.region+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+An Amazon Web Services region that hosts the given service.
+
+It overrides region provider chain with static value of
+region with which the service client should communicate.
+
+If not set, region is retrieved via the default providers chain in the following order:
+
+* `aws.region` system property
+* `region` property from the profile file
+* Instance profile file
+
+See `software.amazon.awssdk.regions.Region` for available regions.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_REGION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_REGION+++`
+endif::add-copy-button-to-env-var[]
+--
+|Region
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-defaults-mode]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-defaults-mode[`+++quarkus.account.aws.defaults-mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.defaults-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.defaults-mode+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.defaults-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+SDK defaults mode.
+
+If absent, the SDK resolves it from `AWS_DEFAULTS_MODE`, then the profile's `defaults_mode`, then `legacy`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_DEFAULTS_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_DEFAULTS_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`legacy`, `standard`, `mobile`, `cross-region`, `in-region`, `auto`
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-dualstack-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-dualstack-enabled[`+++quarkus.account.aws.dualstack-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.dualstack-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.dualstack-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.dualstack-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Use dualstack endpoints when supported by the service.
+
+If absent, the SDK resolves it from `AWS_USE_DUALSTACK_ENDPOINT`, then the profile's `use_dualstack_endpoint`, then `false`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_DUALSTACK_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_DUALSTACK_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-fips-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-fips-enabled[`+++quarkus.account.aws.fips-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.fips-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.fips-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.fips-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Use FIPS endpoints when supported by the service.
+
+If absent, the SDK resolves it from `AWS_USE_FIPS_ENDPOINT`, then the profile's `use_fips_endpoint`, then `false`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_FIPS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_FIPS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-type]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-type[`+++quarkus.account.aws.credentials.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Configure the credentials provider that should be used to authenticate with AWS.
+
+Available values:
+
+* `default` - the provider will attempt to identify the credentials automatically using the following checks:
+** Java System Properties - `aws.accessKeyId` and `aws.secretAccessKey`
+** Environment Variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+** Credential profiles file at the default location (`~/.aws/credentials`) shared by all AWS SDKs and the AWS CLI
+** Credentials delivered through the Amazon EC2 container service if `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` environment variable is set and security manager has permission to access the variable.
+** Instance profile credentials delivered through the Amazon EC2 metadata service
+* `static` - the provider that uses the access key and secret access key specified in the `static-provider` section of the config.
+* `system-property` - it loads credentials from the `aws.accessKeyId`, `aws.secretAccessKey` and `aws.sessionToken` system properties.
+* `env-variable` - it loads credentials from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables.
+* `profile` - credentials are based on AWS configuration profiles. This loads credentials from
+              a http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-started.html[profile file],
+              allowing you to share multiple sets of AWS security credentials between different tools like the AWS SDK for Java and the AWS CLI.
+* `container` - It loads credentials from a local metadata service. Containers currently supported by the AWS SDK are
+                **Amazon Elastic Container Service (ECS)** and **AWS Greengrass**
+* `instance-profile` - It loads credentials from the Amazon EC2 Instance Metadata Service.
+* `process` - Credentials are loaded from an external process. This is used to support the credential_process setting in the profile
+              credentials file. See https://docs.aws.amazon.com/cli/latest/topic/config-vars.html#sourcing-credentials-from-external-processes[Sourcing Credentials From External Processes]
+              for more information.
+* `custom` - Credentials are loaded from a registered bean of type `AwsCredentialsProvider` matching the specified name.
+* `anonymous` - It always returns anonymous AWS credentials. Anonymous AWS credentials result in un-authenticated requests and will
+                fail unless the resource or API's policy has been configured to specifically allow anonymous access.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`default`, `static`, `system-property`, `env-variable`, `profile`, `container`, `instance-profile`, `process`, `custom`, `anonymous`
+|`+++default+++`
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-default-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-default-provider[Default credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.default-provider.async-credential-update-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.default-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.default-provider.async-credential-update-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.default-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether this provider should fetch credentials asynchronously in the background.
+
+If this is `true`, threads are less likely to block, but additional resources are used to maintain the provider.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-reuse-last-provider-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-reuse-last-provider-enabled[`+++quarkus.account.aws.credentials.default-provider.reuse-last-provider-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.default-provider.reuse-last-provider-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.default-provider.reuse-last-provider-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.default-provider.reuse-last-provider-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether the provider should reuse the last successful credentials provider in the chain.
+
+Reusing the last successful credentials provider will typically return credentials faster than searching through the chain.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_REUSE_LAST_PROVIDER_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_REUSE_LAST_PROVIDER_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-profile-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-default-provider-profile-name[`+++quarkus.account.aws.credentials.default-provider.profile-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.default-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.default-provider.profile-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.default-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The profile used by the default credentials provider chain. If absent, the SDK selects the profile.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_PROFILE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_DEFAULT_PROVIDER_PROFILE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-static-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-static-provider[Static credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-access-key-id]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-access-key-id[`+++quarkus.account.aws.credentials.static-provider.access-key-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.access-key-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.static-provider.access-key-id+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.access-key-id+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+AWS Access key id
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-secret-access-key]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-secret-access-key[`+++quarkus.account.aws.credentials.static-provider.secret-access-key+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.secret-access-key+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.static-provider.secret-access-key+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.secret-access-key+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+AWS Secret access key
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-session-token]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-session-token[`+++quarkus.account.aws.credentials.static-provider.session-token+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.session-token+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.static-provider.session-token+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.session-token+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+AWS Session token
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SESSION_TOKEN+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_SESSION_TOKEN+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-account-id]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-account-id[`+++quarkus.account.aws.credentials.static-provider.account-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.account-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.static-provider.account-id+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.account-id+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+AWS account ID associated with these credentials, used by services with account-based endpoints.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCOUNT_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_ACCOUNT_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-expiration-time]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-static-provider-expiration-time[`+++quarkus.account.aws.credentials.static-provider.expiration-time+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.static-provider.expiration-time+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.static-provider.expiration-time+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.static-provider.expiration-time+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Expiration metadata for static session credentials, as an ISO-8601 instant such as `2030-01-01T00:00:00Z`. Requires a session token. Static credentials are not refreshed automatically.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_EXPIRATION_TIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_STATIC_PROVIDER_EXPIRATION_TIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Instant.html[Instant]
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-profile-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-profile-provider[AWS Profile credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-profile-provider-profile-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-profile-provider-profile-name[`+++quarkus.account.aws.credentials.profile-provider.profile-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.profile-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.profile-provider.profile-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.profile-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The name of the profile that should be used by this credentials provider.
+
+If not specified, the value in `AWS_PROFILE` environment variable or `aws.profile` system property is used and defaults to `default` name.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROFILE_PROVIDER_PROFILE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROFILE_PROVIDER_PROFILE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-container-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-container-provider[Container credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.container-provider.async-credential-update-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.container-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.container-provider.async-credential-update-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.container-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to refresh metadata credentials asynchronously in the background.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-async-thread-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-async-thread-name[`+++quarkus.account.aws.credentials.container-provider.async-thread-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.container-provider.async-thread-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.container-provider.async-thread-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.container-provider.async-thread-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The name of the background refresh thread. If absent, the SDK uses its provider-specific name.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ASYNC_THREAD_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ASYNC_THREAD_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-endpoint]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-container-provider-endpoint[`+++quarkus.account.aws.credentials.container-provider.endpoint+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.container-provider.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.container-provider.endpoint+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.container-provider.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Override the metadata service endpoint. For container credentials this is the base endpoint used with `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI`; it does not replace `AWS_CONTAINER_CREDENTIALS_FULL_URI`. Must be an absolute HTTP(S) URI with a host, without user-info, query or fragment. A base path is allowed. SDK host validation still applies when credentials are fetched.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ENDPOINT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CONTAINER_PROVIDER_ENDPOINT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-instance-profile-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-instance-profile-provider[EC2 instance profile credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.instance-profile-provider.async-credential-update-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.instance-profile-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.instance-profile-provider.async-credential-update-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.instance-profile-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to refresh metadata credentials asynchronously in the background.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-async-thread-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-async-thread-name[`+++quarkus.account.aws.credentials.instance-profile-provider.async-thread-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.instance-profile-provider.async-thread-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.instance-profile-provider.async-thread-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.instance-profile-provider.async-thread-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The name of the background refresh thread. If absent, the SDK uses its provider-specific name.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ASYNC_THREAD_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ASYNC_THREAD_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-endpoint]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-endpoint[`+++quarkus.account.aws.credentials.instance-profile-provider.endpoint+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.instance-profile-provider.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.instance-profile-provider.endpoint+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.instance-profile-provider.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Override the metadata service endpoint. For container credentials this is the base endpoint used with `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI`; it does not replace `AWS_CONTAINER_CREDENTIALS_FULL_URI`. Must be an absolute HTTP(S) URI with a host, without user-info, query or fragment. A base path is allowed. SDK host validation still applies when credentials are fetched.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ENDPOINT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_ENDPOINT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-profile-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-profile-name[`+++quarkus.account.aws.credentials.instance-profile-provider.profile-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.instance-profile-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.instance-profile-provider.profile-name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.instance-profile-provider.profile-name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The profile consulted for EC2 metadata settings. If absent, the SDK selects the profile.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_PROFILE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_PROFILE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-stale-time]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-instance-profile-provider-stale-time[`+++quarkus.account.aws.credentials.instance-profile-provider.stale-time+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.instance-profile-provider.stale-time+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.instance-profile-provider.stale-time+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.instance-profile-provider.stale-time+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+How long before expiration cached credentials are considered stale. Zero is allowed; negative values are not.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_STALE_TIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_INSTANCE_PROFILE_PROVIDER_STALE_TIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++1S+++`
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-process-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-process-provider[Process credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-async-credential-update-enabled]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-async-credential-update-enabled[`+++quarkus.account.aws.credentials.process-provider.async-credential-update-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.process-provider.async-credential-update-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.async-credential-update-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether the provider should fetch credentials asynchronously in the background.
+
+If this is true, threads are less likely to block when credentials are loaded, but additional resources are used to maintain the provider.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_ASYNC_CREDENTIAL_UPDATE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-credential-refresh-threshold]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-credential-refresh-threshold[`+++quarkus.account.aws.credentials.process-provider.credential-refresh-threshold+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.credential-refresh-threshold+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.process-provider.credential-refresh-threshold+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.credential-refresh-threshold+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The amount of time between when the credentials expire and when the credentials should start to be refreshed.
+
+This allows the credentials to be refreshed ++*++before++*++ they are reported to expire.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_CREDENTIAL_REFRESH_THRESHOLD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_CREDENTIAL_REFRESH_THRESHOLD+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the Duration format]]
+|`+++15S+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-process-output-limit]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-process-output-limit[`+++quarkus.account.aws.credentials.process-provider.process-output-limit+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.process-output-limit+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.process-provider.process-output-limit+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.process-output-limit+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The maximum size of the output that can be returned by the external process before an exception is raised.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_PROCESS_OUTPUT_LIMIT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_PROCESS_OUTPUT_LIMIT+++`
+endif::add-copy-button-to-env-var[]
+--
+|MemorySize link:#memory-size-note-anchor-quarkus-amazon-account_quarkus-account[icon:question-circle[title=More information about the MemorySize format]]
+|`+++1M+++`
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-command]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-command[`+++quarkus.account.aws.credentials.process-provider.command+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.command+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.process-provider.command+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.command+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The command that should be executed to retrieve credentials. Command and parameters are seperated list entries.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_COMMAND+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_COMMAND+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-static-account-id]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-process-provider-static-account-id[`+++quarkus.account.aws.credentials.process-provider.static-account-id+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.process-provider.static-account-id+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.process-provider.static-account-id+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.process-provider.static-account-id+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+AWS account ID associated with credentials returned by the process.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_STATIC_ACCOUNT_ID+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_PROCESS_PROVIDER_STATIC_ACCOUNT_ID+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+
+h|[[quarkus-amazon-account_section_quarkus-account-aws-credentials-custom-provider]] [.section-name.section-level1]##link:#quarkus-amazon-account_section_quarkus-account-aws-credentials-custom-provider[Custom credentials provider configuration]##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-account_quarkus-account-aws-credentials-custom-provider-name]] [.property-path]##link:#quarkus-amazon-account_quarkus-account-aws-credentials-custom-provider-name[`+++quarkus.account.aws.credentials.custom-provider.name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account.aws.credentials.custom-provider.name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.account."client-name".aws.credentials.custom-provider.name+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.account."client-name".aws.credentials.custom-provider.name+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The name of custom AwsCredentialsProvider bean.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CUSTOM_PROVIDER_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_ACCOUNT_AWS_CREDENTIALS_CUSTOM_PROVIDER_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
 
 
 |===

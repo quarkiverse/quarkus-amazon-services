@@ -1,13 +1,16 @@
 package io.quarkiverse.amazon.common.runtime;
 
+import java.net.InetAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 
+import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigDocSection;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.configuration.DurationConverter;
+import io.quarkus.runtime.configuration.InetAddressConverter;
 import io.smallrye.config.WithConverter;
 import io.smallrye.config.WithDefault;
 
@@ -23,6 +26,7 @@ public interface SyncHttpClientConfig {
     /**
      * The amount of time to wait for data to be transferred over an established, open connection before the connection is timed
      * out.
+     * Applies to Apache and URLConnection; the CRT transport does not support a socket timeout.
      */
     @WithDefault("30S")
     @WithConverter(DurationConverter.class)
@@ -50,8 +54,75 @@ public interface SyncHttpClientConfig {
     @ConfigDocSection
     CrtHttpClientConfig crt();
 
+    /**
+     * URLConnection HTTP client specific configuration.
+     */
+    @ConfigDocSection
+    UrlConnectionHttpClientConfig urlConnection();
+
+    @ConfigGroup
+    public interface UrlConnectionHttpClientConfig {
+        /**
+         * HTTP proxy configuration. Apache proxy settings do not apply to URLConnection.
+         */
+        UrlConnectionProxyConfiguration proxy();
+    }
+
+    @ConfigGroup
+    public interface UrlConnectionProxyConfiguration {
+        /**
+         * Enable HTTP proxy configuration, including SDK system-property and environment lookup.
+         */
+        @WithDefault("false")
+        boolean enabled();
+
+        /**
+         * The proxy endpoint, containing only a scheme, host and optional port.
+         */
+        Optional<URI> endpoint();
+
+        /**
+         * The proxy username.
+         */
+        Optional<String> username();
+
+        /**
+         * The proxy password.
+         */
+        Optional<String> password();
+
+        /**
+         * Hosts accessible without the proxy.
+         */
+        Optional<List<String>> nonProxyHosts();
+
+        /**
+         * Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+         */
+        @ConfigDocDefault("http")
+        Optional<String> scheme();
+
+        /**
+         * Whether the SDK should read proxy system properties.
+         */
+        @ConfigDocDefault("true")
+        Optional<Boolean> useSystemPropertyValues();
+
+        /**
+         * Whether the SDK should read proxy environment variables.
+         */
+        @ConfigDocDefault("true")
+        Optional<Boolean> useEnvironmentVariableValues();
+    }
+
     @ConfigGroup
     public interface ApacheHttpClientConfig {
+        /**
+         * Local network address to bind outgoing connections to.
+         */
+        @WithConverter(InetAddressConverter.class)
+        Optional<InetAddress> localAddress();
+
         /**
          * The amount of time to wait when acquiring a connection from the pool before giving up and timing out.
          */
@@ -70,6 +141,7 @@ public interface SyncHttpClientConfig {
          * The maximum amount of time that a connection should be allowed to remain open, regardless of usage frequency.
          */
         @WithConverter(DurationConverter.class)
+        @ConfigDocDefault("0S")
         Optional<Duration> connectionTimeToLive();
 
         /**
@@ -125,6 +197,24 @@ public interface SyncHttpClientConfig {
             Optional<URI> endpoint();
 
             /**
+             * Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+             */
+            @ConfigDocDefault("http")
+            Optional<String> scheme();
+
+            /**
+             * Whether the SDK should read proxy system properties.
+             */
+            @ConfigDocDefault("true")
+            Optional<Boolean> useSystemPropertyValues();
+
+            /**
+             * Whether the SDK should read proxy environment variables.
+             */
+            @ConfigDocDefault("true")
+            Optional<Boolean> useEnvironmentVariableValues();
+
+            /**
              * The username to use when connecting through a proxy.
              */
             Optional<String> username();
@@ -147,6 +237,7 @@ public interface SyncHttpClientConfig {
             /**
              * Whether to attempt to authenticate preemptively against the proxy server using basic authentication.
              */
+            @ConfigDocDefault("false")
             Optional<Boolean> preemptiveBasicAuthenticationEnabled();
 
             /**

@@ -1,12 +1,17 @@
 package io.quarkiverse.amazon.common.runtime;
 
+import java.util.Optional;
+
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient;
 import software.amazon.awssdk.http.crt.AwsCrtHttpClient;
+import software.amazon.awssdk.http.crt.ConnectionHealthConfiguration;
+import software.amazon.awssdk.http.crt.ProxyConfiguration;
 import software.amazon.awssdk.http.crt.TcpKeepAliveConfiguration;
+import software.amazon.awssdk.http.crt.TlsVersion;
 
 @Recorder
 public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTransportRecorder {
@@ -20,11 +25,18 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
         AsyncHttpClientConfig asyncConfig = asyncConfigRuntime.getValue();
         validateAwsCrtClientConfig(clientName, asyncConfig);
 
-        builder.connectionMaxIdleTime(asyncConfig.connectionMaxIdleTime());
+        builder.connectionMaxIdleTime(asyncConfig.crt().connectionMaxIdleTime().orElse(asyncConfig.connectionMaxIdleTime()));
         builder.connectionTimeout(asyncConfig.connectionTimeout());
-        builder.maxConcurrency(asyncConfig.maxConcurrency());
+        builder.maxConcurrency(asyncConfig.crt().maxConcurrency().orElse(asyncConfig.maxConcurrency()));
+        builder.protocol(asyncConfig.protocol());
 
         asyncConfig.crt().connectionAcquisitionTimeout().ifPresent(builder::connectionAcquisitionTimeout);
+        asyncConfig.crt().readBufferSizeInBytes().ifPresent(builder::readBufferSizeInBytes);
+        asyncConfig.crt().numEventLoopThreads().ifPresent(builder::numEventLoopThreads);
+        asyncConfig.crt().tlsNegotiationTimeout().ifPresent(builder::tlsNegotiationTimeout);
+        asyncConfig.crt().postQuantumTlsEnabled().ifPresent(builder::postQuantumTlsEnabled);
+        asyncConfig.crt().minTlsVersion().map(version -> TlsVersion.valueOf(version.name())).ifPresent(builder::minTlsVersion);
+        connectionHealthConfiguration(asyncConfig.crt()).ifPresent(builder::connectionHealthConfiguration);
 
         if (asyncConfig.crt().tcpKeepAlive().enabled()) {
             TcpKeepAliveConfiguration.Builder tcpKeepAliveBuilder = TcpKeepAliveConfiguration.builder()
@@ -35,14 +47,23 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
             builder.tcpKeepAliveConfiguration(tcpKeepAliveBuilder.build());
         }
 
-        if (asyncConfig.proxy().enabled() && asyncConfig.proxy().endpoint().isPresent()) {
-            software.amazon.awssdk.http.crt.ProxyConfiguration.Builder proxyBuilder = software.amazon.awssdk.http.crt.ProxyConfiguration
-                    .builder().scheme(asyncConfig.proxy().endpoint().get().getScheme())
-                    .host(asyncConfig.proxy().endpoint().get().getHost());
-
-            if (asyncConfig.proxy().endpoint().get().getPort() != -1) {
-                proxyBuilder.port(asyncConfig.proxy().endpoint().get().getPort());
-            }
+        if (asyncConfig.crt().proxy().enabled()) {
+            builder.proxyConfiguration(crtProxyConfiguration(asyncConfig.crt().proxy()));
+        } else if (asyncConfig.proxy().enabled()) {
+            var proxy = asyncConfig.proxy();
+            ProxyConfiguration.Builder proxyBuilder = ProxyConfiguration.builder();
+            proxy.endpoint().ifPresent(endpoint -> {
+                proxyBuilder.scheme(endpoint.getScheme()).host(endpoint.getHost());
+                if (endpoint.getPort() != -1) {
+                    proxyBuilder.port(endpoint.getPort());
+                }
+            });
+            proxy.scheme().ifPresent(proxyBuilder::scheme);
+            proxy.username().ifPresent(proxyBuilder::username);
+            proxy.password().ifPresent(proxyBuilder::password);
+            proxy.nonProxyHosts().ifPresent(hosts -> hosts.forEach(proxyBuilder::addNonProxyHost));
+            proxy.useSystemPropertyValues().ifPresent(proxyBuilder::useSystemPropertyValues);
+            proxy.useEnvironmentVariableValues().ifPresent(proxyBuilder::useEnvironmentVariableValues);
             builder.proxyConfiguration(proxyBuilder.build());
         }
 
@@ -50,13 +71,19 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
     }
 
     private void validateAwsCrtClientConfig(String extension, AsyncHttpClientConfig config) {
-        if (config.maxConcurrency() <= 0) {
+        validateCrtConfig(extension, config.crt(), "async");
+        if (config.crt().maxConcurrency().orElse(config.maxConcurrency()) <= 0) {
             throw new RuntimeConfigurationError(
                     String.format("quarkus.%s.async-client.max-concurrency may not be negative or zero.", extension));
         }
 
-        if (config.proxy().enabled()) {
+        if (!config.crt().proxy().enabled() && config.proxy().enabled()) {
             config.proxy().endpoint().ifPresent(uri -> validateProxyEndpoint(extension, uri, "async"));
+            if (config.proxy().proxyAuthScheme().isPresent()) {
+                throw new RuntimeConfigurationError(String.format(
+                        "quarkus.%s.async-client.proxy.proxy-auth-scheme is only supported by the Netty transport.",
+                        extension));
+            }
         }
     }
 
@@ -73,6 +100,12 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
         syncConfig.crt().connectionMaxIdleTime().ifPresent(builder::connectionMaxIdleTime);
         syncConfig.crt().maxConcurrency().ifPresent(builder::maxConcurrency);
         syncConfig.crt().connectionAcquisitionTimeout().ifPresent(builder::connectionAcquisitionTimeout);
+        syncConfig.crt().readBufferSizeInBytes().ifPresent(builder::readBufferSizeInBytes);
+        syncConfig.crt().numEventLoopThreads().ifPresent(builder::numEventLoopThreads);
+        syncConfig.crt().tlsNegotiationTimeout().ifPresent(builder::tlsNegotiationTimeout);
+        syncConfig.crt().postQuantumTlsEnabled().ifPresent(builder::postQuantumTlsEnabled);
+        syncConfig.crt().minTlsVersion().map(version -> TlsVersion.valueOf(version.name())).ifPresent(builder::minTlsVersion);
+        connectionHealthConfiguration(syncConfig.crt()).ifPresent(builder::connectionHealthConfiguration);
 
         if (syncConfig.crt().tcpKeepAlive().enabled()) {
             TcpKeepAliveConfiguration.Builder tcpKeepAliveBuilder = TcpKeepAliveConfiguration.builder()
@@ -83,32 +116,66 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
             builder.tcpKeepAliveConfiguration(tcpKeepAliveBuilder.build());
         }
 
-        if (syncConfig.crt().proxy().enabled() && syncConfig.crt().proxy().endpoint().isPresent()) {
-            software.amazon.awssdk.http.crt.ProxyConfiguration.Builder proxyBuilder = software.amazon.awssdk.http.crt.ProxyConfiguration
-                    .builder().scheme(syncConfig.crt().proxy().endpoint().get().getScheme())
-                    .host(syncConfig.crt().proxy().endpoint().get().getHost());
-            if (syncConfig.crt().proxy().endpoint().get().getPort() != -1) {
-                proxyBuilder.port(syncConfig.crt().proxy().endpoint().get().getPort());
-            }
-            syncConfig.crt().proxy().username().ifPresent(proxyBuilder::username);
-            syncConfig.crt().proxy().password().ifPresent(proxyBuilder::password);
-
-            builder.proxyConfiguration(proxyBuilder.build());
+        if (syncConfig.crt().proxy().enabled()) {
+            builder.proxyConfiguration(crtProxyConfiguration(syncConfig.crt().proxy()));
         }
 
         return new RuntimeValue<>(builder);
     }
 
     private void validateAwsCrtClientConfig(String extension, SyncHttpClientConfig config) {
-        config.crt().maxConcurrency().ifPresent(maxConcurrency -> {
-            if (maxConcurrency <= 0) {
-                throw new RuntimeConfigurationError(
-                        String.format("quarkus.%s.sync-client.crt.max-concurrency may not be negative or zero.", extension));
+        validateCrtConfig(extension, config.crt(), "sync");
+    }
+
+    private void validateCrtConfig(String extension, CrtHttpClientConfig config, String clientType) {
+        if (config.maxConcurrency().filter(value -> value <= 0).isPresent()
+                || config.readBufferSizeInBytes().filter(value -> value <= 0).isPresent()) {
+            throw new RuntimeConfigurationError(String.format(
+                    "quarkus.%s.%s-client.crt max-concurrency and read-buffer-size-in-bytes must be positive.",
+                    extension, clientType));
+        }
+        if (config.numEventLoopThreads().filter(value -> value <= 1).isPresent()) {
+            throw new RuntimeConfigurationError(String.format(
+                    "quarkus.%s.%s-client.crt.num-event-loop-threads must be greater than one.", extension, clientType));
+        }
+        var health = config.connectionHealthConfiguration();
+        if (health.minimumThroughputInBps().isPresent() != health.minimumThroughputTimeout().isPresent()
+                || health.minimumThroughputInBps().filter(value -> value < 0).isPresent()
+                || health.minimumThroughputTimeout().filter(value -> value.getSeconds() < 2).isPresent()) {
+            throw new RuntimeConfigurationError(String.format(
+                    "quarkus.%s.%s-client.crt.connection-health-configuration requires both a non-negative minimum-throughput-in-bps and a minimum-throughput-timeout of at least 2 seconds.",
+                    extension, clientType));
+        }
+        if (config.proxy().enabled()) {
+            config.proxy().endpoint().ifPresent(uri -> validateProxyEndpoint(extension, uri, clientType));
+        }
+    }
+
+    private ProxyConfiguration crtProxyConfiguration(CrtHttpClientConfig.HttpClientProxyConfiguration proxy) {
+        ProxyConfiguration.Builder builder = ProxyConfiguration.builder();
+        proxy.endpoint().ifPresent(endpoint -> {
+            builder.scheme(endpoint.getScheme()).host(endpoint.getHost());
+            if (endpoint.getPort() != -1) {
+                builder.port(endpoint.getPort());
             }
         });
+        proxy.scheme().ifPresent(builder::scheme);
+        proxy.username().ifPresent(builder::username);
+        proxy.password().ifPresent(builder::password);
+        proxy.nonProxyHosts().ifPresent(hosts -> hosts.forEach(builder::addNonProxyHost));
+        proxy.useSystemPropertyValues().ifPresent(builder::useSystemPropertyValues);
+        proxy.useEnvironmentVariableValues().ifPresent(builder::useEnvironmentVariableValues);
+        return builder.build();
+    }
 
-        if (config.crt().proxy().enabled()) {
-            config.crt().proxy().endpoint().ifPresent(uri -> validateProxyEndpoint(extension, uri, "sync"));
+    private Optional<ConnectionHealthConfiguration> connectionHealthConfiguration(CrtHttpClientConfig config) {
+        var health = config.connectionHealthConfiguration();
+        if (health.minimumThroughputInBps().isEmpty() && health.minimumThroughputTimeout().isEmpty()) {
+            return Optional.empty();
         }
+        ConnectionHealthConfiguration.Builder builder = ConnectionHealthConfiguration.builder();
+        health.minimumThroughputInBps().ifPresent(builder::minimumThroughputInBps);
+        health.minimumThroughputTimeout().ifPresent(builder::minimumThroughputTimeout);
+        return Optional.of(builder.build());
     }
 }

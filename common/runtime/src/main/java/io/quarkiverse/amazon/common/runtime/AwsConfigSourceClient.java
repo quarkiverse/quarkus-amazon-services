@@ -25,18 +25,18 @@ public final class AwsConfigSourceClient {
     public static <B extends AwsClientBuilder<B, C> & AwsSyncClientBuilder<B, C>, C> void configure(B builder, String service,
             AmazonClientConfig client,
             SyncHttpClientConfig transport, ConfigSourceContext context) {
-        if (client.aws().credentials().filter(config -> config.type() == AwsCredentialsProviderType.CUSTOM).isPresent()) {
-            throw new RuntimeConfigurationError("quarkus." + service
-                    + ".aws.credentials.type=custom requires CDI, which is not available to config sources.");
+        var global = configBuilder(context).withMapping(AmazonSdkConfig.class).build()
+                .getConfigMapping(AmazonSdkConfig.class);
+        var resolved = ResolvedClientConfig.bootstrap(client, global, service);
+        if (resolved.aws().credentials().filter(config -> config.type() == AwsCredentialsProviderType.CUSTOM).isPresent()) {
+            throw new RuntimeConfigurationError(resolved.aws().configPrefix("quarkus." + service)
+                    + ".credentials.type=custom requires CDI, which is not available to config sources.");
         }
         try {
-            AmazonClientCommonRecorder.initAwsClient(builder, service, service, client.aws(), client.aws());
-            AmazonClientCommonRecorder.initSdkClientEndpoint(builder, service, service, client.sdk(), client.sdk());
+            AmazonClientCommonRecorder.initAwsClient(builder, service, resolved.aws());
+            AmazonClientCommonRecorder.resolveEndpointOverride(service, resolved.sdk()).ifPresent(builder::endpointOverride);
             // Leave SDK timeout/retry scheduling to the SDK; the Quarkus executor has not started yet.
-            builder.overrideConfiguration(overrides -> {
-                client.sdk().apiCallTimeout().ifPresent(overrides::apiCallTimeout);
-                client.sdk().apiCallAttemptTimeout().ifPresent(overrides::apiCallAttemptTimeout);
-            });
+            builder.overrideConfiguration(overrides -> AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved.sdk()));
             // Bootstrap always uses the bundled JDK transport, independently of CDI clients' transport selection.
             builder.httpClientBuilder(new AmazonClientUrlConnectionTransportRecorder()
                     .configureSync(service, new RuntimeValue<>(transport)).getValue());

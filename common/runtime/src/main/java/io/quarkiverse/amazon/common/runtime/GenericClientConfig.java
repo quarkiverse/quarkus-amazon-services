@@ -1,7 +1,5 @@
-package io.quarkiverse.amazon.sdk.runtime;
+package io.quarkiverse.amazon.common.runtime;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
-import io.quarkiverse.amazon.common.runtime.AwsConfig;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.smallrye.config.WithParentName;
 

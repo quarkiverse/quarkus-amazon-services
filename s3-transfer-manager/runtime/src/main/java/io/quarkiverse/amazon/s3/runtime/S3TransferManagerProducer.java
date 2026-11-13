@@ -7,6 +7,7 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
 import jakarta.enterprise.inject.Reserve;
 
+import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.transfer.s3.S3TransferManager;
 
@@ -15,8 +16,9 @@ public class S3TransferManagerProducer {
 
     private final S3TransferManager transferManagerWithAsyncClient;
 
-    S3TransferManagerProducer(Instance<S3AsyncClient> asyncClientInstance) {
-        this.transferManagerWithAsyncClient = asyncClientInstance.isResolvable() ? S3TransferManager.builder()
+    S3TransferManagerProducer(Instance<S3AsyncClient> asyncClientInstance, S3TransferManagerConfig config) {
+        this.transferManagerWithAsyncClient = asyncClientInstance.isResolvable() ? config
+                .configure(S3TransferManager.builder(), ClientUtil.DEFAULT_CLIENT_NAME)
                 .s3Client(asyncClientInstance.get()).build() : null;
     }
 

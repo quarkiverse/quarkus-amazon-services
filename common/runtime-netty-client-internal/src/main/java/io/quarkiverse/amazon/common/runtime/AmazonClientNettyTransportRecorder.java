@@ -1,6 +1,5 @@
 package io.quarkiverse.amazon.common.runtime;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -48,13 +47,17 @@ public class AmazonClientNettyTransportRecorder extends AbstractAmazonClientTran
         builder.maxConcurrency(asyncConfig.maxConcurrency());
         builder.maxPendingConnectionAcquires(asyncConfig.maxPendingConnectionAcquires());
         builder.protocol(asyncConfig.protocol());
+        asyncConfig.protocolNegotiation().ifPresent(builder::protocolNegotiation);
+        asyncConfig.tlsNegotiationTimeout().ifPresent(builder::tlsNegotiationTimeout);
+        asyncConfig.useNonBlockingDnsResolver().ifPresent(builder::useNonBlockingDnsResolver);
         builder.readTimeout(asyncConfig.readTimeout());
         builder.writeTimeout(asyncConfig.writeTimeout());
         builder.tcpKeepAlive(asyncConfig.tcpKeepAlive());
         asyncConfig.sslProvider().map(this::map).map(SslProviderTypeNetty::create).ifPresent(builder::sslProvider);
         builder.useIdleConnectionReaper(asyncConfig.useIdleConnectionReaper());
 
-        if (asyncConfig.http2().initialWindowSize().isPresent() || asyncConfig.http2().maxStreams().isPresent()) {
+        if (asyncConfig.http2().initialWindowSize().isPresent() || asyncConfig.http2().maxStreams().isPresent()
+                || asyncConfig.http2().healthCheckPingPeriod().isPresent()) {
             Http2Configuration.Builder http2Builder = Http2Configuration.builder();
             asyncConfig.http2().initialWindowSize().ifPresent(http2Builder::initialWindowSize);
             asyncConfig.http2().maxStreams().ifPresent(http2Builder::maxStreams);
@@ -62,15 +65,23 @@ public class AmazonClientNettyTransportRecorder extends AbstractAmazonClientTran
             builder.http2Configuration(http2Builder.build());
         }
 
-        if (asyncConfig.proxy().enabled() && asyncConfig.proxy().endpoint().isPresent()) {
+        if (asyncConfig.proxy().enabled()) {
             software.amazon.awssdk.http.nio.netty.ProxyConfiguration.Builder proxyBuilder = software.amazon.awssdk.http.nio.netty.ProxyConfiguration
-                    .builder().scheme(asyncConfig.proxy().endpoint().get().getScheme())
-                    .host(asyncConfig.proxy().endpoint().get().getHost())
-                    .nonProxyHosts(new HashSet<>(asyncConfig.proxy().nonProxyHosts().orElse(Collections.emptyList())));
+                    .builder();
 
-            if (asyncConfig.proxy().endpoint().get().getPort() != -1) {
-                proxyBuilder.port(asyncConfig.proxy().endpoint().get().getPort());
-            }
+            asyncConfig.proxy().endpoint().ifPresent(endpoint -> {
+                proxyBuilder.scheme(endpoint.getScheme()).host(endpoint.getHost());
+                if (endpoint.getPort() != -1) {
+                    proxyBuilder.port(endpoint.getPort());
+                }
+            });
+            asyncConfig.proxy().scheme().ifPresent(proxyBuilder::scheme);
+            asyncConfig.proxy().nonProxyHosts().ifPresent(hosts -> proxyBuilder.nonProxyHosts(new HashSet<>(hosts)));
+            asyncConfig.proxy().username().ifPresent(proxyBuilder::username);
+            asyncConfig.proxy().password().ifPresent(proxyBuilder::password);
+            asyncConfig.proxy().proxyAuthScheme().ifPresent(proxyBuilder::proxyAuthScheme);
+            asyncConfig.proxy().useSystemPropertyValues().ifPresent(proxyBuilder::useSystemPropertyValues);
+            asyncConfig.proxy().useEnvironmentVariableValues().ifPresent(proxyBuilder::useEnvironmentVariableValues);
             builder.proxyConfiguration(proxyBuilder.build());
         }
 

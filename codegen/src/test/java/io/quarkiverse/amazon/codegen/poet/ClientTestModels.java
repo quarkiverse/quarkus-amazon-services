@@ -5,12 +5,19 @@
 package io.quarkiverse.amazon.codegen.poet;
 
 import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import io.quarkiverse.amazon.codegen.QuarkusCustomizationConfig;
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModelBuilder;
 import software.amazon.awssdk.codegen.C2jModels;
 import software.amazon.awssdk.codegen.model.config.customization.CustomizationConfig;
+import software.amazon.awssdk.codegen.model.rules.endpoints.ParameterModel;
+import software.amazon.awssdk.codegen.model.service.AuthType;
+import software.amazon.awssdk.codegen.model.service.ClientContextParam;
+import software.amazon.awssdk.codegen.model.service.EndpointBddModel;
 import software.amazon.awssdk.codegen.model.service.ServiceModel;
 import software.amazon.awssdk.codegen.utils.ModelLoaderUtils;
 
@@ -18,6 +25,29 @@ public class ClientTestModels {
 
     public static QuarkusServiceModel restJsonQuarkusModel() {
         return new QuarkusServiceModelBuilder(restJsonC2jModels()).build();
+    }
+
+    /** Synthetic service covering the scalar capabilities used by ACM, SQS, DynamoDB/Kinesis and SigV4a services. */
+    public static QuarkusServiceModel serviceSpecificQuarkusModel() {
+        C2jModels models = restJsonC2jModels();
+        ClientContextParam serviceType = new ClientContextParam();
+        serviceType.setType("string");
+        serviceType.setDocumentation("The service endpoint type.");
+        ClientContextParam checksumValidation = new ClientContextParam();
+        checksumValidation.setType("boolean");
+        checksumValidation.setDocumentation("Enable checksum validation.");
+        Map<String, ClientContextParam> parameters = new LinkedHashMap<>();
+        parameters.put("ServiceType", serviceType);
+        models.serviceModel().setClientContextParams(parameters);
+        models.customizationConfig().setCustomClientContextParams(Map.of("checksumValidationEnabled", checksumValidation));
+        ParameterModel accountMode = new ParameterModel();
+        accountMode.setBuiltIn("AWS::Auth::AccountIdEndpointMode");
+        EndpointBddModel endpoints = new EndpointBddModel();
+        endpoints.setParameters(Map.of("AccountIdEndpointMode", accountMode));
+        var model = new QuarkusServiceModelBuilder(C2jModels.builder().serviceModel(models.serviceModel())
+                .customizationConfig(models.customizationConfig()).endpointBddModel(endpoints).build()).build();
+        model.intermediateModel().getMetadata().setAuth(List.of(AuthType.V4, AuthType.V4A, AuthType.BEARER));
+        return model;
     }
 
     public static C2jModels restJsonC2jModels() {

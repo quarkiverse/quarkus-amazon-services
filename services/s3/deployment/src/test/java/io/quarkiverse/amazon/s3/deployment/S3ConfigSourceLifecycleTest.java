@@ -21,9 +21,9 @@ class S3ConfigSourceLifecycleTest {
             .overrideConfigKey("quarkus.s3.config.entries.app.bucket", "bucket")
             .overrideConfigKey("quarkus.s3.config.entries.app.key", "application.properties")
             .overrideConfigKey("quarkus.s3.config.update-interval", "1H")
-            .overrideConfigKey("quarkus.s3.endpoint-override", "http://localhost:1")
-            .overrideConfigKey("quarkus.s3.aws.region", "us-east-1")
-            .overrideConfigKey("quarkus.s3.aws.credentials.type", "anonymous")
+            .overrideConfigKey("quarkus.aws.endpoint-override", "http://localhost:1")
+            .overrideConfigKey("quarkus.aws.region", "us-east-1")
+            .overrideConfigKey("quarkus.aws.credentials.type", "anonymous")
             .overrideConfigKey("quarkus.s3.api-call-timeout", "100ms")
             .addBuildChainCustomizer(builder -> builder.addBuildStep(context -> {
                 assertFalse(hasS3Source());

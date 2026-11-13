@@ -50,6 +50,9 @@ public abstract class AbstractDevServicesAwsStackProcessor {
         }
 
         String endpointOverride = String.format(ENDPOINT_OVERRIDE, serviceName);
+        if (!ConfigUtils.isPropertyPresent(endpointOverride)) {
+            endpointOverride = "quarkus.aws.endpoint-override";
+        }
         if (ConfigUtils.isPropertyPresent(endpointOverride)) {
             log.debugf("Not starting Dev Services for Amazon Services - %s, the %s is configured.",
                     serviceName,

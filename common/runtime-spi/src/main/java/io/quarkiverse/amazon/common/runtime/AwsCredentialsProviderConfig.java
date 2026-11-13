@@ -1,15 +1,17 @@
 package io.quarkiverse.amazon.common.runtime;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigDocSection;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.configuration.DurationConverter;
 import io.quarkus.runtime.configuration.MemorySize;
 import io.smallrye.config.WithConverter;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 
 @ConfigGroup
 public interface AwsCredentialsProviderConfig {
@@ -45,8 +47,14 @@ public interface AwsCredentialsProviderConfig {
      * @asciidoclet
      */
     // @formatter:on
-    @WithDefault("default")
-    AwsCredentialsProviderType type();
+    // Defaults are applied by the provider so Quarkus does not materialize an unconfigured credentials group.
+    @WithName("type")
+    @ConfigDocDefault("default")
+    Optional<AwsCredentialsProviderType> configuredType();
+
+    default AwsCredentialsProviderType type() {
+        return configuredType().orElse(AwsCredentialsProviderType.DEFAULT);
+    }
 
     /**
      * Default credentials provider configuration
@@ -65,6 +73,18 @@ public interface AwsCredentialsProviderConfig {
      */
     @ConfigDocSection
     ProfileCredentialsProviderConfig profileProvider();
+
+    /**
+     * Container credentials provider configuration
+     */
+    @ConfigDocSection
+    HttpCredentialsProviderConfig containerProvider();
+
+    /**
+     * EC2 instance profile credentials provider configuration
+     */
+    @ConfigDocSection
+    InstanceProfileCredentialsProviderConfig instanceProfileProvider();
 
     /**
      * Process credentials provider configuration
@@ -86,8 +106,8 @@ public interface AwsCredentialsProviderConfig {
          * <p>
          * If this is `true`, threads are less likely to block, but additional resources are used to maintain the provider.
          */
-        @WithDefault("false")
-        boolean asyncCredentialUpdateEnabled();
+        @ConfigDocDefault("false")
+        Optional<Boolean> asyncCredentialUpdateEnabled();
 
         /**
          * Whether the provider should reuse the last successful credentials provider in the chain.
@@ -95,8 +115,13 @@ public interface AwsCredentialsProviderConfig {
          * Reusing the last successful credentials provider will typically return credentials faster than searching through the
          * chain.
          */
-        @WithDefault("true")
-        boolean reuseLastProviderEnabled();
+        @ConfigDocDefault("true")
+        Optional<Boolean> reuseLastProviderEnabled();
+
+        /**
+         * The profile used by the default credentials provider chain. If absent, the SDK selects the profile.
+         */
+        Optional<String> profileName();
     }
 
     @ConfigGroup
@@ -115,6 +140,17 @@ public interface AwsCredentialsProviderConfig {
          * AWS Session token
          */
         Optional<String> sessionToken();
+
+        /**
+         * AWS account ID associated with these credentials, used by services with account-based endpoints.
+         */
+        Optional<String> accountId();
+
+        /**
+         * Expiration metadata for static session credentials, as an ISO-8601 instant such as {@code 2030-01-01T00:00:00Z}.
+         * Requires a session token. Static credentials are not refreshed automatically.
+         */
+        Optional<Instant> expirationTime();
     }
 
     @ConfigGroup
@@ -129,6 +165,43 @@ public interface AwsCredentialsProviderConfig {
     }
 
     @ConfigGroup
+    public interface HttpCredentialsProviderConfig {
+        /**
+         * Whether to refresh metadata credentials asynchronously in the background.
+         */
+        @ConfigDocDefault("false")
+        Optional<Boolean> asyncCredentialUpdateEnabled();
+
+        /**
+         * The name of the background refresh thread. If absent, the SDK uses its provider-specific name.
+         */
+        Optional<String> asyncThreadName();
+
+        /**
+         * Override the metadata service endpoint. For container credentials this is the base endpoint used with
+         * {@code AWS_CONTAINER_CREDENTIALS_RELATIVE_URI}; it does not replace {@code AWS_CONTAINER_CREDENTIALS_FULL_URI}.
+         * Must be an absolute HTTP(S) URI with a host, without user-info, query or fragment. A base path is allowed.
+         * SDK host validation still applies when credentials are fetched.
+         */
+        Optional<String> endpoint();
+    }
+
+    @ConfigGroup
+    public interface InstanceProfileCredentialsProviderConfig extends HttpCredentialsProviderConfig {
+        /**
+         * The profile consulted for EC2 metadata settings. If absent, the SDK selects the profile.
+         */
+        Optional<String> profileName();
+
+        /**
+         * How long before expiration cached credentials are considered stale. Zero is allowed; negative values are not.
+         */
+        @ConfigDocDefault("1S")
+        @WithConverter(DurationConverter.class)
+        Optional<Duration> staleTime();
+    }
+
+    @ConfigGroup
     public interface ProcessCredentialsProviderConfig {
         /**
          * Whether the provider should fetch credentials asynchronously in the background.
@@ -136,8 +209,8 @@ public interface AwsCredentialsProviderConfig {
          * If this is true, threads are less likely to block when credentials are loaded, but additional resources are used to
          * maintain the provider.
          */
-        @WithDefault("false")
-        boolean asyncCredentialUpdateEnabled();
+        @ConfigDocDefault("false")
+        Optional<Boolean> asyncCredentialUpdateEnabled();
 
         /**
          * The amount of time between when the credentials expire and when the credentials should start to be
@@ -145,20 +218,25 @@ public interface AwsCredentialsProviderConfig {
          * <p>
          * This allows the credentials to be refreshed *before* they are reported to expire.
          */
-        @WithDefault("15S")
+        @ConfigDocDefault("15S")
         @WithConverter(DurationConverter.class)
-        Duration credentialRefreshThreshold();
+        Optional<Duration> credentialRefreshThreshold();
 
         /**
          * The maximum size of the output that can be returned by the external process before an exception is raised.
          */
-        @WithDefault("1M")
-        MemorySize processOutputLimit();
+        @ConfigDocDefault("1M")
+        Optional<MemorySize> processOutputLimit();
 
         /**
          * The command that should be executed to retrieve credentials. Command and parameters are seperated list entries.
          */
         Optional<List<String>> command();
+
+        /**
+         * AWS account ID associated with credentials returned by the process.
+         */
+        Optional<String> staticAccountId();
     }
 
     @ConfigGroup

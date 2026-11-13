@@ -36,7 +36,9 @@ import io.smallrye.config.WithParentName;
 import io.smallrye.config.common.MapBackedConfigSource;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
+import software.amazon.awssdk.awscore.defaultsmode.DefaultsMode;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
+import software.amazon.awssdk.core.client.config.SdkAdvancedClientOption;
 import software.amazon.awssdk.http.HttpExecuteRequest;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.SdkHttpFullRequest;
@@ -109,6 +111,28 @@ class AwsConfigSourceClientTest {
     }
 
     @Test
+    void appliesGlobalAwsAndSdkOptionsWithoutTheQuarkusExecutor() {
+        var captured = configure(Map.of(
+                "quarkus.aws.defaults-mode", "in-region",
+                "quarkus.aws.dualstack-enabled", "true",
+                "quarkus.bootstrap.aws.fips-enabled", "false",
+                "quarkus.aws.app-id", "bootstrap-app",
+                "quarkus.aws.compression.enabled", "false",
+                "quarkus.aws.retry.mode", "standard",
+                "quarkus.aws.retry.max-attempts", "2",
+                "quarkus.aws.advanced.disable-host-prefix-injection", "false"));
+        assertEquals(DefaultsMode.IN_REGION, captured.get("defaultsMode"));
+        assertEquals(true, captured.get("dualstackEnabled"));
+        assertEquals(false, captured.get("fipsEnabled"));
+        var overrides = (ClientOverrideConfiguration) captured.get("overrideConfiguration");
+        assertEquals("bootstrap-app", overrides.appId().orElseThrow());
+        assertTrue(!overrides.compressionConfiguration().orElseThrow().requestCompressionEnabled());
+        assertEquals(2, overrides.retryStrategy().orElseThrow().maxAttempts());
+        assertEquals(false, overrides.advancedOption(SdkAdvancedClientOption.DISABLE_HOST_PREFIX_INJECTION).orElseThrow());
+        assertTrue(overrides.scheduledExecutorService().isEmpty());
+    }
+
+    @Test
     void socketTimeoutIsUsedByTheActualTransport() throws Exception {
         var release = new CountDownLatch(1);
         var received = new CountDownLatch(1);
@@ -145,6 +169,10 @@ class AwsConfigSourceClientTest {
                 () -> configure(Map.of("quarkus.bootstrap.aws.credentials.type", "custom")));
         assertTrue(failure.getMessage().contains("requires CDI"));
         assertNull(failure.getCause());
+        var global = assertThrows(RuntimeConfigurationError.class,
+                () -> configure(Map.of("quarkus.aws.credentials.type", "custom")));
+        assertEquals("quarkus.aws.credentials.type=custom requires CDI, which is not available to config sources.",
+                global.getMessage());
     }
 
     @Test
@@ -183,8 +211,6 @@ class AwsConfigSourceClientTest {
 
     private static Map<String, Object> configure(Map<String, String> properties) {
         var config = new SmallRyeConfigBuilder().withMapping(BootstrapConfig.class, "quarkus.bootstrap")
-                .withDefaultValue("quarkus.bootstrap.aws.region", "us-east-1")
-                .withDefaultValue("quarkus.bootstrap.aws.credentials.type", "anonymous")
                 .withSources(new MapBackedConfigSource("test", properties) {
                 }).withValidateUnknown(false).build();
         var mapping = config.getConfigMapping(BootstrapConfig.class, "quarkus.bootstrap");

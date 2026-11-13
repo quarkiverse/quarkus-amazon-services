@@ -34,7 +34,7 @@ class S3CrtCompletionPoolTest {
         AtomicInteger pooled = new AtomicInteger();
         AtomicInteger completed = new AtomicInteger();
         var builder = S3AsyncClient.crtBuilder();
-        new S3CrtRecorder(new RuntimeValue<>(config)).setExecutor(new RuntimeValue<>(builder), command -> {
+        new S3CrtRecorder(new RuntimeValue<>(config), null).setExecutor(new RuntimeValue<>(builder), command -> {
             pooled.incrementAndGet();
             command.run();
         });

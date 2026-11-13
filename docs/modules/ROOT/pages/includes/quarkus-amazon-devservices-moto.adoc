@@ -1,0 +1,267 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-image-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-image-name[`+++quarkus.aws.devservices.moto.image-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.image-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The Moto container image to use.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_IMAGE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_IMAGE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++motoserver/moto:latest+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-enabled[`+++quarkus.aws.devservices.moto.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+If Dev Services for Amazon Services has been explicitly enabled or disabled. Dev Services are generally enabled by default, unless there is an existing configuration present. For Amazon Services, Dev Services starts a container unless `aws.endpoint-override` is set.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-shared]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-shared[`+++quarkus.aws.devservices.moto.shared+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.shared+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Indicates if the stack container managed by Quarkus Dev Services is shared. When shared, Quarkus looks for running containers using label-based service discovery. If a matching container is found, it is used, and so a second one is not started. Otherwise, Dev Services for Amazon Services starts a new container. Container sharing is only used in dev mode. If unset, the global `quarkus.aws.devservices.shared` value is used.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_SHARED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_SHARED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-service-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-service-name[`+++quarkus.aws.devservices.moto.service-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.service-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The value of the `quarkus-dev-service-moto` label attached to the started container. This property is used when `shared` is set to `true`. In this case, before starting a container, Dev Services for Moto looks for a container with the `quarkus-dev-service-moto` label set to the configured value. If found, it will use this container instead of starting a new one. Otherwise, it starts a new container with the `quarkus-dev-service-moto` label set to the specified value.
+
+This property is used when you need multiple shared Moto containers.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_SERVICE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_SERVICE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++moto+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-init-scripts-folder]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-init-scripts-folder[`+++quarkus.aws.devservices.moto.init-scripts-folder+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.init-scripts-folder+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path to init scripts folder executed during stack startup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_SCRIPTS_FOLDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_SCRIPTS_FOLDER+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-init-scripts-classpath]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-init-scripts-classpath[`+++quarkus.aws.devservices.moto.init-scripts-classpath+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.init-scripts-classpath+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Classpath to init scripts folder executed during stack startup. initScriptsFolder has higher precedence.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_SCRIPTS_CLASSPATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_SCRIPTS_CLASSPATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-init-completion-msg]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-init-completion-msg[`+++quarkus.aws.devservices.moto.init-completion-msg+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.init-completion-msg+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Specific container log message to be waiting for stack init scripts completion.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_COMPLETION_MSG+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_INIT_COMPLETION_MSG+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-enabled[`+++quarkus.aws.devservices.moto.additional-services."service-name".enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.additional-services."service-name".enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-container-properties-container-properties[`+++quarkus.aws.devservices.moto.additional-services."service-name".container-properties."container-properties"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.additional-services."service-name".container-properties."container-properties"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Generic properties that are pass for additional container configuration.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-provider]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-provider[`+++quarkus.aws.devservices.moto.additional-services."service-name".provider+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.additional-services."service-name".provider+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto"
+
+This allows per-service override of the global stack selection.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__PROVIDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERVICE_NAME__PROVIDER+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`floci`, `localstack`, `ministack`, `moto`
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-container-properties-environment-variable-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-container-properties-environment-variable-name[`+++quarkus.aws.devservices.moto.container-properties."environment-variable-name"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.container-properties."environment-variable-name"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Environment variables that are passed to the container.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_CONTAINER_PROPERTIES__ENVIRONMENT_VARIABLE_NAME_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_CONTAINER_PROPERTIES__ENVIRONMENT_VARIABLE_NAME_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-port]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-port[`+++quarkus.aws.devservices.moto.port+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.moto.port+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Optional fixed port the stack will listen to.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_MOTO_PORT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_PORT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+|===
+

@@ -1,8 +1,9 @@
 = Common features
 
-== Named clients
+See the xref:client-configuration-inventory.adoc[client configuration inventory] for SDK coverage and Java-only customization boundaries.
+See xref:http-client-configuration.adoc[HTTP client configuration] for transport-specific settings and proxy discovery.
 
-NOTE: This feature is new and was initially designed to allow overriding credentials per named client. Feel free to open an issue to propose enhancements.
+== Named clients
 
 You can inject named clients with different configurations. To do this, annotate your injection point with `@AmazonClient`.
 
@@ -18,7 +19,32 @@ public class DynamoDbEnhancedClientTest {
 
 ----
 
-With a dedicated extension, named clients inherit the configuration of the unnamed client, and you can override it:
+Named clients can share an AWS context (region, credentials, endpoint and SDK timeouts) across services.
+For common client settings, the first configured value wins in this order:
+
+`service.named > aws.named > service > aws > SDK default`.
+
+The default client uses `service > aws > SDK default`.
+Credentials are selected as a complete group: credentials from different layers are never combined.
+An invalid selected configuration fails instead of silently falling back.
+Service-specific settings keep their existing `service.named > service` inheritance.
+
+[source,properties]
+----
+quarkus.aws.region=eu-west-1
+quarkus.aws."region-eu".region=eu-central-1
+quarkus.aws."region-eu".credentials.type=profile
+quarkus.aws."region-eu".credentials.profile-provider.profile-name=production-eu
+# An explicit service override wins over the shared named context:
+quarkus.s3."region-eu".aws.region=eu-west-3
+----
+
+Here, S3 and DynamoDB clients named `region-eu` share credentials, while S3 overrides the region.
+The global settings do not require the generic SDK extension. Presigners and S3 CRT clients use the same precedence
+for the common options their SDK builders support. ConfigSource bootstrap clients use `service > aws`, without CDI
+credentials providers or the Quarkus executor. Transport settings remain service-level (or `quarkus.aws` for generic clients).
+
+You can override a dedicated client's credentials explicitly:
 
 [source,properties]
 ----
@@ -44,6 +70,63 @@ A generic client name applies across services: clients injected with the same na
 Use different names when they need different settings.
 Named generic clients also support xref:dev-services.adoc#generic-aws-sdk[different Dev Services providers]
 through `quarkus.aws."client-name".devservices.provider`, inheriting the global provider when unset.
+
+== Common AWS and SDK options
+
+Dedicated and generic clients accept the same common runtime options, with the precedence described above:
+
+[source,properties]
+----
+quarkus.aws.defaults-mode=standard
+quarkus.aws.dualstack-enabled=true
+quarkus.aws.fips-enabled=false
+quarkus.aws.app-id=my-application
+quarkus.aws.default-profile-name=production
+quarkus.aws.headers."X-Application"=my-application
+quarkus.aws.compression.enabled=true
+quarkus.aws.compression.minimum-threshold-in-bytes=1024
+quarkus.aws.retry.mode=standard
+quarkus.aws.retry.max-attempts=4
+quarkus.aws.retry.circuit-breaker-enabled=true
+quarkus.aws.retry.backoff.type=exponential
+quarkus.aws.retry.backoff.base-delay=100ms
+quarkus.aws.retry.backoff.max-delay=20s
+quarkus.aws.retry.throttling-backoff.base-delay=1s
+quarkus.aws.advanced.user-agent-prefix=my-prefix
+quarkus.aws.advanced.user-agent-suffix=my-suffix
+quarkus.aws.advanced.disable-host-prefix-injection=false
+----
+
+For a dedicated service, AWS settings are under `quarkus.<service>.aws` and SDK settings directly under `quarkus.<service>`.
+Absent settings preserve SDK behavior. Headers inherit independently, with case-insensitive per-header replacement of all values.
+Do not put secrets in headers unless required by the target endpoint.
+An SDK default profile name does not override an explicitly configured credentials-provider profile.
+
+Retry attempts include the initial request. Circuit-breaker configuration is supported for standard and legacy strategies,
+not adaptive strategies. Legacy `adaptive` accepts mode selection only; use `adaptive-v2` when tuning attempts or backoffs.
+This restriction also applies when the SDK selects legacy adaptive through its own environment, system or profile settings.
+Backoffs may be `immediate`, `fixed`, `fixed-without-jitter`, `exponential`,
+`exponential-half-jitter` or `exponential-without-jitter`. Configuring a backoff without a type selects exponential full jitter;
+unspecified delays then use 100ms (normal) or 1s (throttling) base delay and a 20s maximum.
+Jittered base delays and exponential maximum delays must be at least 1ms; immediate backoff does not accept delays,
+and maximum delay applies only to exponential backoffs.
+Without an explicit mode, retry tuning is applied to the SDK-selected strategy; an explicit mode and tuning are combined
+in one AWS strategy. Sharing an adaptive retry strategy's rate limiting is not implied by sharing a named configuration.
+
+Common flags affect only builders that support them: presigners support FIPS/dualstack, not SDK overrides or defaults mode;
+the dedicated S3 CRT builder has its own settings. An explicit common dualstack flag takes precedence over the legacy S3
+`dualstack` setting. Java collaborators such as custom signers, plugins, metric publishers, profile suppliers and retry predicates
+remain configurable through custom producers/builders rather than arbitrary-object properties.
+
+=== Credential provider options
+
+Credentials providers additionally expose default-chain profile selection, static account/session metadata,
+process account IDs, and container/instance-profile refresh and endpoint controls.
+Static session expiration is ISO-8601 metadata and requires a session token; static credentials are not refreshed automatically.
+Metadata endpoint overrides must be absolute HTTP(S) URIs with a host, without user info, queries or fragments.
+AWS SDK host restrictions still apply. Container endpoint overrides affect the base URI used with
+`AWS_CONTAINER_CREDENTIALS_RELATIVE_URI`, not `AWS_CONTAINER_CREDENTIALS_FULL_URI`.
+All credential settings inherit as one group, not individual fields from different identities.
 
 == Synthetic bean injection
 
@@ -426,3 +509,9 @@ Since AWS CRT version 0.31.0, native library must be embedded in the docker imag
 # Shared objects to be dynamically loaded at runtime as needed,
 COPY --chown=1001:root target/*.properties target/*.so /work/
 ----
+
+== Global configuration reference
+
+Shared `quarkus.aws` settings apply to dedicated and generic clients with the precedence described in <<_named_clients>>.
+
+include::./includes/quarkus-amazon-clients.adoc[]

@@ -2,6 +2,7 @@ package io.quarkiverse.amazon.fake.deployment.devservices;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Map;
 
@@ -35,6 +36,21 @@ class DevServicesSelectionTest extends AbstractDevServicesAwsStackProcessor {
                 "quarkus.fake-service.devservices.provider", "floci"));
         assertNotNull(request);
         assertEquals(AwsStack.FLOCI, request.getConfig().provider().orElseThrow());
+    }
+
+    @Test
+    void globalEndpointDisablesTheDefaultDevService() {
+        String key = "quarkus.aws.endpoint-override";
+        String previous = System.setProperty(key, "http://localhost:9000");
+        try {
+            assertNull(provider(Map.of()));
+        } finally {
+            if (previous == null) {
+                System.clearProperty(key);
+            } else {
+                System.setProperty(key, previous);
+            }
+        }
     }
 
     @Test

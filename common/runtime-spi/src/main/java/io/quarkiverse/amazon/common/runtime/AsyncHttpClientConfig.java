@@ -14,6 +14,8 @@ import io.quarkus.runtime.configuration.DurationConverter;
 import io.smallrye.config.WithConverter;
 import io.smallrye.config.WithDefault;
 import software.amazon.awssdk.http.Protocol;
+import software.amazon.awssdk.http.ProtocolNegotiation;
+import software.amazon.awssdk.http.ProxyAuthScheme;
 
 @ConfigGroup
 public interface AsyncHttpClientConfig {
@@ -67,6 +69,7 @@ public interface AsyncHttpClientConfig {
     /**
      * The amount of time to wait when acquiring a connection from the pool before
      * giving up and timing out.
+     * For CRT use {@code crt.connection-acquisition-timeout}, whose SDK default is retained when unset.
      */
     @WithDefault("2S")
     @WithConverter(DurationConverter.class)
@@ -77,6 +80,7 @@ public interface AsyncHttpClientConfig {
      * open, regardless of usage frequency.
      */
     @WithConverter(DurationConverter.class)
+    @ConfigDocDefault("0S")
     Optional<Duration> connectionTimeToLive();
 
     /**
@@ -117,6 +121,28 @@ public interface AsyncHttpClientConfig {
      */
     @WithDefault("http1-1")
     Protocol protocol();
+
+    /**
+     * Netty protocol negotiation strategy: assume the configured protocol or negotiate using ALPN.
+     */
+    @ConfigDocDefault("assume-protocol")
+    Optional<ProtocolNegotiation> protocolNegotiation();
+
+    /**
+     * Netty TLS handshake timeout. For CRT use {@code crt.tls-negotiation-timeout}.
+     * <p>
+     * The SDK default changes with {@code defaults-mode}: 3.1s for standard and cross-region, 1.1s for in-region, 30s for
+     * mobile.
+     */
+    @WithConverter(DurationConverter.class)
+    @ConfigDocDefault("5S")
+    Optional<Duration> tlsNegotiationTimeout();
+
+    /**
+     * Whether Netty should resolve DNS asynchronously.
+     */
+    @ConfigDocDefault("false")
+    Optional<Boolean> useNonBlockingDnsResolver();
 
     /**
      * The SSL Provider to be used in the Netty client.
@@ -213,9 +239,8 @@ public interface AsyncHttpClientConfig {
          * <p>
          * The prefix will be appended with a number unique to the thread factory and a
          * number unique to the thread.
-         * <p>
-         * If not specified it defaults to `aws-java-sdk-NettyEventLoop`
          */
+        @ConfigDocDefault("aws-java-sdk-NettyEventLoop")
         Optional<String> threadNamePrefix();
     }
 
@@ -236,6 +261,39 @@ public interface AsyncHttpClientConfig {
          * raised.
          */
         Optional<URI> endpoint();
+
+        /**
+         * The proxy username. Also supported by the CRT async transport.
+         */
+        Optional<String> username();
+
+        /**
+         * The proxy password. Also supported by the CRT async transport.
+         */
+        Optional<String> password();
+
+        /**
+         * Netty proxy authentication scheme. Not supported by the CRT transport.
+         */
+        Optional<ProxyAuthScheme> proxyAuthScheme();
+
+        /**
+         * Proxy scheme used for SDK system-property and environment lookup.
+         */
+        @ConfigDocDefault("http")
+        Optional<String> scheme();
+
+        /**
+         * Whether the SDK should read proxy system properties.
+         */
+        @ConfigDocDefault("true")
+        Optional<Boolean> useSystemPropertyValues();
+
+        /**
+         * Whether the SDK should read proxy environment variables.
+         */
+        @ConfigDocDefault("true")
+        Optional<Boolean> useEnvironmentVariableValues();
 
         /**
          * The hosts that the client is allowed to access without going through the

@@ -30,10 +30,14 @@ public class AmazonClientApache5TransportRecorder extends AbstractAmazonClientTr
         builder.socketTimeout(syncConfig.socketTimeout());
         builder.useIdleConnectionReaper(syncConfig.apache().useIdleConnectionReaper());
         builder.tcpKeepAlive(syncConfig.apache().tcpKeepAlive());
+        syncConfig.apache().localAddress().ifPresent(builder::localAddress);
 
-        if (syncConfig.apache().proxy().enabled() && syncConfig.apache().proxy().endpoint().isPresent()) {
-            ProxyConfiguration.Builder proxyBuilder = ProxyConfiguration.builder()
-                    .endpoint(syncConfig.apache().proxy().endpoint().get());
+        if (syncConfig.apache().proxy().enabled()) {
+            ProxyConfiguration.Builder proxyBuilder = ProxyConfiguration.builder();
+            syncConfig.apache().proxy().endpoint().ifPresent(proxyBuilder::endpoint);
+            syncConfig.apache().proxy().scheme().ifPresent(proxyBuilder::scheme);
+            syncConfig.apache().proxy().useSystemPropertyValues().ifPresent(proxyBuilder::useSystemPropertyValues);
+            syncConfig.apache().proxy().useEnvironmentVariableValues().ifPresent(proxyBuilder::useEnvironmentVariableValues);
             syncConfig.apache().proxy().username().ifPresent(proxyBuilder::username);
             syncConfig.apache().proxy().password().ifPresent(proxyBuilder::password);
             syncConfig.apache().proxy().nonProxyHosts().ifPresent(c -> c.forEach(proxyBuilder::addNonProxyHost));

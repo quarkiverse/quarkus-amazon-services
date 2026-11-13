@@ -8,9 +8,11 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
+import io.quarkiverse.amazon.common.runtime.ResolvedClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
@@ -31,12 +33,13 @@ public class AmazonSdkRecorder {
         Map<String, AmazonClientConfig> clients = new AbstractMap<>() {
             @Override
             public AmazonClientConfig get(Object name) {
-                return new ResolvedClientConfig(global.clients().get(name), global);
+                return ResolvedClientConfig.generic(global, (String) name);
             }
 
             @Override
             public Set<Entry<String, AmazonClientConfig>> entrySet() {
                 Set<String> names = new HashSet<>(global.clients().keySet());
+                names.remove(AmazonSdkConfig.SHARED_CLIENT_NAME);
                 names.add(ClientUtil.DEFAULT_CLIENT_NAME);
                 return names.stream().map(name -> Map.entry(name, get(name))).collect(Collectors.toSet());
             }

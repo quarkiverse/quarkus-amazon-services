@@ -34,33 +34,33 @@ public abstract class AbstractAmazonClientTransportRecorder {
     protected void validateProxyEndpoint(String extension, URI endpoint, String clientType) {
         if (StringUtils.isBlank(endpoint.getScheme())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - scheme must be specified",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - scheme must be specified",
+                            extension, clientType));
         }
         if (StringUtils.isBlank(endpoint.getHost())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - host must be specified",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - host must be specified",
+                            extension, clientType));
         }
         if (StringUtils.isNotBlank(endpoint.getUserInfo())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - user info is not supported.",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - user info is not supported.",
+                            extension, clientType));
         }
         if (StringUtils.isNotBlank(endpoint.getPath())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - path is not supported.",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - path is not supported.",
+                            extension, clientType));
         }
         if (StringUtils.isNotBlank(endpoint.getQuery())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - query is not supported.",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - query is not supported.",
+                            extension, clientType));
         }
         if (StringUtils.isNotBlank(endpoint.getFragment())) {
             throw new RuntimeConfigurationError(
-                    String.format("quarkus.%s.%s-client.proxy.endpoint (%s) - fragment is not supported.",
-                            extension, clientType, endpoint.toString()));
+                    String.format("quarkus.%s.%s-client proxy endpoint - fragment is not supported.",
+                            extension, clientType));
         }
     }
 

@@ -31,6 +31,8 @@ class S3NamedCrtClientTest {
             .overrideConfigKey("quarkus.s3.crt-client.max-concurrency", "10")
             .overrideConfigKey("quarkus.s3.crt-client.target-throughput-in-gbps", "1")
             .overrideConfigKey("quarkus.s3.\"archive\".crt-client.max-concurrency", "20")
+            .overrideConfigKey("quarkus.aws.\"archive\".region", "eu-central-1")
+            .overrideConfigKey("quarkus.aws.\"inherited\".region", "ap-southeast-1")
             .overrideConfigKey("quarkus.s3.\"archive\".aws.region", "eu-west-1");
 
     @Inject
@@ -67,7 +69,7 @@ class S3NamedCrtClientTest {
         assertEquals(10, field(inheritedBuilder, "maxConcurrency"));
         assertEquals(1.0, field(archiveBuilder, "targetThroughputInGbps"));
         assertEquals("eu-west-1", field(archiveBuilder, "region").toString());
-        assertEquals("us-east-1", field(inheritedBuilder, "region").toString());
+        assertEquals("ap-southeast-1", field(inheritedBuilder, "region").toString());
     }
 
     private Object field(S3CrtAsyncClientBuilder proxy, String name) throws Exception {

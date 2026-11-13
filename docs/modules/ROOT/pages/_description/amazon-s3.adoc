@@ -3,6 +3,7 @@
 :solution-summary: The application built here allows to manage files stored in Amazon S3.
 :main-class: S3SyncClientResource
 :main-path: /s3
+:extra-config-reference: s3-transfer-manager
 :aws-docs-url: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html
 
 Amazon Simple Storage Service (Amazon S3) is an object storage service for storing and retrieving any amount of data, for uses such as application storage, backup and recovery, archives and data lakes.

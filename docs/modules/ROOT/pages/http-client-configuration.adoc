@@ -1,0 +1,81 @@
+= HTTP client configuration
+
+HTTP options depend on the selected transport; selecting a transport does not make another transport's settings applicable.
+Use `quarkus.<service>.sync-client` or `quarkus.<service>.async-client` for dedicated service extensions,
+and `quarkus.aws.sync-client` or `quarkus.aws.async-client` for generic SDK clients.
+See the generated configuration reference for individual properties and defaults.
+The dedicated S3 CRT client uses separate `quarkus.s3.crt-client.http-configuration` settings;
+see xref:amazon-s3.adoc[S3].
+
+== Choose the proxy group
+
+[cols="1,2",options="header"]
+|===
+|Transport |Proxy group below the service prefix
+|Apache 4 / Apache 5 |`sync-client.apache.proxy`
+|URLConnection |`sync-client.url-connection.proxy`
+|CRT sync |`sync-client.crt.proxy`
+|Netty async |`async-client.proxy`
+|CRT async |`async-client.crt.proxy` when enabled; otherwise `async-client.proxy`
+|===
+
+For CRT async, enabling `async-client.crt.proxy` selects that entire group, not a field-by-field merge with
+`async-client.proxy`. The shared group remains supported for existing configurations, including credentials and bypass hosts.
+`proxy-auth-scheme` is Netty-only; configuring it on the selected shared proxy group with CRT is rejected.
+Keep credentials in the separate `username` and `password` properties, not in the endpoint URI.
+Proxy endpoints contain only a scheme, host and optional port; paths, queries and fragments are not supported.
+
+For Apache and URLConnection, an endpoint's scheme takes precedence over `proxy.scheme`.
+Without an endpoint, `proxy.scheme` selects the scheme used for SDK discovery.
+For Netty and CRT, an explicit `proxy.scheme` overrides the endpoint's scheme.
+
+== Control SDK proxy discovery
+
+`proxy.enabled=false` means the extension does not install an explicit proxy configuration.
+It does *not* necessarily disable the SDK's system-property or environment-variable discovery.
+Unset discovery flags retain SDK behavior; an enabled proxy group does not require an explicit endpoint.
+
+For example, let URLConnection discover an HTTP proxy from SDK-supported system properties or environment variables:
+
+[source,properties]
+----
+quarkus.sqs.sync-client.type=url
+quarkus.sqs.sync-client.url-connection.proxy.enabled=true
+quarkus.sqs.sync-client.url-connection.proxy.scheme=http
+quarkus.sqs.sync-client.url-connection.proxy.use-system-property-values=true
+quarkus.sqs.sync-client.url-connection.proxy.use-environment-variable-values=true
+----
+
+To use an explicit Netty proxy without importing proxy values from the environment or system properties:
+
+[source,properties]
+----
+quarkus.sqs.async-client.type=netty
+quarkus.sqs.async-client.proxy.enabled=true
+quarkus.sqs.async-client.proxy.endpoint=http://proxy.example:3128
+quarkus.sqs.async-client.proxy.use-system-property-values=false
+quarkus.sqs.async-client.proxy.use-environment-variable-values=false
+----
+
+To disable discovery without configuring a proxy, use the same enabled group and both flags set to `false`,
+but omit `endpoint` and other proxy values.
+The discovery flags have the same property names in each proxy group in the table above.
+
+NOTE: Netty now honors SDK-discovered bypass hosts when `non-proxy-hosts` is unset.
+Previously the extension supplied an empty bypass list, preventing that discovery.
+An explicit `non-proxy-hosts` list still takes precedence.
+
+== CRT async precedence and limits
+
+An explicit `async-client.crt.max-concurrency` overrides `async-client.max-concurrency`.
+An explicit `async-client.crt.connection-max-idle-time` overrides `async-client.connection-max-idle-time`.
+When the CRT-specific values are absent, the shared values and their existing defaults remain in effect.
+For acquisition timeout, use `async-client.crt.connection-acquisition-timeout`;
+the shared acquisition timeout is Netty-only, and leaving the CRT setting unset retains its SDK default.
+
+CRT event-loop thread counts must be at least two.
+Connection health checks require both a non-negative `minimum-throughput-in-bps` and a
+`minimum-throughput-timeout` of at least two seconds under `crt.connection-health-configuration`.
+CRT truncates fractional seconds: `1999ms` is invalid, while `2500ms` uses a two-second interval.
+CRT HTTP does not support Java TLS manager providers, socket/read/write timeouts, connection TTL/reaper,
+or Netty HTTP/2 tuning. Its minimum TLS versions in SDK 2.57.3 are `tls-1-3` and `system-default`.

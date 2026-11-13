@@ -1,5 +1,7 @@
 package io.quarkiverse.amazon.s3.runtime;
 
+import java.util.Optional;
+
 import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
@@ -9,6 +11,7 @@ import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 import software.amazon.awssdk.awscore.presigner.SdkPresigner;
+import software.amazon.awssdk.http.auth.aws.signer.RegionSet;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3AsyncClientBuilder;
 import software.amazon.awssdk.services.s3.S3BaseClientBuilder;
@@ -76,6 +79,12 @@ public class S3Recorder extends AmazonClientRecorder {
             multipart.minimumPartSizeInBytes().or(defaults::minimumPartSizeInBytes).ifPresent(value -> multipartBuilder
                     .minimumPartSizeInBytes(
                             Validate.isPositive(value.asLongValue(), prefix + "minimum-part-size-in-bytes")));
+            multipart.apiCallBufferSizeInBytes().or(defaults::apiCallBufferSizeInBytes).ifPresent(value -> multipartBuilder
+                    .apiCallBufferSizeInBytes(
+                            Validate.isPositive(value.asLongValue(), prefix + "api-call-buffer-size-in-bytes")));
+            multipart.parallelConfiguration().maxInFlightParts().or(defaults.parallelConfiguration()::maxInFlightParts)
+                    .ifPresent(value -> multipartBuilder.parallelConfiguration(parallel -> parallel.maxInFlightParts(
+                            Validate.isPositive(value, prefix + "parallel-configuration.max-in-flight-parts"))));
             builder.multipartConfiguration(multipartBuilder.build());
         }
 
@@ -90,20 +99,39 @@ public class S3Recorder extends AmazonClientRecorder {
     @Override
     public RuntimeValue<SdkPresigner.Builder> createPresignerBuilder(String clientName) {
         S3Presigner.Builder builder = S3Presigner.builder()
-                .serviceConfiguration(s3ConfigurationBuilder(clientName).build())
-                .dualstackEnabled(dualstack(clientName));
+                .serviceConfiguration(s3ConfigurationBuilder(clientName).build());
+        dualstack(clientName).ifPresent(builder::dualstackEnabled);
+        config.getValue().s3ConfigFor(clientName).disableS3ExpressSessionAuth()
+                .or(config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME)::disableS3ExpressSessionAuth)
+                .ifPresent(builder::disableS3ExpressSessionAuth);
         return new RuntimeValue<>(builder);
     }
 
     private void configureS3Client(S3BaseClientBuilder builder, String clientName) {
-        builder
-                .serviceConfiguration(s3ConfigurationBuilder(clientName).build())
-                .dualstackEnabled(dualstack(clientName));
+        builder.serviceConfiguration(s3ConfigurationBuilder(clientName).build());
+        dualstack(clientName).ifPresent(builder::dualstackEnabled);
+        S3Config.S3ClientConfig client = config.getValue().s3ConfigFor(clientName);
+        S3Config.S3ClientConfig defaults = config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME);
+        client.disableMultiRegionAccessPoints().or(defaults::disableMultiRegionAccessPoints).ifPresent(value -> {
+            Validate.isTrue(client.multiRegionEnabled().or(defaults::multiRegionEnabled).isEmpty(),
+                    config.getValue().configPrefix("quarkus.s3", clientName)
+                            + ": multi-region-enabled and disable-multi-region-access-points cannot both be configured");
+            builder.disableMultiRegionAccessPoints(value);
+        });
+        client.disableS3ExpressSessionAuth().or(defaults::disableS3ExpressSessionAuth)
+                .ifPresent(builder::disableS3ExpressSessionAuth);
+        client.crossRegionAccessEnabled().or(defaults::crossRegionAccessEnabled).ifPresent(builder::crossRegionAccessEnabled);
+        client.requestChecksumCalculation().or(defaults::requestChecksumCalculation)
+                .ifPresent(builder::requestChecksumCalculation);
+        client.responseChecksumValidation().or(defaults::responseChecksumValidation)
+                .ifPresent(builder::responseChecksumValidation);
+        client.sigv4aSigningRegionSet().or(defaults::sigv4aSigningRegionSet)
+                .ifPresent(value -> builder.sigv4aSigningRegionSet(RegionSet.create(value)));
     }
 
-    private boolean dualstack(String clientName) {
+    private Optional<Boolean> dualstack(String clientName) {
         return config.getValue().s3ConfigFor(clientName).dualstack()
-                .or(config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME)::dualstack).orElse(false);
+                .or(config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME)::dualstack);
     }
 
     private S3Configuration.Builder s3ConfigurationBuilder(String clientName) {
@@ -111,11 +139,21 @@ public class S3Recorder extends AmazonClientRecorder {
         S3Config.S3ClientConfig defaults = config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME);
         S3Configuration.Builder s3ConfigBuilder = S3Configuration.builder()
                 .accelerateModeEnabled(client.accelerateMode().or(defaults::accelerateMode).orElse(false))
-                .checksumValidationEnabled(client.checksumValidation().or(defaults::checksumValidation).orElse(true))
                 .chunkedEncodingEnabled(client.chunkedEncoding().or(defaults::chunkedEncoding).orElse(true))
                 .pathStyleAccessEnabled(client.pathStyleAccess().or(defaults::pathStyleAccess).orElse(false))
                 .useArnRegionEnabled(client.useArnRegionEnabled().or(defaults::useArnRegionEnabled).orElse(false));
         client.profileName().or(defaults::profileName).ifPresent(s3ConfigBuilder::profileName);
+        // The SDK rejects the legacy checksum boolean together with either checksum policy.
+        if (client.requestChecksumCalculation().or(defaults::requestChecksumCalculation).isEmpty()
+                && client.responseChecksumValidation().or(defaults::responseChecksumValidation).isEmpty()) {
+            s3ConfigBuilder
+                    .checksumValidationEnabled(client.checksumValidation().or(defaults::checksumValidation).orElse(true));
+        }
+        client.expectContinueEnabled().or(defaults::expectContinueEnabled).ifPresent(s3ConfigBuilder::expectContinueEnabled);
+        client.expectContinueThresholdInBytes().or(defaults::expectContinueThresholdInBytes)
+                .ifPresent(value -> s3ConfigBuilder.expectContinueThresholdInBytes(Validate.isNotNegative(value.asLongValue(),
+                        config.getValue().configPrefix("quarkus.s3", clientName) + ".expect-continue-threshold-in-bytes")));
+        client.multiRegionEnabled().or(defaults::multiRegionEnabled).ifPresent(s3ConfigBuilder::multiRegionEnabled);
         return s3ConfigBuilder;
     }
 }
