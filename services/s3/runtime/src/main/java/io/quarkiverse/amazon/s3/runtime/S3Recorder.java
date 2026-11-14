@@ -3,8 +3,10 @@ package io.quarkiverse.amazon.s3.runtime;
 import java.util.Optional;
 
 import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.common.runtime.ResolvedHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
@@ -26,9 +28,11 @@ import software.amazon.awssdk.utils.Validate;
 public class S3Recorder extends AmazonClientRecorder {
 
     final RuntimeValue<S3Config> config;
+    final RuntimeValue<AmazonSdkConfig> globalConfig;
 
-    public S3Recorder(RuntimeValue<S3Config> config) {
+    public S3Recorder(RuntimeValue<S3Config> config, RuntimeValue<AmazonSdkConfig> globalConfig) {
         this.config = config;
+        this.globalConfig = globalConfig;
     }
 
     @Override
@@ -38,12 +42,12 @@ public class S3Recorder extends AmazonClientRecorder {
 
     @Override
     public AsyncHttpClientConfig getAsyncClientConfig() {
-        return config.getValue().asyncClient();
+        return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
     }
 
     @Override
     public SyncHttpClientConfig getSyncClientConfig() {
-        return config.getValue().syncClient();
+        return ResolvedHttpClientConfig.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient());
     }
 
     @Override

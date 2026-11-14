@@ -44,7 +44,9 @@ quarkus.s3."region-eu".aws.region=eu-west-3
 Here, S3 and DynamoDB clients named `region-eu` share credentials, while S3 overrides the region.
 The global settings do not require the generic SDK extension. Presigners and S3 CRT clients use the same precedence
 for the common options their SDK builders support. ConfigSource bootstrap clients use `service > aws`, without CDI
-credentials providers or the Quarkus executor. Transport settings remain service-level (or `quarkus.aws` for generic clients).
+credentials providers or the Quarkus executor. Transport settings are per service, without a named-client level:
+`quarkus.<service>.sync-client` and `quarkus.<service>.async-client` > `quarkus.aws.sync-client` and `quarkus.aws.async-client` > default.
+Proxy and TLS key or trust manager groups are selected as a whole, like credentials.
 
 You can override a dedicated client's credentials explicitly:
 
@@ -346,8 +348,8 @@ See the https://quarkus.io/guides/hibernate-reactive-panache#transactions[Hibern
 The behavior is controlled with `quarkus.<service>.async-client.advanced.vertx-context-propagation`.
 
 For clients managed by the generic `quarkus-amazon-sdk` extension, use
-`quarkus.aws.async-client.advanced.vertx-context-propagation`. This setting applies to all generic services and named clients.
-Dedicated service extensions keep their own service-specific setting, even when both extension types are installed.
+`quarkus.aws.async-client.advanced.vertx-context-propagation`. This setting applies to all generic services and named clients,
+and to dedicated service extensions that do not set their own value.
 
 The setting is a boolean:
 

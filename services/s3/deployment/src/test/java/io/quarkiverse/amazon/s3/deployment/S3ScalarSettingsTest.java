@@ -311,7 +311,9 @@ class S3ScalarSettingsTest {
     }
 
     private S3Recorder recorder(Map<String, String> properties) {
-        return new S3Recorder(new RuntimeValue<>(config(properties).getConfigMapping(S3Config.class)));
+        SmallRyeConfig config = config(properties);
+        return new S3Recorder(new RuntimeValue<>(config.getConfigMapping(S3Config.class)),
+                new RuntimeValue<>(config.getConfigMapping(AmazonSdkConfig.class)));
     }
 
     private Object crtBuilder(Map<String, String> properties, String name) {

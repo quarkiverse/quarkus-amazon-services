@@ -2,7 +2,8 @@
 
 HTTP options depend on the selected transport; selecting a transport does not make another transport's settings applicable.
 Use `quarkus.<service>.sync-client` or `quarkus.<service>.async-client` for dedicated service extensions,
-and `quarkus.aws.sync-client` or `quarkus.aws.async-client` for generic SDK clients.
+and `quarkus.aws.sync-client` or `quarkus.aws.async-client` for generic SDK clients and as the fallback of every service.
+Each setting falls back on its own; proxy and TLS key or trust manager groups are selected as a whole from the first level configuring them.
 See the generated configuration reference for individual properties and defaults.
 The dedicated S3 CRT client uses separate `quarkus.s3.crt-client.http-configuration` settings;
 see xref:amazon-s3.adoc[S3].

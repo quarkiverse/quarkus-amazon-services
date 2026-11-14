@@ -1,7 +1,10 @@
 package io.quarkiverse.amazon.common.runtime;
 
+import java.util.Optional;
+
+import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigGroup;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 
 @ConfigGroup
 public interface TlsKeyManagersProviderConfig {
@@ -21,8 +24,13 @@ public interface TlsKeyManagersProviderConfig {
      * @asciidoclet
      */
     // @formatter:on
-    @WithDefault("system-property")
-    public TlsKeyManagersProviderType type();
+    @WithName("type")
+    @ConfigDocDefault("system-property")
+    Optional<TlsKeyManagersProviderType> configuredType();
+
+    default TlsKeyManagersProviderType type() {
+        return configuredType().orElse(TlsKeyManagersProviderType.SYSTEM_PROPERTY);
+    }
 
     /**
      * Configuration of the file store provider.

@@ -64,7 +64,7 @@ class ServiceSpecificConfigTest {
 
     private void assertBuilders(FakeConfig config, String name, boolean discovery, String serviceType, Boolean checksums,
             AccountIdEndpointMode accountMode, Set<String> regions) throws Exception {
-        FakeRecorder recorder = new FakeRecorder(new RuntimeValue<>(config));
+        FakeRecorder recorder = new FakeRecorder(new RuntimeValue<>(config), null);
         Object[] builders = ClientUtil.isDefaultClient(name)
                 ? new Object[] { recorder.getSyncClientBuilder(), recorder.getAsyncClientBuilder() }
                 : new Object[] { recorder.getSyncBuilder(name).getValue(), recorder.getAsyncBuilder(name).getValue() };

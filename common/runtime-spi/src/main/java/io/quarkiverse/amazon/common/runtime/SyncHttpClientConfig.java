@@ -12,25 +12,35 @@ import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.configuration.DurationConverter;
 import io.quarkus.runtime.configuration.InetAddressConverter;
 import io.smallrye.config.WithConverter;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 
 @ConfigGroup
 public interface SyncHttpClientConfig {
     /**
      * The maximum amount of time to establish a connection before timing out.
      */
-    @WithDefault("2S")
     @WithConverter(DurationConverter.class)
-    Duration connectionTimeout();
+    @WithName("connection-timeout")
+    @ConfigDocDefault("2S")
+    Optional<Duration> configuredConnectionTimeout();
+
+    default Duration connectionTimeout() {
+        return configuredConnectionTimeout().orElse(Duration.ofSeconds(2));
+    }
 
     /**
      * The amount of time to wait for data to be transferred over an established, open connection before the connection is timed
      * out.
      * Applies to Apache and URLConnection; the CRT transport does not support a socket timeout.
      */
-    @WithDefault("30S")
     @WithConverter(DurationConverter.class)
-    Duration socketTimeout();
+    @WithName("socket-timeout")
+    @ConfigDocDefault("30S")
+    Optional<Duration> configuredSocketTimeout();
+
+    default Duration socketTimeout() {
+        return configuredSocketTimeout().orElse(Duration.ofSeconds(30));
+    }
 
     /**
      * TLS Key Managers provider configuration
@@ -73,8 +83,13 @@ public interface SyncHttpClientConfig {
         /**
          * Enable HTTP proxy configuration, including SDK system-property and environment lookup.
          */
-        @WithDefault("false")
-        boolean enabled();
+        @WithName("enabled")
+        @ConfigDocDefault("false")
+        Optional<Boolean> configuredEnabled();
+
+        default boolean enabled() {
+            return configuredEnabled().orElse(false);
+        }
 
         /**
          * The proxy endpoint, containing only a scheme, host and optional port.
@@ -126,16 +141,26 @@ public interface SyncHttpClientConfig {
         /**
          * The amount of time to wait when acquiring a connection from the pool before giving up and timing out.
          */
-        @WithDefault("10S")
         @WithConverter(DurationConverter.class)
-        Duration connectionAcquisitionTimeout();
+        @WithName("connection-acquisition-timeout")
+        @ConfigDocDefault("10S")
+        Optional<Duration> configuredConnectionAcquisitionTimeout();
+
+        default Duration connectionAcquisitionTimeout() {
+            return configuredConnectionAcquisitionTimeout().orElse(Duration.ofSeconds(10));
+        }
 
         /**
          * The maximum amount of time that a connection should be allowed to remain open while idle.
          */
-        @WithDefault("60S")
         @WithConverter(DurationConverter.class)
-        Duration connectionMaxIdleTime();
+        @WithName("connection-max-idle-time")
+        @ConfigDocDefault("60S")
+        Optional<Duration> configuredConnectionMaxIdleTime();
+
+        default Duration connectionMaxIdleTime() {
+            return configuredConnectionMaxIdleTime().orElse(Duration.ofSeconds(60));
+        }
 
         /**
          * The maximum amount of time that a connection should be allowed to remain open, regardless of usage frequency.
@@ -149,14 +174,24 @@ public interface SyncHttpClientConfig {
          * <p>
          * Each built HTTP client has its own private connection pool.
          */
-        @WithDefault("50")
-        int maxConnections();
+        @WithName("max-connections")
+        @ConfigDocDefault("50")
+        Optional<Integer> configuredMaxConnections();
+
+        default int maxConnections() {
+            return configuredMaxConnections().orElse(50);
+        }
 
         /**
          * Whether the client should send an HTTP expect-continue handshake before each request.
          */
-        @WithDefault("true")
-        boolean expectContinueEnabled();
+        @WithName("expect-continue-enabled")
+        @ConfigDocDefault("true")
+        Optional<Boolean> configuredExpectContinueEnabled();
+
+        default boolean expectContinueEnabled() {
+            return configuredExpectContinueEnabled().orElse(true);
+        }
 
         /**
          * Whether the idle connections in the connection pool should be closed asynchronously.
@@ -165,14 +200,24 @@ public interface SyncHttpClientConfig {
          * will be closed.
          * This will not close connections currently in use.
          */
-        @WithDefault("true")
-        boolean useIdleConnectionReaper();
+        @WithName("use-idle-connection-reaper")
+        @ConfigDocDefault("true")
+        Optional<Boolean> configuredUseIdleConnectionReaper();
+
+        default boolean useIdleConnectionReaper() {
+            return configuredUseIdleConnectionReaper().orElse(true);
+        }
 
         /**
          * Configure whether to enable or disable TCP KeepAlive.
          */
-        @WithDefault("false")
-        Boolean tcpKeepAlive();
+        @WithName("tcp-keep-alive")
+        @ConfigDocDefault("false")
+        Optional<Boolean> configuredTcpKeepAlive();
+
+        default Boolean tcpKeepAlive() {
+            return configuredTcpKeepAlive().orElse(false);
+        }
 
         /**
          * HTTP proxy configuration
@@ -185,8 +230,13 @@ public interface SyncHttpClientConfig {
             /**
              * Enable HTTP proxy
              */
-            @WithDefault("false")
-            boolean enabled();
+            @WithName("enabled")
+            @ConfigDocDefault("false")
+            Optional<Boolean> configuredEnabled();
+
+            default boolean enabled() {
+                return configuredEnabled().orElse(false);
+            }
 
             /**
              * The endpoint of the proxy server that the SDK should connect through.

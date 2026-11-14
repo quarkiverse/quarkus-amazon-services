@@ -39,7 +39,8 @@ public final class AwsConfigSourceClient {
             builder.overrideConfiguration(overrides -> AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved.sdk()));
             // Bootstrap always uses the bundled JDK transport, independently of CDI clients' transport selection.
             builder.httpClientBuilder(new AmazonClientUrlConnectionTransportRecorder()
-                    .configureSync(service, new RuntimeValue<>(transport)).getValue());
+                    .configureSync(service, new RuntimeValue<>(ResolvedHttpClientConfig.sync(transport, global.syncClient())))
+                    .getValue());
         } catch (RuntimeException failure) {
             throw new RuntimeConfigurationError("Unable to configure quarkus." + service + " bootstrap client ["
                     + failure.getClass().getSimpleName() + "]; check AWS, API timeout and sync-client settings.");

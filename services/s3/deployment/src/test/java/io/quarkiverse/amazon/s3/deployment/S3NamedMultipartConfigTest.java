@@ -39,7 +39,7 @@ class S3NamedMultipartConfigTest {
                         "quarkus.s3.\"large-parts\".multipart.minimum-part-size-in-bytes", "2K",
                         "quarkus.s3.\"disabled\".multipart.enabled", "false")) {
                 }).build().getConfigMapping(S3Config.class);
-        S3Recorder recorder = new S3Recorder(new RuntimeValue<>(config));
+        S3Recorder recorder = new S3Recorder(new RuntimeValue<>(config), null);
         AtomicInteger parts = new AtomicInteger();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/", exchange -> {

@@ -11,7 +11,7 @@ See xref:common-features.adoc[common configuration] and xref:http-client-configu
 Common runtime settings use `service.named > aws.named > service > aws > SDK`.
 Credentials are selected atomically, not merged between identities.
 Service-specific settings use `service.named > service`.
-HTTP transports retain their service-level configuration; generic clients share `quarkus.aws` transport settings.
+HTTP transport settings fall back from the service to `quarkus.aws`; generic clients use the `quarkus.aws` ones.
 Build-time interceptors and transport selection retain their existing build-time scope.
 
 ConfigSource bootstrap clients use `service > aws`, the bundled URLConnection transport, and no CDI or Quarkus executor.

@@ -12,7 +12,7 @@ import io.quarkus.runtime.annotations.ConfigDocSection;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.configuration.DurationConverter;
 import io.smallrye.config.WithConverter;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 import software.amazon.awssdk.http.Protocol;
 import software.amazon.awssdk.http.ProtocolNegotiation;
 import software.amazon.awssdk.http.ProxyAuthScheme;
@@ -27,16 +27,26 @@ public interface AsyncHttpClientConfig {
      * connections that will be used depends on the
      * max streams allowed per connection.
      */
-    @WithDefault("50")
-    int maxConcurrency();
+    @WithName("max-concurrency")
+    @ConfigDocDefault("50")
+    Optional<Integer> configuredMaxConcurrency();
+
+    default int maxConcurrency() {
+        return configuredMaxConcurrency().orElse(50);
+    }
 
     /**
      * The maximum number of pending acquires allowed.
      * <p>
      * Once this exceeds, acquire tries will be failed.
      */
-    @WithDefault("10000")
-    int maxPendingConnectionAcquires();
+    @WithName("max-pending-connection-acquires")
+    @ConfigDocDefault("10000")
+    Optional<Integer> configuredMaxPendingConnectionAcquires();
+
+    default int maxPendingConnectionAcquires() {
+        return configuredMaxPendingConnectionAcquires().orElse(10000);
+    }
 
     /**
      * The amount of time to wait for a read on a socket before an exception is
@@ -44,9 +54,14 @@ public interface AsyncHttpClientConfig {
      * <p>
      * Specify `0` to disable.
      */
-    @WithDefault("30S")
     @WithConverter(DurationConverter.class)
-    Duration readTimeout();
+    @WithName("read-timeout")
+    @ConfigDocDefault("30S")
+    Optional<Duration> configuredReadTimeout();
+
+    default Duration readTimeout() {
+        return configuredReadTimeout().orElse(Duration.ofSeconds(30));
+    }
 
     /**
      * The amount of time to wait for a write on a socket before an exception is
@@ -54,26 +69,41 @@ public interface AsyncHttpClientConfig {
      * <p>
      * Specify `0` to disable.
      */
-    @WithDefault("30S")
     @WithConverter(DurationConverter.class)
-    Duration writeTimeout();
+    @WithName("write-timeout")
+    @ConfigDocDefault("30S")
+    Optional<Duration> configuredWriteTimeout();
+
+    default Duration writeTimeout() {
+        return configuredWriteTimeout().orElse(Duration.ofSeconds(30));
+    }
 
     /**
      * The amount of time to wait when initially establishing a connection before
      * giving up and timing out.
      */
-    @WithDefault("10S")
     @WithConverter(DurationConverter.class)
-    Duration connectionTimeout();
+    @WithName("connection-timeout")
+    @ConfigDocDefault("10S")
+    Optional<Duration> configuredConnectionTimeout();
+
+    default Duration connectionTimeout() {
+        return configuredConnectionTimeout().orElse(Duration.ofSeconds(10));
+    }
 
     /**
      * The amount of time to wait when acquiring a connection from the pool before
      * giving up and timing out.
      * For CRT use {@code crt.connection-acquisition-timeout}, whose SDK default is retained when unset.
      */
-    @WithDefault("2S")
     @WithConverter(DurationConverter.class)
-    Duration connectionAcquisitionTimeout();
+    @WithName("connection-acquisition-timeout")
+    @ConfigDocDefault("2S")
+    Optional<Duration> configuredConnectionAcquisitionTimeout();
+
+    default Duration connectionAcquisitionTimeout() {
+        return configuredConnectionAcquisitionTimeout().orElse(Duration.ofSeconds(2));
+    }
 
     /**
      * The maximum amount of time that a connection should be allowed to remain
@@ -90,9 +120,14 @@ public interface AsyncHttpClientConfig {
      * Currently has no effect if
      * `quarkus.<amazon-service>.async-client.use-idle-connection-reaper` is false.
      */
-    @WithDefault("5S")
     @WithConverter(DurationConverter.class)
-    Duration connectionMaxIdleTime();
+    @WithName("connection-max-idle-time")
+    @ConfigDocDefault("5S")
+    Optional<Duration> configuredConnectionMaxIdleTime();
+
+    default Duration connectionMaxIdleTime() {
+        return configuredConnectionMaxIdleTime().orElse(Duration.ofSeconds(5));
+    }
 
     /**
      * Whether the idle connections in the connection pool should be closed.
@@ -101,14 +136,24 @@ public interface AsyncHttpClientConfig {
      * `quarkus.<amazon-service>.async-client.connection-max-idle-time`
      * will be closed. This will not close connections currently in use.
      */
-    @WithDefault("true")
-    boolean useIdleConnectionReaper();
+    @WithName("use-idle-connection-reaper")
+    @ConfigDocDefault("true")
+    Optional<Boolean> configuredUseIdleConnectionReaper();
+
+    default boolean useIdleConnectionReaper() {
+        return configuredUseIdleConnectionReaper().orElse(true);
+    }
 
     /**
      * Configure whether to enable or disable TCP KeepAlive. Applicable only to netty-nio client.
      */
-    @WithDefault("false")
-    Boolean tcpKeepAlive();
+    @WithName("tcp-keep-alive")
+    @ConfigDocDefault("false")
+    Optional<Boolean> configuredTcpKeepAlive();
+
+    default Boolean tcpKeepAlive() {
+        return configuredTcpKeepAlive().orElse(false);
+    }
 
     /**
      * AWS CRT-based HTTP client specific configurations
@@ -119,8 +164,13 @@ public interface AsyncHttpClientConfig {
     /**
      * The HTTP protocol to use.
      */
-    @WithDefault("http1-1")
-    Protocol protocol();
+    @WithName("protocol")
+    @ConfigDocDefault("http1-1")
+    Optional<Protocol> configuredProtocol();
+
+    default Protocol protocol() {
+        return configuredProtocol().orElse(Protocol.HTTP1_1);
+    }
 
     /**
      * Netty protocol negotiation strategy: assume the configured protocol or negotiate using ALPN.
@@ -250,8 +300,13 @@ public interface AsyncHttpClientConfig {
         /**
          * Enable HTTP proxy.
          */
-        @WithDefault("false")
-        boolean enabled();
+        @WithName("enabled")
+        @ConfigDocDefault("false")
+        Optional<Boolean> configuredEnabled();
+
+        default boolean enabled() {
+            return configuredEnabled().orElse(false);
+        }
 
         /**
          * The endpoint of the proxy server that the SDK should connect through.
@@ -312,8 +367,13 @@ public interface AsyncHttpClientConfig {
          * When disabled, HTTP attempt completion is not offloaded to the Quarkus worker pool.
          * Vert.x context propagation, when applicable, independently dispatches the final result to a Vert.x event loop.
          */
-        @WithDefault("true")
-        boolean useFutureCompletionThreadPool();
+        @WithName("use-future-completion-thread-pool")
+        @ConfigDocDefault("true")
+        Optional<Boolean> configuredUseFutureCompletionThreadPool();
+
+        default boolean useFutureCompletionThreadPool() {
+            return configuredUseFutureCompletionThreadPool().orElse(true);
+        }
 
         /**
          * Whether the final results of async calls made from a Vert.x event loop are delivered on the caller's context.
@@ -326,8 +386,13 @@ public interface AsyncHttpClientConfig {
          * <p>
          * This only applies when the Quarkus Vert.x extension is present.
          */
-        @WithDefault("true")
-        boolean vertxContextPropagation();
+        @WithName("vertx-context-propagation")
+        @ConfigDocDefault("true")
+        Optional<Boolean> configuredVertxContextPropagation();
+
+        default boolean vertxContextPropagation() {
+            return configuredVertxContextPropagation().orElse(true);
+        }
     }
 
     // TODO: additionalChannelOptions

@@ -35,6 +35,10 @@ public class RecorderClass implements ClassSpec {
 
     private final static ClassName AMAZON_CLIENT_RUNTIME_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "HasAmazonClientRuntimeConfig");
+    private final static ClassName AMAZON_SDK_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonSdkConfig");
+    private final static ClassName RESOLVED_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "ResolvedHttpClientConfig");
     private final static ClassName AMAZON_CLIENT_RECORDER = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "AmazonClientRecorder");
     private final static ClassName ASYNC_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
@@ -55,6 +59,7 @@ public class RecorderClass implements ClassSpec {
     @Override
     public TypeSpec poetSpec() {
         ParameterizedTypeName runtimeConfig = ParameterizedTypeName.get(ClassName.get(RuntimeValue.class), configClassName);
+        ParameterizedTypeName globalConfig = ParameterizedTypeName.get(ClassName.get(RuntimeValue.class), AMAZON_SDK_CONFIG);
         TypeSpec.Builder builder = PoetUtils.createClassBuilder(recorderClassName)
                 .addModifiers(PUBLIC)
                 .addAnnotation(Recorder.class)
@@ -62,9 +67,14 @@ public class RecorderClass implements ClassSpec {
                 .addField(FieldSpec
                         .builder(runtimeConfig, "config")
                         .addModifiers(FINAL).build())
+                .addField(FieldSpec
+                        .builder(globalConfig, "globalConfig")
+                        .addModifiers(FINAL).build())
                 .addMethod(MethodSpec.constructorBuilder().addModifiers(PUBLIC)
                         .addParameter(runtimeConfig, "config")
+                        .addParameter(globalConfig, "globalConfig")
                         .addStatement("this.config = config")
+                        .addStatement("this.globalConfig = globalConfig")
                         .build());
 
         builder.addMethod(getAmazonClientsConfigMethod());
@@ -96,27 +106,29 @@ public class RecorderClass implements ClassSpec {
 
     // @Override
     // public AsyncHttpClientConfig getAsyncClientConfig() {
-    //     return config.getValue().asyncClient();
+    //     return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
     // }
     private MethodSpec getAsyncClientConfigMethod() {
         return MethodSpec.methodBuilder("getAsyncClientConfig")
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
                 .returns(ASYNC_HTTP_CLIENT_CONFIG)
-                .addStatement("return config.getValue().asyncClient()")
+                .addStatement("return $T.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient())",
+                        RESOLVED_HTTP_CLIENT_CONFIG)
                 .build();
     }
 
     // @Override
     // public SyncHttpClientConfig getSyncClientConfig() {
-    //     return config.getValue().syncClient();
+    //     return ResolvedHttpClientConfig.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient());
     // }
     private MethodSpec getSyncClientConfigMethod() {
         return MethodSpec.methodBuilder("getSyncClientConfig")
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
                 .returns(SYNC_HTTP_CLIENT_CONFIG)
-                .addStatement("return config.getValue().syncClient()")
+                .addStatement("return $T.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient())",
+                        RESOLVED_HTTP_CLIENT_CONFIG)
                 .build();
     }
 

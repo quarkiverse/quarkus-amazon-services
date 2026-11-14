@@ -11,8 +11,10 @@ import io.quarkiverse.amazon.common.AmazonClientBuilder;
 import io.quarkiverse.amazon.common.runtime.AmazonClientCommonRecorder;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncClientCompletion;
+import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.ResolvedClientConfig;
+import io.quarkiverse.amazon.common.runtime.ResolvedHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.VertxContextCapturingInterceptor;
 import io.quarkus.arc.SyntheticCreationalContext;
 import io.quarkus.runtime.RuntimeValue;
@@ -154,11 +156,15 @@ public class S3CrtRecorder {
         }
     }
 
+    private AsyncHttpClientConfig asyncClient() {
+        return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
+    }
+
     public RuntimeValue<S3CrtAsyncClientBuilder> setExecutor(RuntimeValue<S3CrtAsyncClientBuilder> builder,
             Executor executor) {
         S3CrtAsyncClientBuilder sdkBuilder = builder.getValue();
         sdkBuilder.futureCompletionExecutor(
-                AsyncClientCompletion.futureCompletionExecutor(config.getValue().asyncClient(), executor));
+                AsyncClientCompletion.futureCompletionExecutor(asyncClient(), executor));
         return new RuntimeValue<>(sdkBuilder);
     }
 
@@ -167,7 +173,7 @@ public class S3CrtRecorder {
      * classes.
      */
     public void propagateVertxContext(RuntimeValue<S3CrtAsyncClientBuilder> builder) {
-        if (!config.getValue().asyncClient().advanced().vertxContextPropagation()) {
+        if (!asyncClient().advanced().vertxContextPropagation()) {
             return;
         }
         if (builder.getValue() instanceof S3CrtContextAwareBuilder contextAwareBuilder) {

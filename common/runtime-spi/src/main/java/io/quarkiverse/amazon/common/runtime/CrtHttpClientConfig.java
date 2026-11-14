@@ -9,7 +9,7 @@ import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.configuration.DurationConverter;
 import io.smallrye.config.WithConverter;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 
 @ConfigGroup
 public interface CrtHttpClientConfig {
@@ -90,8 +90,13 @@ public interface CrtHttpClientConfig {
         /**
          * Enable HTTP proxy
          */
-        @WithDefault("false")
-        boolean enabled();
+        @WithName("enabled")
+        @ConfigDocDefault("false")
+        Optional<Boolean> configuredEnabled();
+
+        default boolean enabled() {
+            return configuredEnabled().orElse(false);
+        }
 
         /**
          * The endpoint of the proxy server that the SDK should connect through.
@@ -164,27 +169,47 @@ public interface CrtHttpClientConfig {
         /**
          * Configure whether to enable or disable TCP KeepAlive.
          */
-        @WithDefault("false")
-        boolean enabled();
+        @WithName("enabled")
+        @ConfigDocDefault("false")
+        Optional<Boolean> configuredEnabled();
+
+        default boolean enabled() {
+            return configuredEnabled().orElse(false);
+        }
 
         /**
          * Time between TCP keepalive packets being sent to the peer.
          */
-        @WithDefault("75ms")
         @WithConverter(DurationConverter.class)
-        Duration keepAliveInterval();
+        @WithName("keep-alive-interval")
+        @ConfigDocDefault("75MS")
+        Optional<Duration> configuredKeepAliveInterval();
+
+        default Duration keepAliveInterval() {
+            return configuredKeepAliveInterval().orElse(Duration.ofMillis(75));
+        }
 
         /**
          * Time to wait for a keepalive response before considering the connection timed out.
          */
-        @WithDefault("7200ms")
         @WithConverter(DurationConverter.class)
-        Duration keepAliveTimeout();
+        @WithName("keep-alive-timeout")
+        @ConfigDocDefault("7200MS")
+        Optional<Duration> configuredKeepAliveTimeout();
+
+        default Duration keepAliveTimeout() {
+            return configuredKeepAliveTimeout().orElse(Duration.ofMillis(7200));
+        }
 
         /**
          * Number of keepalive probes allowed to fail before the connection is considered lost.
          */
-        @WithDefault("9")
-        Integer keepAliveProbes();
+        @WithName("keep-alive-probes")
+        @ConfigDocDefault("9")
+        Optional<Integer> configuredKeepAliveProbes();
+
+        default Integer keepAliveProbes() {
+            return configuredKeepAliveProbes().orElse(9);
+        }
     }
 }
