@@ -32,7 +32,7 @@ public class AmazonSdkDevServicesProcessor {
     void setup(List<AmazonSdkServiceBuildItem> services, List<RequireAmazonClientInjectionBuildItem> injections,
             AmazonSdkBuildTimeConfig config, GlobalDevServicesBuildTimeConfig globalConfig,
             BuildProducer<DevServicesAwsStackProviderBuildItem> providers) {
-        if (!config.devservices().enabled().orElse(true)) {
+        if (!globalConfig.enabled().orElse(true)) {
             return;
         }
         for (AmazonSdkServiceBuildItem service : services) {
@@ -52,8 +52,8 @@ public class AmazonSdkDevServicesProcessor {
         }));
         List<DevServicesAwsStackProviderBuildItem> result = new ArrayList<>();
         groups.forEach((stack, names) -> {
-            var settings = new StackSettings(config.devservices().enabled(), config.devservices().containerProperties(),
-                    Optional.of(stack));
+            // The shared quarkus.aws.devservices settings are generic clients' own: stacks already apply their properties.
+            var settings = new StackSettings(globalConfig.enabled(), Map.of(), Optional.of(stack));
             var request = provider(service, names, settings, properties);
             if (request != null) {
                 result.add(request);

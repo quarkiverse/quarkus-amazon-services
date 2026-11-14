@@ -94,7 +94,8 @@ public class LocalStackDevServiceProcessor extends AbstractDevServicesAwsStackPr
 
     @Override
     protected Startable createContainer(DevServicesComposeProjectBuildItem composeProjectBuildItem,
-            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
+            GlobalDevServicesBuildTimeConfig globalConfig, AwsStackDevServicesBuildTimeConfig config,
+            boolean useSharedNetwork,
             LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         LocalStackContainer localStack = new LocalStackContainer(DockerImageName.parse(config.resolvedImageName()));
 
@@ -117,6 +118,7 @@ public class LocalStackDevServiceProcessor extends AbstractDevServicesAwsStackPr
         ConfigureUtil.configureNetwork(localStack, composeProjectBuildItem.getDefaultNetworkId(), useSharedNetwork,
                 "localstack");
 
+        localStack.withEnv(globalConfig.containerProperties());
         localStack.withEnv(config.containerProperties());
         requestedServices.stream().map(r -> r.getConfig().containerProperties()).forEach(localStack::withEnv);
 

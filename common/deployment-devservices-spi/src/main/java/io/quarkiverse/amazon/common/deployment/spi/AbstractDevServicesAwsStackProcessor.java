@@ -42,7 +42,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
             GlobalDevServicesBuildTimeConfig globalConfig) {
 
         // explicitly disabled
-        if (!devServicesBuildTimeConfig.enabled().orElse(true)) {
+        if (!devServicesBuildTimeConfig.enabled().or(globalConfig::enabled).orElse(true)) {
             log.debugf(
                     "Not starting Dev Services for Amazon Services - %s, as it has been disabled in the config.",
                     serviceName);

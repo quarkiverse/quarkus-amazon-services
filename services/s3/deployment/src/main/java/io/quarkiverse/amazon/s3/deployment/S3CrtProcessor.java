@@ -17,9 +17,11 @@ import org.jboss.jandex.DotName;
 import org.jboss.jandex.ParameterizedType;
 import org.jboss.jandex.Type;
 
+import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
 import io.quarkiverse.amazon.s3.runtime.S3Crt;
@@ -50,6 +52,8 @@ public class S3CrtProcessor {
     private static final DotName S3_CLIENT = DotName.createSimple(S3Client.class.getName());
 
     S3BuildTimeConfig buildTimeConfig;
+
+    GlobalClientBuildTimeConfig globalBuildTimeConfig;
 
     // used only as a key to differentiate aws client
     protected String configName() {
@@ -103,9 +107,11 @@ public class S3CrtProcessor {
         }
 
         if (asyncClassName.isPresent()) {
+            var transport = AbstractAmazonServiceProcessor.resolveTransport(buildTimeConfig, globalBuildTimeConfig);
             clientProducer
                     .produce(new RequireAmazonClientTransportBuilderBuildItem(Optional.empty(), asyncClassName, configName(),
-                            buildTimeConfig.sdk(), buildTimeConfig.syncClient(), buildTimeConfig.asyncClient()));
+                            AbstractAmazonServiceProcessor.resolveSdk(buildTimeConfig, globalBuildTimeConfig).sdk(),
+                            transport.syncClient(), transport.asyncClient()));
         }
     }
 

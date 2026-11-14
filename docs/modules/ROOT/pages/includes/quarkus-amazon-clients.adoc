@@ -7,9 +7,1352 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-connection-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-connection-timeout[`+++quarkus.aws.sync-client.connection-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.connection-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum amount of time to establish a connection before timing out.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_CONNECTION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_CONNECTION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++2S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-socket-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-socket-timeout[`+++quarkus.aws.sync-client.socket-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.socket-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait for data to be transferred over an established, open connection before the connection is timed out. Applies to Apache and URLConnection; the CRT transport does not support a socket timeout.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_SOCKET_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_SOCKET_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++30S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-type[`+++quarkus.aws.sync-client.tls-key-managers-provider.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+TLS key managers provider type.
+
+Available providers:
+
+* `none` - Use this provider if you don't want the client to present any certificates to the remote TLS host.
+* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
+                      `javax.net.ssl.keyStoreType` properties defined by the
+                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
+* `file-store` - Provider that loads the key store from a file.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`none`, `system-property`, `file-store`
+|`+++system-property+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-path[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path to the key store.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|path
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-type[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store type.
+
+See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-password[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store password
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-type[`+++quarkus.aws.sync-client.tls-trust-managers-provider.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+TLS trust managers provider type.
+
+Available providers:
+
+* `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
+* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
+                      `javax.net.ssl.keyStoreType` properties defined by the
+                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
+* `file-store` - Provider that loads the key store from a file.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`trust-all`, `system-property`, `file-store`
+|`+++system-property+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-path[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path to the key store.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|path
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-type[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store type.
+
+See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-password[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store password
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-max-concurrency]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-max-concurrency[`+++quarkus.aws.async-client.max-concurrency+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.max-concurrency+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum number of allowed concurrent requests.
+
+For HTTP/1.1 this is the same as max connections. For HTTP/2 the number of connections that will be used depends on the max streams allowed per connection.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_MAX_CONCURRENCY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_MAX_CONCURRENCY+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++50+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-max-pending-connection-acquires]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-max-pending-connection-acquires[`+++quarkus.aws.async-client.max-pending-connection-acquires+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.max-pending-connection-acquires+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum number of pending acquires allowed.
+
+Once this exceeds, acquire tries will be failed.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_MAX_PENDING_CONNECTION_ACQUIRES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_MAX_PENDING_CONNECTION_ACQUIRES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++10000+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-read-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-read-timeout[`+++quarkus.aws.async-client.read-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.read-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait for a read on a socket before an exception is thrown.
+
+Specify `0` to disable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_READ_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_READ_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++30S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-write-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-write-timeout[`+++quarkus.aws.async-client.write-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.write-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait for a write on a socket before an exception is thrown.
+
+Specify `0` to disable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_WRITE_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_WRITE_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++30S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-timeout[`+++quarkus.aws.async-client.connection-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.connection-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait when initially establishing a connection before giving up and timing out.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++10S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-acquisition-timeout[`+++quarkus.aws.async-client.connection-acquisition-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.connection-acquisition-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The amount of time to wait when acquiring a connection from the pool before giving up and timing out. For CRT use `crt.connection-acquisition-timeout`, whose SDK default is retained when unset.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_ACQUISITION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_ACQUISITION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++2S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-time-to-live]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-time-to-live[`+++quarkus.aws.async-client.connection-time-to-live+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.connection-time-to-live+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum amount of time that a connection should be allowed to remain open, regardless of usage frequency.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIME_TO_LIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIME_TO_LIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++0S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-max-idle-time[`+++quarkus.aws.async-client.connection-max-idle-time+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.connection-max-idle-time+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum amount of time that a connection should be allowed to remain open while idle.
+
+Currently has no effect if `quarkus..async-client.use-idle-connection-reaper` is false.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_MAX_IDLE_TIME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_MAX_IDLE_TIME+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++5S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-use-idle-connection-reaper]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-use-idle-connection-reaper[`+++quarkus.aws.async-client.use-idle-connection-reaper+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.use-idle-connection-reaper+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the idle connections in the connection pool should be closed.
+
+When enabled, connections left idling for longer than `quarkus..async-client.connection-max-idle-time` will be closed. This will not close connections currently in use.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_USE_IDLE_CONNECTION_REAPER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_USE_IDLE_CONNECTION_REAPER+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tcp-keep-alive]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tcp-keep-alive[`+++quarkus.aws.async-client.tcp-keep-alive+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tcp-keep-alive+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Configure whether to enable or disable TCP KeepAlive. Applicable only to netty-nio client.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TCP_KEEP_ALIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TCP_KEEP_ALIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-protocol]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-protocol[`+++quarkus.aws.async-client.protocol+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.protocol+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The HTTP protocol to use.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`http1-1`, `http2`
+|`+++http1-1+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-protocol-negotiation]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-protocol-negotiation[`+++quarkus.aws.async-client.protocol-negotiation+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.protocol-negotiation+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty protocol negotiation strategy: assume the configured protocol or negotiate using ALPN.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`assume-protocol`, `alpn`
+|`+++assume-protocol+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-negotiation-timeout[`+++quarkus.aws.async-client.tls-negotiation-timeout+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-negotiation-timeout+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty TLS handshake timeout. For CRT use `crt.tls-negotiation-timeout`.
+
+The SDK default changes with `defaults-mode`: 3.1s for standard and cross-region, 1.1s for in-region, 30s for mobile.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++5S+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-use-non-blocking-dns-resolver]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-use-non-blocking-dns-resolver[`+++quarkus.aws.async-client.use-non-blocking-dns-resolver+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.use-non-blocking-dns-resolver+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether Netty should resolve DNS asynchronously.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-ssl-provider]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-ssl-provider[`+++quarkus.aws.async-client.ssl-provider+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.ssl-provider+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The SSL Provider to be used in the Netty client.
+
+Default is `OPENSSL` if available, `JDK` otherwise.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_SSL_PROVIDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_SSL_PROVIDER+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`jdk`, `openssl`, `openssl-refcnt`
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-max-streams]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-max-streams[`+++quarkus.aws.async-client.http2.max-streams+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.http2.max-streams+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The maximum number of concurrent streams for an HTTP/2 connection.
+
+This setting is only respected when the HTTP/2 protocol is used.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_MAX_STREAMS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_MAX_STREAMS+++`
+endif::add-copy-button-to-env-var[]
+--
+|long
+|`+++4294967295+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-initial-window-size]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-initial-window-size[`+++quarkus.aws.async-client.http2.initial-window-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.http2.initial-window-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The initial window size for an HTTP/2 stream.
+
+This setting is only respected when the HTTP/2 protocol is used.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_INITIAL_WINDOW_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_INITIAL_WINDOW_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++1048576+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-health-check-ping-period]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-health-check-ping-period[`+++quarkus.aws.async-client.http2.health-check-ping-period+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.http2.health-check-ping-period+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Sets the period that the Netty client will send `PING` frames to the remote endpoint to check the health of the connection. To disable this feature, set a duration of 0.
+
+This setting is only respected when the HTTP/2 protocol is used.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_HEALTH_CHECK_PING_PERIOD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_HEALTH_CHECK_PING_PERIOD+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
+|`+++5+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-enabled[`+++quarkus.aws.async-client.proxy.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Enable HTTP proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-endpoint]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-endpoint[`+++quarkus.aws.async-client.proxy.endpoint+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.endpoint+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The endpoint of the proxy server that the SDK should connect through.
+
+Currently, the endpoint is limited to a host and port. Any other URI components will result in an exception being raised.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENDPOINT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENDPOINT+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-username]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-username[`+++quarkus.aws.async-client.proxy.username+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.username+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy username. Also supported by the CRT async transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USERNAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USERNAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-password[`+++quarkus.aws.async-client.proxy.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The proxy password. Also supported by the CRT async transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-proxy-auth-scheme]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-proxy-auth-scheme[`+++quarkus.aws.async-client.proxy.proxy-auth-scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.proxy-auth-scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Netty proxy authentication scheme. Not supported by the CRT transport.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`basic`, `negotiate`
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-scheme]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-scheme[`+++quarkus.aws.async-client.proxy.scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Proxy scheme used for SDK system-property and environment lookup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++http+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-use-system-property-values[`+++quarkus.aws.async-client.proxy.use-system-property-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.use-system-property-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy system properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-use-environment-variable-values[`+++quarkus.aws.async-client.proxy.use-environment-variable-values+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.use-environment-variable-values+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the SDK should read proxy environment variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-non-proxy-hosts[`+++quarkus.aws.async-client.proxy.non-proxy-hosts+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.proxy.non-proxy-hosts+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The hosts that the client is allowed to access without going through the proxy.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_NON_PROXY_HOSTS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_NON_PROXY_HOSTS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-type[`+++quarkus.aws.async-client.tls-key-managers-provider.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+TLS key managers provider type.
+
+Available providers:
+
+* `none` - Use this provider if you don't want the client to present any certificates to the remote TLS host.
+* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
+                      `javax.net.ssl.keyStoreType` properties defined by the
+                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
+* `file-store` - Provider that loads the key store from a file.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`none`, `system-property`, `file-store`
+|`+++system-property+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-path[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path to the key store.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|path
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-type[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store type.
+
+See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-password[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store password
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-type[`+++quarkus.aws.async-client.tls-trust-managers-provider.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+TLS trust managers provider type.
+
+Available providers:
+
+* `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
+* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
+                      `javax.net.ssl.keyStoreType` properties defined by the
+                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
+* `file-store` - Provider that loads the key store from a file.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`trust-all`, `system-property`, `file-store`
+|`+++system-property+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-path[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path to the key store.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|path
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-type[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store type.
+
+See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-password[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.password+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.password+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Key store password
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-override]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-override[`+++quarkus.aws.async-client.event-loop.override+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.event-loop.override+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Enable the custom configuration of the Netty event loop group. This option is only available when using Quarkus 3.x. With Quarkus 4, the AWS SDK always uses its own event loop.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_OVERRIDE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_OVERRIDE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-number-of-threads]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-number-of-threads[`+++quarkus.aws.async-client.event-loop.number-of-threads+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.event-loop.number-of-threads+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Number of threads to use for the event loop group.
+
+If not set, the default Netty thread count is used (which is double the number of available processors unless the `io.netty.eventLoopThreads` system property is set).
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_NUMBER_OF_THREADS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_NUMBER_OF_THREADS+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-thread-name-prefix]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-thread-name-prefix[`+++quarkus.aws.async-client.event-loop.thread-name-prefix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.event-loop.thread-name-prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The thread name prefix for threads created by this thread factory used by event loop group.
+
+The prefix will be appended with a number unique to the thread factory and a number unique to the thread.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PREFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PREFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++aws-java-sdk-NettyEventLoop+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-advanced-use-future-completion-thread-pool]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-advanced-use-future-completion-thread-pool[`+++quarkus.aws.async-client.advanced.use-future-completion-thread-pool+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.advanced.use-future-completion-thread-pool+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the default thread pool should be used to complete the futures returned from the HTTP client request.
+
+When disabled, HTTP attempt completion is not offloaded to the Quarkus worker pool. Vert.x context propagation, when applicable, independently dispatches the final result to a Vert.x event loop.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_USE_FUTURE_COMPLETION_THREAD_POOL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_USE_FUTURE_COMPLETION_THREAD_POOL+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-async-client-advanced-vertx-context-propagation]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-advanced-vertx-context-propagation[`+++quarkus.aws.async-client.advanced.vertx-context-propagation+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.async-client.advanced.vertx-context-propagation+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether the final results of async calls made from a Vert.x event loop are delivered on the caller's context.
+
+When enabled, a call made from a Vert.x event loop is completed on the caller's context. Calls made from workers (including `@Blocking` endpoints), virtual threads or other threads keep the SDK's completion behavior, as configured by `use-future-completion-thread-pool`.
+
+When disabled, the SDK completion behavior is kept, including the `use-future-completion-thread-pool` setting.
+
+This only applies when the Quarkus Vert.x extension is present.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_VERTX_CONTEXT_PROPAGATION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_VERTX_CONTEXT_PROPAGATION+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-common_quarkus-aws-region]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-region[`+++quarkus.aws.region+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.region+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.aws."client-name".region+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws."client-name".region+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+An Amazon Web Services region that hosts the given service.
+
+It overrides region provider chain with static value of
+region with which the service client should communicate.
+
+If not set, region is retrieved via the default providers chain in the following order:
+
+* `aws.region` system property
+* `region` property from the profile file
+* Instance profile file
+
+See `software.amazon.awssdk.regions.Region` for available regions.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_REGION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_REGION+++`
+endif::add-copy-button-to-env-var[]
+--
+|Region
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-defaults-mode]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-defaults-mode[`+++quarkus.aws.defaults-mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.defaults-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.aws."client-name".defaults-mode+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws."client-name".defaults-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+SDK defaults mode.
+
+If absent, the SDK resolves it from `AWS_DEFAULTS_MODE`, then the profile's `defaults_mode`, then `legacy`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEFAULTS_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEFAULTS_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`legacy`, `standard`, `mobile`, `cross-region`, `in-region`, `auto`
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-dualstack-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-dualstack-enabled[`+++quarkus.aws.dualstack-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.dualstack-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.aws."client-name".dualstack-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws."client-name".dualstack-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Use dualstack endpoints when supported by the service.
+
+If absent, the SDK resolves it from `AWS_USE_DUALSTACK_ENDPOINT`, then the profile's `use_dualstack_endpoint`, then `false`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DUALSTACK_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DUALSTACK_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-fips-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-fips-enabled[`+++quarkus.aws.fips-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.fips-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.aws."client-name".fips-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws."client-name".fips-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Use FIPS endpoints when supported by the service.
+
+If absent, the SDK resolves it from `AWS_USE_FIPS_ENDPOINT`, then the profile's `use_fips_endpoint`, then `false`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_FIPS_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_FIPS_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-common_quarkus-aws-credentials-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-credentials-type[`+++quarkus.aws.credentials.type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.credentials.type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.aws."client-name".credentials.type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws."client-name".credentials.type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Configure the credentials provider that should be used to authenticate with AWS.
+
+Available values:
+
+* `default` - the provider will attempt to identify the credentials automatically using the following checks:
+** Java System Properties - `aws.accessKeyId` and `aws.secretAccessKey`
+** Environment Variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
+** Credential profiles file at the default location (`~/.aws/credentials`) shared by all AWS SDKs and the AWS CLI
+** Credentials delivered through the Amazon EC2 container service if `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` environment variable is set and security manager has permission to access the variable.
+** Instance profile credentials delivered through the Amazon EC2 metadata service
+* `static` - the provider that uses the access key and secret access key specified in the `static-provider` section of the config.
+* `system-property` - it loads credentials from the `aws.accessKeyId`, `aws.secretAccessKey` and `aws.sessionToken` system properties.
+* `env-variable` - it loads credentials from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables.
+* `profile` - credentials are based on AWS configuration profiles. This loads credentials from
+              a http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-started.html[profile file],
+              allowing you to share multiple sets of AWS security credentials between different tools like the AWS SDK for Java and the AWS CLI.
+* `container` - It loads credentials from a local metadata service. Containers currently supported by the AWS SDK are
+                **Amazon Elastic Container Service (ECS)** and **AWS Greengrass**
+* `instance-profile` - It loads credentials from the Amazon EC2 Instance Metadata Service.
+* `process` - Credentials are loaded from an external process. This is used to support the credential_process setting in the profile
+              credentials file. See https://docs.aws.amazon.com/cli/latest/topic/config-vars.html#sourcing-credentials-from-external-processes[Sourcing Credentials From External Processes]
+              for more information.
+* `custom` - Credentials are loaded from a registered bean of type `AwsCredentialsProvider` matching the specified name.
+* `anonymous` - It always returns anonymous AWS credentials. Anonymous AWS credentials result in un-authenticated requests and will
+                fail unless the resource or API's policy has been configured to specifically allow anonymous access.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_CREDENTIALS_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_CREDENTIALS_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`default`, `static`, `system-property`, `env-variable`, `profile`, `container`, `instance-profile`, `process`, `custom`, `anonymous`
+|`+++default+++`
+
 h|[[quarkus-amazon-common_section_quarkus-aws]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws[AWS SDK client configurations]##
 h|Type
 h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-interceptors]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-interceptors[`+++quarkus.aws.interceptors+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.interceptors+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+List of execution interceptors that will have access to read and modify the request and response objects as they are processed by the AWS SDK.
+
+The list should consists of class names which implements `software.amazon.awssdk.core.interceptor.ExecutionInterceptor` interface. Classes will be attempted to be loaded via CDI first, and if no CDI beans are available, then the constructor with no parameters will be invoked to instantiate each class.
+
+Interceptors listed in `quarkus.aws.interceptors` apply to every service, before the service's own.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_INTERCEPTORS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_INTERCEPTORS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-telemetry-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-telemetry-enabled[`+++quarkus.aws.telemetry.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.telemetry.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+OpenTelemetry AWS SDK instrumentation will be enabled if the OpenTelemetry extension is present and this value is true. A service setting overrides `quarkus.aws.telemetry.enabled`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_TELEMETRY_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_TELEMETRY_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true when quarkus-opentelemetry is present, false otherwise+++`
 
 a| [[quarkus-amazon-common_quarkus-aws-endpoint-override]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-endpoint-override[`+++quarkus.aws.endpoint-override+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -579,177 +1922,6 @@ endif::add-copy-button-to-env-var[]
 |boolean
 |`+++true+++`
 
-
-a| [[quarkus-amazon-common_quarkus-aws-region]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-region[`+++quarkus.aws.region+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.region+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.aws."client-name".region+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws."client-name".region+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-An Amazon Web Services region that hosts the given service.
-
-It overrides region provider chain with static value of
-region with which the service client should communicate.
-
-If not set, region is retrieved via the default providers chain in the following order:
-
-* `aws.region` system property
-* `region` property from the profile file
-* Instance profile file
-
-See `software.amazon.awssdk.regions.Region` for available regions.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_REGION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_REGION+++`
-endif::add-copy-button-to-env-var[]
---
-|Region
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-defaults-mode]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-defaults-mode[`+++quarkus.aws.defaults-mode+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.defaults-mode+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.aws."client-name".defaults-mode+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws."client-name".defaults-mode+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-SDK defaults mode.
-
-If absent, the SDK resolves it from `AWS_DEFAULTS_MODE`, then the profile's `defaults_mode`, then `legacy`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEFAULTS_MODE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_DEFAULTS_MODE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`legacy`, `standard`, `mobile`, `cross-region`, `in-region`, `auto`
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-dualstack-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-dualstack-enabled[`+++quarkus.aws.dualstack-enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.dualstack-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.aws."client-name".dualstack-enabled+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws."client-name".dualstack-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Use dualstack endpoints when supported by the service.
-
-If absent, the SDK resolves it from `AWS_USE_DUALSTACK_ENDPOINT`, then the profile's `use_dualstack_endpoint`, then `false`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DUALSTACK_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_DUALSTACK_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-fips-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-fips-enabled[`+++quarkus.aws.fips-enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.fips-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.aws."client-name".fips-enabled+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws."client-name".fips-enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Use FIPS endpoints when supported by the service.
-
-If absent, the SDK resolves it from `AWS_USE_FIPS_ENDPOINT`, then the profile's `use_fips_endpoint`, then `false`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_FIPS_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_FIPS_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-credentials-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-credentials-type[`+++quarkus.aws.credentials.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.credentials.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-`+++quarkus.aws."client-name".credentials.type+++`
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws."client-name".credentials.type+++[]
-endif::add-copy-button-to-config-props[]
-
-[.description]
---
-Configure the credentials provider that should be used to authenticate with AWS.
-
-Available values:
-
-* `default` - the provider will attempt to identify the credentials automatically using the following checks:
-** Java System Properties - `aws.accessKeyId` and `aws.secretAccessKey`
-** Environment Variables - `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`
-** Credential profiles file at the default location (`~/.aws/credentials`) shared by all AWS SDKs and the AWS CLI
-** Credentials delivered through the Amazon EC2 container service if `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` environment variable is set and security manager has permission to access the variable.
-** Instance profile credentials delivered through the Amazon EC2 metadata service
-* `static` - the provider that uses the access key and secret access key specified in the `static-provider` section of the config.
-* `system-property` - it loads credentials from the `aws.accessKeyId`, `aws.secretAccessKey` and `aws.sessionToken` system properties.
-* `env-variable` - it loads credentials from the `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` environment variables.
-* `profile` - credentials are based on AWS configuration profiles. This loads credentials from
-              a http://docs.aws.amazon.com/cli/latest/userguide/cli-chap-getting-started.html[profile file],
-              allowing you to share multiple sets of AWS security credentials between different tools like the AWS SDK for Java and the AWS CLI.
-* `container` - It loads credentials from a local metadata service. Containers currently supported by the AWS SDK are
-                **Amazon Elastic Container Service (ECS)** and **AWS Greengrass**
-* `instance-profile` - It loads credentials from the Amazon EC2 Instance Metadata Service.
-* `process` - Credentials are loaded from an external process. This is used to support the credential_process setting in the profile
-              credentials file. See https://docs.aws.amazon.com/cli/latest/topic/config-vars.html#sourcing-credentials-from-external-processes[Sourcing Credentials From External Processes]
-              for more information.
-* `custom` - Credentials are loaded from a registered bean of type `AwsCredentialsProvider` matching the specified name.
-* `anonymous` - It always returns anonymous AWS credentials. Anonymous AWS credentials result in un-authenticated requests and will
-                fail unless the resource or API's policy has been configured to specifically allow anonymous access.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_CREDENTIALS_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_CREDENTIALS_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`default`, `static`, `system-property`, `env-variable`, `profile`, `container`, `instance-profile`, `process`, `custom`, `anonymous`
-|`+++default+++`
 
 h|[[quarkus-amazon-common_section_quarkus-aws-credentials-default-provider]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws-credentials-default-provider[Default credentials provider configuration]##
 h|Type
@@ -1393,236 +2565,6 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-connection-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-connection-timeout[`+++quarkus.aws.sync-client.connection-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.connection-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum amount of time to establish a connection before timing out.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_CONNECTION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_CONNECTION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++2S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-socket-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-socket-timeout[`+++quarkus.aws.sync-client.socket-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.socket-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait for data to be transferred over an established, open connection before the connection is timed out. Applies to Apache and URLConnection; the CRT transport does not support a socket timeout.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_SOCKET_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_SOCKET_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++30S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-type[`+++quarkus.aws.sync-client.tls-key-managers-provider.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-TLS key managers provider type.
-
-Available providers:
-
-* `none` - Use this provider if you don't want the client to present any certificates to the remote TLS host.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
-                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`none`, `system-property`, `file-store`
-|`+++system-property+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-path[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.path+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.path+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Path to the key store.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
-endif::add-copy-button-to-env-var[]
---
-|path
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-type[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store type.
-
-See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-key-managers-provider-file-store-password[`+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-key-managers-provider.file-store.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store password
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-type[`+++quarkus.aws.sync-client.tls-trust-managers-provider.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-TLS trust managers provider type.
-
-Available providers:
-
-* `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
-                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`trust-all`, `system-property`, `file-store`
-|`+++system-property+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-path[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.path+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.path+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Path to the key store.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
-endif::add-copy-button-to-env-var[]
---
-|path
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-type[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store type.
-
-See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-tls-trust-managers-provider-file-store-password[`+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.tls-trust-managers-provider.file-store.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store password
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
 
 h|[[quarkus-amazon-common_section_quarkus-aws-sync-client-apache]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws-sync-client-apache[Apache HTTP client specific configurations]##
 h|Type
@@ -2676,228 +3618,6 @@ endif::add-copy-button-to-env-var[]
 |`+++true+++`
 
 
-a| [[quarkus-amazon-common_quarkus-aws-async-client-max-concurrency]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-max-concurrency[`+++quarkus.aws.async-client.max-concurrency+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.max-concurrency+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum number of allowed concurrent requests.
-
-For HTTP/1.1 this is the same as max connections. For HTTP/2 the number of connections that will be used depends on the max streams allowed per connection.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_MAX_CONCURRENCY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_MAX_CONCURRENCY+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++50+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-max-pending-connection-acquires]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-max-pending-connection-acquires[`+++quarkus.aws.async-client.max-pending-connection-acquires+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.max-pending-connection-acquires+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum number of pending acquires allowed.
-
-Once this exceeds, acquire tries will be failed.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_MAX_PENDING_CONNECTION_ACQUIRES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_MAX_PENDING_CONNECTION_ACQUIRES+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++10000+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-read-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-read-timeout[`+++quarkus.aws.async-client.read-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.read-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait for a read on a socket before an exception is thrown.
-
-Specify `0` to disable.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_READ_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_READ_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++30S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-write-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-write-timeout[`+++quarkus.aws.async-client.write-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.write-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait for a write on a socket before an exception is thrown.
-
-Specify `0` to disable.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_WRITE_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_WRITE_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++30S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-timeout[`+++quarkus.aws.async-client.connection-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.connection-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait when initially establishing a connection before giving up and timing out.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++10S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-acquisition-timeout[`+++quarkus.aws.async-client.connection-acquisition-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.connection-acquisition-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait when acquiring a connection from the pool before giving up and timing out. For CRT use `crt.connection-acquisition-timeout`, whose SDK default is retained when unset.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_ACQUISITION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_ACQUISITION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++2S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-time-to-live]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-time-to-live[`+++quarkus.aws.async-client.connection-time-to-live+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.connection-time-to-live+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum amount of time that a connection should be allowed to remain open, regardless of usage frequency.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIME_TO_LIVE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_TIME_TO_LIVE+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++0S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-connection-max-idle-time[`+++quarkus.aws.async-client.connection-max-idle-time+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.connection-max-idle-time+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum amount of time that a connection should be allowed to remain open while idle.
-
-Currently has no effect if `quarkus..async-client.use-idle-connection-reaper` is false.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_MAX_IDLE_TIME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_CONNECTION_MAX_IDLE_TIME+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++5S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-use-idle-connection-reaper]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-use-idle-connection-reaper[`+++quarkus.aws.async-client.use-idle-connection-reaper+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.use-idle-connection-reaper+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether the idle connections in the connection pool should be closed.
-
-When enabled, connections left idling for longer than `quarkus..async-client.connection-max-idle-time` will be closed. This will not close connections currently in use.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_USE_IDLE_CONNECTION_REAPER+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_USE_IDLE_CONNECTION_REAPER+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tcp-keep-alive]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tcp-keep-alive[`+++quarkus.aws.async-client.tcp-keep-alive+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tcp-keep-alive+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Configure whether to enable or disable TCP KeepAlive. Applicable only to netty-nio client.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TCP_KEEP_ALIVE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TCP_KEEP_ALIVE+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
 h|[[quarkus-amazon-common_section_quarkus-aws-async-client-crt]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws-async-client-crt[AWS CRT-based HTTP client specific configurations]##
 h|Type
 h|Default
@@ -3367,679 +4087,57 @@ endif::add-copy-button-to-env-var[]
 |`+++9+++`
 
 
-a| [[quarkus-amazon-common_quarkus-aws-async-client-protocol]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-protocol[`+++quarkus.aws.async-client.protocol+++`]##
+h|[[quarkus-amazon-common_section_quarkus-aws-sync-client]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws-sync-client[Sync HTTP transport configurations]##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-sync-client-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-sync-client-type[`+++quarkus.aws.sync-client.type+++`]##
 ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.protocol+++[]
+config_property_copy_button:+++quarkus.aws.sync-client.type+++[]
 endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-The HTTP protocol to use.
+Type of the sync HTTP client implementation. A service setting overrides `quarkus.aws.sync-client.type`.
 
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TYPE+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL+++`
+Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TYPE+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`http1-1`, `http2`
-|`+++http1-1+++`
+a|`url`, `apache`, `apache5`, `aws-crt`
+|`+++url+++`
 
-a| [[quarkus-amazon-common_quarkus-aws-async-client-protocol-negotiation]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-protocol-negotiation[`+++quarkus.aws.async-client.protocol-negotiation+++`]##
+
+h|[[quarkus-amazon-common_section_quarkus-aws-async-client]] [.section-name.section-level0]##link:#quarkus-amazon-common_section_quarkus-aws-async-client[Async HTTP transport configurations]##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-async-client-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-type[`+++quarkus.aws.async-client.type+++`]##
 ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.protocol-negotiation+++[]
+config_property_copy_button:+++quarkus.aws.async-client.type+++[]
 endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Netty protocol negotiation strategy: assume the configured protocol or negotiate using ALPN.
+Type of the async HTTP client implementation. A service setting overrides `quarkus.aws.async-client.type`.
 
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TYPE+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROTOCOL_NEGOTIATION+++`
+Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TYPE+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`assume-protocol`, `alpn`
-|`+++assume-protocol+++`
+a|`netty`, `aws-crt`
+|`+++netty+++`
 
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-negotiation-timeout[`+++quarkus.aws.async-client.tls-negotiation-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-negotiation-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Netty TLS handshake timeout. For CRT use `crt.tls-negotiation-timeout`.
-
-The SDK default changes with `defaults-mode`: 3.1s for standard and cross-region, 1.1s for in-region, 30s for mobile.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_NEGOTIATION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++5S+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-use-non-blocking-dns-resolver]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-use-non-blocking-dns-resolver[`+++quarkus.aws.async-client.use-non-blocking-dns-resolver+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.use-non-blocking-dns-resolver+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether Netty should resolve DNS asynchronously.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_USE_NON_BLOCKING_DNS_RESOLVER+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-ssl-provider]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-ssl-provider[`+++quarkus.aws.async-client.ssl-provider+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.ssl-provider+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The SSL Provider to be used in the Netty client.
-
-Default is `OPENSSL` if available, `JDK` otherwise.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_SSL_PROVIDER+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_SSL_PROVIDER+++`
-endif::add-copy-button-to-env-var[]
---
-a|`jdk`, `openssl`, `openssl-refcnt`
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-max-streams]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-max-streams[`+++quarkus.aws.async-client.http2.max-streams+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.http2.max-streams+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum number of concurrent streams for an HTTP/2 connection.
-
-This setting is only respected when the HTTP/2 protocol is used.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_MAX_STREAMS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_MAX_STREAMS+++`
-endif::add-copy-button-to-env-var[]
---
-|long
-|`+++4294967295+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-initial-window-size]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-initial-window-size[`+++quarkus.aws.async-client.http2.initial-window-size+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.http2.initial-window-size+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The initial window size for an HTTP/2 stream.
-
-This setting is only respected when the HTTP/2 protocol is used.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_INITIAL_WINDOW_SIZE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_INITIAL_WINDOW_SIZE+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++1048576+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-http2-health-check-ping-period]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-http2-health-check-ping-period[`+++quarkus.aws.async-client.http2.health-check-ping-period+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.http2.health-check-ping-period+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Sets the period that the Netty client will send `PING` frames to the remote endpoint to check the health of the connection. To disable this feature, set a duration of 0.
-
-This setting is only respected when the HTTP/2 protocol is used.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_HEALTH_CHECK_PING_PERIOD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_HTTP2_HEALTH_CHECK_PING_PERIOD+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-clients[icon:question-circle[title=More information about the Duration format]]
-|`+++5+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-enabled[`+++quarkus.aws.async-client.proxy.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Enable HTTP proxy.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-endpoint]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-endpoint[`+++quarkus.aws.async-client.proxy.endpoint+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.endpoint+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The endpoint of the proxy server that the SDK should connect through.
-
-Currently, the endpoint is limited to a host and port. Any other URI components will result in an exception being raised.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENDPOINT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_ENDPOINT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/URI.html[URI]
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-username]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-username[`+++quarkus.aws.async-client.proxy.username+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.username+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The proxy username. Also supported by the CRT async transport.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USERNAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USERNAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-password[`+++quarkus.aws.async-client.proxy.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The proxy password. Also supported by the CRT async transport.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-proxy-auth-scheme]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-proxy-auth-scheme[`+++quarkus.aws.async-client.proxy.proxy-auth-scheme+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.proxy-auth-scheme+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Netty proxy authentication scheme. Not supported by the CRT transport.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_PROXY_AUTH_SCHEME+++`
-endif::add-copy-button-to-env-var[]
---
-a|`basic`, `negotiate`
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-scheme]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-scheme[`+++quarkus.aws.async-client.proxy.scheme+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.scheme+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Proxy scheme used for SDK system-property and environment lookup.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_SCHEME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_SCHEME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|`+++http+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-use-system-property-values]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-use-system-property-values[`+++quarkus.aws.async-client.proxy.use-system-property-values+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.use-system-property-values+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether the SDK should read proxy system properties.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_SYSTEM_PROPERTY_VALUES+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-use-environment-variable-values]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-use-environment-variable-values[`+++quarkus.aws.async-client.proxy.use-environment-variable-values+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.use-environment-variable-values+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether the SDK should read proxy environment variables.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_USE_ENVIRONMENT_VARIABLE_VALUES+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-proxy-non-proxy-hosts]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-proxy-non-proxy-hosts[`+++quarkus.aws.async-client.proxy.non-proxy-hosts+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.proxy.non-proxy-hosts+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The hosts that the client is allowed to access without going through the proxy.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_NON_PROXY_HOSTS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_PROXY_NON_PROXY_HOSTS+++`
-endif::add-copy-button-to-env-var[]
---
-|list of string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-type[`+++quarkus.aws.async-client.tls-key-managers-provider.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-TLS key managers provider type.
-
-Available providers:
-
-* `none` - Use this provider if you don't want the client to present any certificates to the remote TLS host.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
-                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`none`, `system-property`, `file-store`
-|`+++system-property+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-path[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.path+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.path+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Path to the key store.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
-endif::add-copy-button-to-env-var[]
---
-|path
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-type[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store type.
-
-See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-key-managers-provider-file-store-password[`+++quarkus.aws.async-client.tls-key-managers-provider.file-store.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-key-managers-provider.file-store.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store password
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_KEY_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-type[`+++quarkus.aws.async-client.tls-trust-managers-provider.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-TLS trust managers provider type.
-
-Available providers:
-
-* `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
-                       https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`trust-all`, `system-property`, `file-store`
-|`+++system-property+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-path]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-path[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.path+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.path+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Path to the key store.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PATH+++`
-endif::add-copy-button-to-env-var[]
---
-|path
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-type]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-type[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store type.
-
-See the KeyStore section in the https://docs.oracle.com/javase/8/docs/technotes/guides/security/StandardNames.html++#++KeyStore++[++Java Cryptography Architecture Standard Algorithm Name Documentation++]++ for information about standard keystore types.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-password]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-tls-trust-managers-provider-file-store-password[`+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.password+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.tls-trust-managers-provider.file-store.password+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Key store password
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TLS_TRUST_MANAGERS_PROVIDER_FILE_STORE_PASSWORD+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-override]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-override[`+++quarkus.aws.async-client.event-loop.override+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.event-loop.override+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Enable the custom configuration of the Netty event loop group. This option is only available when using Quarkus 3.x. With Quarkus 4, the AWS SDK always uses its own event loop.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_OVERRIDE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_OVERRIDE+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-number-of-threads]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-number-of-threads[`+++quarkus.aws.async-client.event-loop.number-of-threads+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.event-loop.number-of-threads+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Number of threads to use for the event loop group.
-
-If not set, the default Netty thread count is used (which is double the number of available processors unless the `io.netty.eventLoopThreads` system property is set).
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_NUMBER_OF_THREADS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_NUMBER_OF_THREADS+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-event-loop-thread-name-prefix]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-event-loop-thread-name-prefix[`+++quarkus.aws.async-client.event-loop.thread-name-prefix+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.event-loop.thread-name-prefix+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The thread name prefix for threads created by this thread factory used by event loop group.
-
-The prefix will be appended with a number unique to the thread factory and a number unique to the thread.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PREFIX+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_EVENT_LOOP_THREAD_NAME_PREFIX+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|`+++aws-java-sdk-NettyEventLoop+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-advanced-use-future-completion-thread-pool]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-advanced-use-future-completion-thread-pool[`+++quarkus.aws.async-client.advanced.use-future-completion-thread-pool+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.advanced.use-future-completion-thread-pool+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether the default thread pool should be used to complete the futures returned from the HTTP client request.
-
-When disabled, HTTP attempt completion is not offloaded to the Quarkus worker pool. Vert.x context propagation, when applicable, independently dispatches the final result to a Vert.x event loop.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_USE_FUTURE_COMPLETION_THREAD_POOL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_USE_FUTURE_COMPLETION_THREAD_POOL+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
-
-a| [[quarkus-amazon-common_quarkus-aws-async-client-advanced-vertx-context-propagation]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-async-client-advanced-vertx-context-propagation[`+++quarkus.aws.async-client.advanced.vertx-context-propagation+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.advanced.vertx-context-propagation+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether the final results of async calls made from a Vert.x event loop are delivered on the caller's context.
-
-When enabled, a call made from a Vert.x event loop is completed on the caller's context. Calls made from workers (including `@Blocking` endpoints), virtual threads or other threads keep the SDK's completion behavior, as configured by `use-future-completion-thread-pool`.
-
-When disabled, the SDK completion behavior is kept, including the `use-future-completion-thread-pool` setting.
-
-This only applies when the Quarkus Vert.x extension is present.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_VERTX_CONTEXT_PROPAGATION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_ADVANCED_VERTX_CONTEXT_PROPAGATION+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
 
 |===
 

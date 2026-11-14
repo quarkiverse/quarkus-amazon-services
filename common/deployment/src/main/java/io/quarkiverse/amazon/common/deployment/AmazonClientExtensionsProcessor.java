@@ -373,7 +373,8 @@ public class AmazonClientExtensionsProcessor {
 
                 RuntimeValue<AwsClientBuilder> configuredSyncClientBuilder = recorder.configure(syncClientBuilder,
                         amazonClientConfigRuntime,
-                        sdkBuildConfig, sharedExecutorService, configName, clientName);
+                        sdkBuildConfig.sdk().interceptors().orElse(List.of()), sharedExecutorService, configName,
+                        clientName);
 
                 clientBuilders.produce(new AmazonClientBuilderBuildItem(configuredSyncClientBuilder, syncClientBuilderClass,
                         clientName, addOpenTelemetry));
@@ -408,7 +409,8 @@ public class AmazonClientExtensionsProcessor {
 
                 RuntimeValue<AwsClientBuilder> configuredAsyncClientBuilder = recorder.configure(asyncClientBuilder,
                         amazonClientConfigRuntime,
-                        sdkBuildConfig, sharedExecutorService, configName, clientName);
+                        sdkBuildConfig.sdk().interceptors().orElse(List.of()), sharedExecutorService, configName,
+                        clientName);
 
                 clientBuilders.produce(new AmazonClientBuilderBuildItem(configuredAsyncClientBuilder, asyncClientBuilderClass,
                         clientName, addOpenTelemetry));

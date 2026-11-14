@@ -7,153 +7,9 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
-h|[[quarkus-amazon-sdk_section_quarkus-aws]] [.section-name.section-level0]##link:#quarkus-amazon-sdk_section_quarkus-aws[AWS SDK client configurations]##
+h|[[quarkus-amazon-sdk_section_quarkus-aws]] [.section-name.section-level0]##link:#quarkus-amazon-sdk_section_quarkus-aws[Dev Services overrides for named clients]##
 h|Type
 h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-interceptors]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-interceptors[`+++quarkus.aws.interceptors+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.interceptors+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-List of execution interceptors that will have access to read and modify the request and response objects as they are processed by the AWS SDK.
-
-The list should consists of class names which implements `software.amazon.awssdk.core.interceptor.ExecutionInterceptor` interface. Classes will be attempted to be loaded via CDI first, and if no CDI beans are available, then the constructor with no parameters will be invoked to instantiate each class.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_INTERCEPTORS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_INTERCEPTORS+++`
-endif::add-copy-button-to-env-var[]
---
-|list of string
-|
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-telemetry-enabled]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-telemetry-enabled[`+++quarkus.aws.telemetry.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.telemetry.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-OpenTelemetry AWS SDK instrumentation will be enabled if the OpenTelemetry extension is present and this value is true.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_TELEMETRY_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_TELEMETRY_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true when quarkus-opentelemetry is present, false otherwise+++`
-
-
-h|[[quarkus-amazon-sdk_section_quarkus-aws-sync-client]] [.section-name.section-level0]##link:#quarkus-amazon-sdk_section_quarkus-aws-sync-client[Sync HTTP transport configurations]##
-h|Type
-h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-sync-client-type]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-sync-client-type[`+++quarkus.aws.sync-client.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.sync-client.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Type of the sync HTTP client implementation
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_SYNC_CLIENT_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_SYNC_CLIENT_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`url`, `apache`, `apache5`, `aws-crt`
-|`+++url+++`
-
-
-h|[[quarkus-amazon-sdk_section_quarkus-aws-async-client]] [.section-name.section-level0]##link:#quarkus-amazon-sdk_section_quarkus-aws-async-client[Async HTTP transport configurations]##
-h|Type
-h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-async-client-type]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-async-client-type[`+++quarkus.aws.async-client.type+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.async-client.type+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Type of the async HTTP client implementation
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_ASYNC_CLIENT_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_ASYNC_CLIENT_TYPE+++`
-endif::add-copy-button-to-env-var[]
---
-a|`netty`, `aws-crt`
-|`+++netty+++`
-
-
-h|[[quarkus-amazon-sdk_section_quarkus-aws-devservices]] [.section-name.section-level0]##link:#quarkus-amazon-sdk_section_quarkus-aws-devservices[Dev Services configurations]##
-h|Type
-h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-devservices-enabled]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-devservices-enabled[`+++quarkus.aws.devservices.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.devservices.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_DEVSERVICES_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-devservices-container-properties-container-properties[`+++quarkus.aws.devservices.container-properties."container-properties"+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.aws.devservices.container-properties."container-properties"+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Generic properties that are pass for additional container configuration.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_AWS_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
-endif::add-copy-button-to-env-var[]
---
-|Map<String,String>
-|
-
 
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-sdk_quarkus-aws-client-name-devservices-provider]] [.property-path]##link:#quarkus-amazon-sdk_quarkus-aws-client-name-devservices-provider[`+++quarkus.aws."client-name".devservices.provider+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -163,7 +19,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Stack provider for this client. If unset, inherits the global provider.
+Stack provider for this client. Overrides `quarkus.aws.devservices.provider`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -175,6 +31,7 @@ endif::add-copy-button-to-env-var[]
 --
 a|`floci`, `localstack`, `ministack`, `moto`
 |
+
 
 |===
 

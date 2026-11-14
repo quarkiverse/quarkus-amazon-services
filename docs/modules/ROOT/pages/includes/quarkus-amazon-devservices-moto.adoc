@@ -164,7 +164,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`.
+If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`. Overrides `quarkus.aws.devservices.enabled`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -175,7 +175,7 @@ Environment variable: `+++QUARKUS_AWS_DEVSERVICES_MOTO_ADDITIONAL_SERVICES__SERV
 endif::add-copy-button-to-env-var[]
 --
 |boolean
-|
+|`+++true+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-moto-additional-services-service-name-container-properties-container-properties[`+++quarkus.aws.devservices.moto.additional-services."service-name".container-properties."container-properties"+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -185,7 +185,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Generic properties that are pass for additional container configuration.
+Generic properties that are pass for additional container configuration. They override `quarkus.aws.devservices.container-properties` and the stack's container properties.
 
 
 ifdef::add-copy-button-to-env-var[]

@@ -52,6 +52,7 @@ The same name selects the same provider across services; there is no per-service
 Dev Services for Amazon Services is automatically enabled for each extensions added to `pom.xml` except in the following situations:
 
 * `quarkus.devservices.enabled` is set to `false`
+* `quarkus.aws.devservices.enabled` is set to `false`, unless an extension sets its own `devservices.enabled` to `true`
 * `devservices.enabled` is set to `false` per extension (eg. `quarkus.dynamodb.devservices.enabled=false`)
 * the `endpoint-override` is configured  (eg. `quarkus.dynamodb.endpoint-override=http://localhost:4566`)
 * Your environment does not support Docker. In test mode, it will cause the test to fail. Either disable Dev Services or configure the `endpoint-override`.

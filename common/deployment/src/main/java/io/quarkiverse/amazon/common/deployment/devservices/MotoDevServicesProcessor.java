@@ -89,7 +89,8 @@ public class MotoDevServicesProcessor extends AbstractDevServicesAwsStackProcess
 
     @Override
     protected Startable createContainer(DevServicesComposeProjectBuildItem composeProjectBuildItem,
-            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
+            GlobalDevServicesBuildTimeConfig globalConfig, AwsStackDevServicesBuildTimeConfig config,
+            boolean useSharedNetwork,
             LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         MotoContainer moto = new MotoContainer(DockerImageName.parse(config.resolvedImageName()));
 
@@ -97,6 +98,7 @@ public class MotoDevServicesProcessor extends AbstractDevServicesAwsStackProcess
 
         ConfigureUtil.configureNetwork(moto, composeProjectBuildItem.getDefaultNetworkId(), useSharedNetwork, "moto");
 
+        moto.withEnv(globalConfig.containerProperties());
         moto.withEnv(config.containerProperties());
         requestedServices.stream().map(r -> r.getConfig().containerProperties()).forEach(moto::withEnv);
 

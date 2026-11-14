@@ -23,6 +23,8 @@ List of execution interceptors that will have access to read and modify the requ
 
 The list should consists of class names which implements `software.amazon.awssdk.core.interceptor.ExecutionInterceptor` interface. Classes will be attempted to be loaded via CDI first, and if no CDI beans are available, then the constructor with no parameters will be invoked to instantiate each class.
 
+Interceptors listed in `quarkus.aws.interceptors` apply to every service, before the service's own.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_EVENTBRIDGE_INTERCEPTORS+++[]
@@ -42,7 +44,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-OpenTelemetry AWS SDK instrumentation will be enabled if the OpenTelemetry extension is present and this value is true.
+OpenTelemetry AWS SDK instrumentation will be enabled if the OpenTelemetry extension is present and this value is true. A service setting overrides `quarkus.aws.telemetry.enabled`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -664,7 +666,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Type of the sync HTTP client implementation
+Type of the sync HTTP client implementation. A service setting overrides `quarkus.aws.sync-client.type`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1972,7 +1974,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Type of the async HTTP client implementation
+Type of the async HTTP client implementation. A service setting overrides `quarkus.aws.async-client.type`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3363,7 +3365,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`.
+If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`. Overrides `quarkus.aws.devservices.enabled`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3374,7 +3376,7 @@ Environment variable: `+++QUARKUS_EVENTBRIDGE_DEVSERVICES_ENABLED+++`
 endif::add-copy-button-to-env-var[]
 --
 |boolean
-|
+|`+++true+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-eventbridge_quarkus-eventbridge-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-eventbridge_quarkus-eventbridge-devservices-container-properties-container-properties[`+++quarkus.eventbridge.devservices.container-properties."container-properties"+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -3384,7 +3386,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Generic properties that are pass for additional container configuration.
+Generic properties that are pass for additional container configuration. They override `quarkus.aws.devservices.container-properties` and the stack's container properties.
 
 
 ifdef::add-copy-button-to-env-var[]

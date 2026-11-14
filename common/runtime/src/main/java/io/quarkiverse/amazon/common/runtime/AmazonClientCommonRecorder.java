@@ -3,7 +3,7 @@ package io.quarkiverse.amazon.common.runtime;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
 import java.time.Duration;
-import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
@@ -48,7 +48,7 @@ public class AmazonClientCommonRecorder {
 
     public RuntimeValue<AwsClientBuilder> configure(RuntimeValue<? extends AwsClientBuilder> clientBuilder,
             RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientConfigRuntime,
-            HasSdkBuildTimeConfig sdkBuildTimeConfig,
+            List<String> interceptors,
             ScheduledExecutorService scheduledExecutorService, String awsServiceName, String clientName) {
         AwsClientBuilder builder = clientBuilder.getValue();
 
@@ -57,7 +57,7 @@ public class AmazonClientCommonRecorder {
         String clientPrefix = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
         initAwsClient(builder, clientPrefix, priorityResolvedConfig.aws());
         resolveEndpointOverride(clientPrefix, priorityResolvedConfig.sdk()).ifPresent(builder::endpointOverride);
-        initSdkClient(builder, priorityResolvedConfig.sdk(), sdkBuildTimeConfig.sdk(), scheduledExecutorService);
+        initSdkClient(builder, priorityResolvedConfig.sdk(), interceptors, scheduledExecutorService);
 
         return new RuntimeValue<>(builder);
     }
@@ -84,7 +84,7 @@ public class AmazonClientCommonRecorder {
         return config.endpointOverride();
     }
 
-    public static void initSdkClient(SdkClientBuilder builder, SdkConfig config, SdkBuildTimeConfig buildConfig,
+    public static void initSdkClient(SdkClientBuilder builder, SdkConfig config, List<String> interceptors,
             ScheduledExecutorService scheduledExecutorService) {
 
         final ClientOverrideConfiguration.Builder overrides = ClientOverrideConfiguration.builder();
@@ -96,7 +96,7 @@ public class AmazonClientCommonRecorder {
 
         initSdkOverrides(overrides, config);
 
-        buildConfig.interceptors().orElse(Collections.emptyList()).stream()
+        interceptors.stream()
                 .map(String::trim)
                 .map(AmazonClientCommonRecorder::createInterceptor)
                 .filter(Objects::nonNull)

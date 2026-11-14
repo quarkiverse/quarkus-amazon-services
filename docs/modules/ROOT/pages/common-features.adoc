@@ -28,6 +28,8 @@ The default client uses `service > aws > SDK default`.
 Credentials are selected as a complete group: credentials from different layers are never combined.
 An invalid selected configuration fails instead of silently falling back.
 Service-specific settings keep their existing `service.named > service` inheritance.
+Build-time settings (`telemetry.enabled`, `sync-client.type`, `async-client.type`) use `service > aws > default`.
+Interceptors listed in `quarkus.aws.interceptors` apply to every service, before the service's own interceptors.
 
 [source,properties]
 ----

@@ -4,6 +4,7 @@ import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.ecr.runtime.EcrBuildTimeConfig;
@@ -22,10 +23,11 @@ import software.amazon.awssdk.services.ecr.EcrClientBuilder;
 
 @Generated("io.quarkiverse.amazon:codegen")
 public class EcrProcessor extends AbstractAmazonServiceProcessor {
-
     private static final String AMAZON_CLIENT_NAME = "amazon-sdk-ecr";
 
     EcrBuildTimeConfig buildTimeConfig;
+
+    GlobalClientBuildTimeConfig globalBuildTimeConfig;
 
     @Override
     protected String amazonServiceClientName() {
@@ -72,6 +74,11 @@ public class EcrProcessor extends AbstractAmazonServiceProcessor {
         return buildTimeConfig;
     }
 
+    @Override
+    protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
+        return globalBuildTimeConfig;
+    }
+
     @BuildStep
     @Record(ExecutionTime.RUNTIME_INIT)
     void createBuilders(EcrRecorder recorder, List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
@@ -81,10 +88,7 @@ public class EcrProcessor extends AbstractAmazonServiceProcessor {
 
     @BuildStep
     @Record(ExecutionTime.RUNTIME_INIT)
-    void setup(
-            EcrRecorder recorder,
-            BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-
+    void setup(EcrRecorder recorder, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
         setupExtension(recorder, amazonExtensions);
     }
 }

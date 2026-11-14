@@ -34,7 +34,7 @@ class DevServicesSelectionTest {
     }
 
     private static DevServicesBuildTimeConfig settings(SmallRyeConfig config) {
-        var devservices = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var devservices = config.getConfigMapping(GlobalDevServicesBuildTimeConfig.class);
         return new AmazonSdkDevServicesProcessor.StackSettings(devservices.enabled(), devservices.containerProperties(),
                 Optional.empty());
     }

@@ -93,7 +93,8 @@ public class MiniStackDevServicesProcessor extends AbstractDevServicesAwsStackPr
 
     @Override
     protected Startable createContainer(DevServicesComposeProjectBuildItem composeProjectBuildItem,
-            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
+            GlobalDevServicesBuildTimeConfig globalConfig, AwsStackDevServicesBuildTimeConfig config,
+            boolean useSharedNetwork,
             LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         MiniStackContainer miniStack = new MiniStackContainer(DockerImageName.parse(config.resolvedImageName()));
 
@@ -113,6 +114,7 @@ public class MiniStackDevServicesProcessor extends AbstractDevServicesAwsStackPr
 
         ConfigureUtil.configureNetwork(miniStack, composeProjectBuildItem.getDefaultNetworkId(), useSharedNetwork, "ministack");
 
+        miniStack.withEnv(globalConfig.containerProperties());
         miniStack.withEnv(config.containerProperties());
         requestedServices.stream().map(r -> r.getConfig().containerProperties()).forEach(miniStack::withEnv);
 

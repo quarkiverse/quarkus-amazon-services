@@ -30,6 +30,48 @@ endif::add-copy-button-to-env-var[]
 a|`floci`, `localstack`, `ministack`, `moto`
 |`+++floci+++`
 
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-enabled[`+++quarkus.aws.devservices.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether Dev Services start a local AWS stack for Amazon clients. A service setting overrides it.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-container-properties-container-properties[`+++quarkus.aws.devservices.container-properties."container-properties"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.container-properties."container-properties"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Generic properties passed to every stack container. A stack's or a service's container properties override them.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-shared]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-shared[`+++quarkus.aws.devservices.shared+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.aws.devservices.shared+++[]
