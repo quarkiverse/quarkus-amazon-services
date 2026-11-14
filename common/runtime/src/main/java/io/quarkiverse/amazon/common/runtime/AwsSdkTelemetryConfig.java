@@ -3,6 +3,7 @@ package io.quarkiverse.amazon.common.runtime;
 import java.util.List;
 import java.util.Optional;
 
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
@@ -12,6 +13,7 @@ import io.smallrye.config.WithName;
 
 @ConfigMapping(prefix = "quarkus.otel.instrumentation")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
+@ConfigDocFilename("quarkus-amazon-opentelemetry.adoc")
 public interface AwsSdkTelemetryConfig {
 
     /**

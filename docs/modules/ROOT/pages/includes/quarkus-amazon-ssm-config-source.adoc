@@ -1,0 +1,372 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-enabled]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-enabled[`+++quarkus.ssm.config.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to enable the AWS Systems Manager Parameter Store ConfigSource (`quarkus.ssm.config`).
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-fail-on-missing-config]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-fail-on-missing-config[`+++quarkus.ssm.config.fail-on-missing-config+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.fail-on-missing-config+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Fail startup if configuration cannot be loaded completely, including missing resources, access or decoding errors.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_FAIL_ON_MISSING_CONFIG+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_FAIL_ON_MISSING_CONFIG+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-ordinal]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-ordinal[`+++quarkus.ssm.config.ordinal+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.ordinal+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Config source ordinal; higher values take precedence. Defaults between .env and application.properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ORDINAL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ORDINAL+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++270+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-path]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-path[`+++quarkus.ssm.config.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Parameter Store path passed to `software.amazon.awssdk.services.ssm.model.GetParametersByPathRequest`. When set, all parameters under this path are loaded (subject to `recursive()`).
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-path-prefixed-paths]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-path-prefixed-paths[`+++quarkus.ssm.config.path."prefixed-paths"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.path."prefixed-paths"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Additional paths keyed by their configuration prefix, alongside the legacy scalar path.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_PATH__PREFIXED_PATHS_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_PATH__PREFIXED_PATHS_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-path]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-path[`+++quarkus.ssm.config.entries."entries".path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.entries."entries".path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Parameter Store hierarchy to load.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|required icon:exclamation-circle[title=Configuration property is required]
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-prefix]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-prefix[`+++quarkus.ssm.config.entries."entries".prefix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.entries."entries".prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Optional prefix prepended to the exposed keys.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__PREFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__PREFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-format]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-format[`+++quarkus.ssm.config.entries."entries".format+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.entries."entries".format+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Value format; defaults to the source-wide format.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__FORMAT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__FORMAT+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`auto`, `raw`, `json`, `properties`, `yaml`
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-recursive]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-entries-entries-recursive[`+++quarkus.ssm.config.entries."entries".recursive+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.entries."entries".recursive+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Load nested parameters; defaults to the source-wide recursive setting.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__RECURSIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_ENTRIES__ENTRIES__RECURSIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-key-naming]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-key-naming[`+++quarkus.ssm.config.key-naming+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.key-naming+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Path key naming. Relative is the default; full preserves the complete parameter name. Explicit names always use full names.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_KEY_NAMING+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_KEY_NAMING+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`relative`, `full`
+|`+++relative+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-names]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-names[`+++quarkus.ssm.config.names+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.names+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Individual parameter names (full paths, for example `/myapp/prod/db/url`) passed to `software.amazon.awssdk.services.ssm.model.GetParametersRequest`. Batched in groups of ten per AWS limit.
+
+You can combine this with `path()`; the merged result is exposed as configuration keys.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_NAMES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_NAMES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-format]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-format[`+++quarkus.ssm.config.format+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.format+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Format of each parameter value. Auto detects JSON objects and arrays, otherwise preserving the raw value. Use properties for Java properties documents; equals signs alone never select a format. YAML requires the quarkus-config-yaml extension.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_FORMAT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_FORMAT+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`auto`, `raw`, `json`, `properties`, `yaml`
+|`+++auto+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-recursive]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-recursive[`+++quarkus.ssm.config.recursive+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.recursive+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+When using `path()`, whether to load parameters in sub-paths recursively.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_RECURSIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_RECURSIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-with-decryption]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-with-decryption[`+++quarkus.ssm.config.with-decryption+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.with-decryption+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to decrypt `SecureString` parameters when fetching values.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_WITH_DECRYPTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_WITH_DECRYPTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-update-interval-minutes]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-update-interval-minutes[[.line-through]#`+++quarkus.ssm.config.update-interval-minutes+++`#]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.update-interval-minutes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+_This property is deprecated._
+
+Interval in minutes between reloads after the initial fetch. Set greater than `0` to enable polling.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_UPDATE_INTERVAL_MINUTES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_UPDATE_INTERVAL_MINUTES+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++0+++`
+
+a| [[quarkus-amazon-ssm_quarkus-ssm-config-update-interval]] [.property-path]##link:#quarkus-amazon-ssm_quarkus-ssm-config-update-interval[`+++quarkus.ssm.config.update-interval+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.ssm.config.update-interval+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Interval between polling for configuration updates after the initial fetch.
+
+Set to or greater than `PT1S` to enable periodic polling.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_SSM_CONFIG_UPDATE_INTERVAL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_SSM_CONFIG_UPDATE_INTERVAL+++`
+endif::add-copy-button-to-env-var[]
+--
+|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-ssm-config-source[icon:question-circle[title=More information about the Duration format]]
+|`+++PT0S+++`
+
+|===
+
+ifndef::no-duration-note[]
+[NOTE]
+[id=duration-note-anchor-quarkus-amazon-ssm-config-source]
+.About the Duration format
+====
+To write duration values, use the standard `java.time.Duration` format.
+See the link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html#parse(java.lang.CharSequence)[Duration#parse() Java API documentation] for more information.
+
+You can also use a simplified format, starting with a number:
+
+* If the value is only a number, it represents time in seconds.
+* If the value is a number followed by `ms`, it represents time in milliseconds.
+
+In other cases, the simplified format is translated to the `java.time.Duration` format for parsing:
+
+* If the value is a number followed by `h`, `m`, or `s`, it is prefixed with `PT`.
+* If the value is a number followed by `d`, it is prefixed with `P`.
+====
+endif::no-duration-note[]

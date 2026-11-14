@@ -131,18 +131,6 @@ quarkus.aws.devservices.moto.image-name=motoserver/moto:latest
 
 # Global LocalStack configuration
 quarkus.aws.devservices.localstack.image-name=localstack/localstack:4.13
-
-# Per-service Floci configuration (overrides global)
-quarkus.dynamodb.devservices.floci.image-name=floci/floci:latest
-
-# Per-service MiniStack configuration (overrides global)
-quarkus.dynamodb.devservices.ministack.image-name=ministackorg/ministack:latest
-
-# Per-service Moto configuration (overrides global)
-quarkus.dynamodb.devservices.moto.image-name=motoserver/moto:latest
-
-# Per-service LocalStack configuration (overrides global)
-quarkus.dynamodb.devservices.localstack.image-name=localstack/localstack:4.13
 ----
 
 === LocalStack Auth Token
@@ -162,10 +150,15 @@ You can obtain your LocalStack Pro authentication token from your LocalStack acc
 
 == Specific configuration
 
-Dev Services for Amazon Services can support specific properties sent to the container. It can be globally applied to all containers or be specified per service as follows:
+Dev Services for Amazon Services can pass specific properties to the containers, for every stack, for one stack or for one service.
+A more specific level overrides a less specific one: every stack, then the stack, then the service.
+Services using the same stack share its container, so a service's properties also apply to the other services in that container.
 
 [source,properties]
 ----
+# Every stack
+quarkus.aws.devservices.container-properties.SOME_PROPERTY=value
+
 # Global Floci configuration
 quarkus.aws.devservices.floci.container-properties.FLOCI_SERVICES_S3_ENFORCE_AUTH=true
 
@@ -178,17 +171,9 @@ quarkus.aws.devservices.moto.container-properties.SOME_MOTO_PROPERTY=value
 # Global LocalStack configuration
 quarkus.aws.devservices.localstack.container-properties.START_WEB=0
 
-# Per-service Floci configuration (overrides global)
-quarkus.s3.devservices.floci.container-properties.FLOCI_SERVICES_S3_ENFORCE_AUTH=true
-
-# Per-service MiniStack configuration (overrides global)
-quarkus.dynamodb.devservices.ministack.container-properties.SOME_PROPERTY=value
-
-# Per-service Moto configuration (overrides global)
-quarkus.dynamodb.devservices.moto.container-properties.SOME_MOTO_PROPERTY=value
-
-# Per-service LocalStack configuration (overrides global)
-quarkus.dynamodb.devservices.localstack.container-properties.DYNAMODB_HEAP_SIZE=1G
+# Per-service configuration, whatever the stack (overrides global)
+quarkus.s3.devservices.container-properties.FLOCI_SERVICES_S3_ENFORCE_AUTH=true
+quarkus.dynamodb.devservices.container-properties.DYNAMODB_HEAP_SIZE=1G
 ----
 
 Refer to the Floci documentation for Floci configuration: https://github.com/floci-io/floci. For MiniStack, refer to its documentation. For Moto, refer to the Moto documentation. Refer to the LocalStack documentation for LocalStack configuration: https://docs.localstack.cloud/aws/capabilities/config/configuration/. Note that not all environment variables are supported and some may affect Dev Services for Amazon Services.
@@ -235,18 +220,6 @@ quarkus.aws.devservices.moto.init-scripts-classpath=init-scripts
 # Global LocalStack configuration
 quarkus.aws.devservices.localstack.init-scripts-folder=src/test/resources/localstack-init
 quarkus.aws.devservices.localstack.init-scripts-classpath=init-scripts
-
-# Per-service Floci configuration (overrides global)
-quarkus.dynamodb.devservices.floci.init-scripts-folder=src/test/resources/dynamodb-init
-
-# Per-service MiniStack configuration (overrides global)
-quarkus.dynamodb.devservices.ministack.init-scripts-folder=src/test/resources/dynamodb-init
-
-# Per-service Moto configuration (overrides global)
-quarkus.dynamodb.devservices.moto.init-scripts-folder=src/test/resources/dynamodb-init
-
-# Per-service LocalStack configuration (overrides global)
-quarkus.dynamodb.devservices.localstack.init-scripts-folder=src/test/resources/dynamodb-init
 ----
 
 The `init-scripts-folder` property points to a folder containing init scripts, while `init-scripts-classpath` points to a classpath resource. The folder-based configuration takes precedence.
@@ -287,6 +260,11 @@ echo "#### Tests init completed"
 Some extensions support additional configuration to be applied at startup. Refer to the extension documentation.
 
 == Dev Services Configuration Reference
+
+These settings apply to every extension.
+Each dedicated extension can override `enabled`, `provider` and `container-properties` under `quarkus.<service>.devservices`,
+and some add their own settings, such as SQS queues or S3 buckets.
+They are listed in the Dev Services section of each extension's configuration reference.
 
 include::./includes/quarkus-amazon-devservices.adoc[]
 

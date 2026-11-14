@@ -299,6 +299,9 @@ public interface AsyncHttpClientConfig {
 
         /**
          * Enable HTTP proxy.
+         * When false, no explicit proxy is configured, but the SDK may still discover one from system properties and
+         * environment variables unless {@code use-system-property-values} and {@code use-environment-variable-values} are
+         * false.
          */
         @WithName("enabled")
         @ConfigDocDefault("false")
@@ -333,7 +336,7 @@ public interface AsyncHttpClientConfig {
         Optional<ProxyAuthScheme> proxyAuthScheme();
 
         /**
-         * Proxy scheme used for SDK system-property and environment lookup.
+         * Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
          */
         @ConfigDocDefault("http")
         Optional<String> scheme();

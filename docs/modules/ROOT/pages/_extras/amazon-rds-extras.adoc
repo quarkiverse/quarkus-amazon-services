@@ -84,3 +84,7 @@ Without a client name configured at build time, the provider uses the default cl
 A token is valid for 15 minutes, and only to open a connection: a connection that is already open stays open when its token expires.
 The datasource calls the credentials provider each time it opens a new connection, so each new connection gets a fresh token.
 See the https://quarkus.io/guides/credentials-provider#time-limited-credentials[time-limited credentials] section of the Quarkus credentials provider guide.
+
+=== Configuration reference
+
+include::../includes/quarkus-amazon-rds-credentials-provider.adoc[]

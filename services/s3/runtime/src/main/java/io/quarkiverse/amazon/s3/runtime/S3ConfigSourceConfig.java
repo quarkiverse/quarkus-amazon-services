@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import io.quarkiverse.amazon.common.runtime.ConfigSourceFormat;
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
@@ -17,6 +18,7 @@ import io.smallrye.config.WithDefault;
 
 @ConfigMapping(prefix = "quarkus.s3.config")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
+@ConfigDocFilename("quarkus-amazon-s3-config-source.adoc")
 public interface S3ConfigSourceConfig {
     /** Enable loading configuration from explicitly selected S3 objects. No bucket listing is performed. */
     @WithDefault("false")

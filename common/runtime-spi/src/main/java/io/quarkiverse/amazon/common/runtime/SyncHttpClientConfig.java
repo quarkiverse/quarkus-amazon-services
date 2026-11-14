@@ -82,6 +82,9 @@ public interface SyncHttpClientConfig {
     public interface UrlConnectionProxyConfiguration {
         /**
          * Enable HTTP proxy configuration, including SDK system-property and environment lookup.
+         * When false, no explicit proxy is configured, but the SDK may still discover one from system properties and
+         * environment variables unless {@code use-system-property-values} and {@code use-environment-variable-values} are
+         * false.
          */
         @WithName("enabled")
         @ConfigDocDefault("false")
@@ -113,6 +116,7 @@ public interface SyncHttpClientConfig {
 
         /**
          * Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+         * An endpoint's scheme takes precedence.
          */
         @ConfigDocDefault("http")
         Optional<String> scheme();
@@ -228,7 +232,10 @@ public interface SyncHttpClientConfig {
         public interface HttpClientProxyConfiguration {
 
             /**
-             * Enable HTTP proxy
+             * Enable HTTP proxy.
+             * When false, no explicit proxy is configured, but the SDK may still discover one from system properties and
+             * environment variables unless {@code use-system-property-values} and {@code use-environment-variable-values} are
+             * false.
              */
             @WithName("enabled")
             @ConfigDocDefault("false")
@@ -248,6 +255,7 @@ public interface SyncHttpClientConfig {
 
             /**
              * Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+             * An endpoint's scheme takes precedence.
              */
             @ConfigDocDefault("http")
             Optional<String> scheme();

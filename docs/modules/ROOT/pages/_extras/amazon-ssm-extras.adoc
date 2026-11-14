@@ -77,6 +77,10 @@ If a read fails or an explicitly selected name is missing, the previous values r
 Deleting a parameter under a selected path removes its properties after a successful complete refresh of that path.
 Use xref:common-config.adoc#dynamic-reads[dynamic configuration lookups] to observe refreshed values.
 
+=== Config source configuration reference
+
+include::../includes/quarkus-amazon-ssm-config-source.adoc[]
+
 === Resolve individual parameters with expressions
 
 [source,properties]
@@ -94,6 +98,10 @@ See xref:common-config.adoc#expressions[individual-value examples]
 for JSON Pointer syntax, caching and failure behavior; `config.enabled` is not required.
 
 [[stored-credentials]]
+==== Configuration reference
+
+include::../includes/quarkus-amazon-ssm-expression.adoc[]
+
 === Supply credentials to a datasource
 
 Follow the xref:common-config.adoc#stored-credentials[datasource example], installing the SSM extension instead of
@@ -128,3 +136,7 @@ Names, full ARNs and `:version`/`:label` selectors are supported; pinning a vers
 
 See xref:common-config.adoc#credential-formats[credential formats and field selection] and
 xref:common-config.adoc#credential-lifecycle[connection recycling] when configuring rotation.
+
+==== Configuration reference
+
+include::../includes/quarkus-amazon-ssm-credentials-provider.adoc[]

@@ -88,7 +88,10 @@ public interface CrtHttpClientConfig {
     public interface HttpClientProxyConfiguration {
 
         /**
-         * Enable HTTP proxy
+         * Enable HTTP proxy.
+         * When false, no explicit proxy is configured, but the SDK may still discover one from system properties and
+         * environment variables unless {@code use-system-property-values} and {@code use-environment-variable-values} are
+         * false.
          */
         @WithName("enabled")
         @ConfigDocDefault("false")
@@ -123,7 +126,7 @@ public interface CrtHttpClientConfig {
         Optional<List<String>> nonProxyHosts();
 
         /**
-         * Proxy scheme used for SDK system-property and environment lookup.
+         * Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
          */
         Optional<String> scheme();
 

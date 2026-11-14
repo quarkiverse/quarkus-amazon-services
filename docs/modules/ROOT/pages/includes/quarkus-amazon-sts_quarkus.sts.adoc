@@ -1093,7 +1093,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1137,7 +1137,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set. An endpoint's scheme takes precedence.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1541,7 +1541,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1648,7 +1648,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1800,7 +1800,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy configuration, including SDK system-property and environment lookup.
+Enable HTTP proxy configuration, including SDK system-property and environment lookup. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1905,7 +1905,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set. An endpoint's scheme takes precedence.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2395,7 +2395,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy.
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2502,7 +2502,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3105,7 +3105,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3212,7 +3212,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]

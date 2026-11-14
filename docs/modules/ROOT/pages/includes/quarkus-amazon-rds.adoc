@@ -7,90 +7,6 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-name]] [.property-path]##link:#quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-name[`+++quarkus.rds.credentials-provider."credentials-provider".name+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.rds.credentials-provider."credentials-provider".name+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The name of the quarkus rds client to use. If not set, the default client is used.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__NAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|
-
-a| [[quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-username]] [.property-path]##link:#quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-username[`+++quarkus.rds.credentials-provider."credentials-provider".username+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.rds.credentials-provider."credentials-provider".username+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The username to use for the RDS IAM authentication.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__USERNAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__USERNAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|required icon:exclamation-circle[title=Configuration property is required]
-
-a| [[quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-hostname]] [.property-path]##link:#quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-hostname[`+++quarkus.rds.credentials-provider."credentials-provider".hostname+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.rds.credentials-provider."credentials-provider".hostname+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The hostname of the RDS instance.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__HOSTNAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__HOSTNAME+++`
-endif::add-copy-button-to-env-var[]
---
-|string
-|required icon:exclamation-circle[title=Configuration property is required]
-
-a| [[quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-port]] [.property-path]##link:#quarkus-amazon-rds_quarkus-rds-credentials-provider-credentials-provider-port[`+++quarkus.rds.credentials-provider."credentials-provider".port+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.rds.credentials-provider."credentials-provider".port+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The port of the RDS instance.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__PORT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_RDS_CREDENTIALS_PROVIDER__CREDENTIALS_PROVIDER__PORT+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++0+++`
-
 h|[[quarkus-amazon-rds_section_quarkus-rds]] [.section-name.section-level0]##link:#quarkus-amazon-rds_section_quarkus-rds[AWS SDK client configurations]##
 h|Type
 h|Default
@@ -1149,7 +1065,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1193,7 +1109,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set. An endpoint's scheme takes precedence.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1597,7 +1513,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1704,7 +1620,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1856,7 +1772,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy configuration, including SDK system-property and environment lookup.
+Enable HTTP proxy configuration, including SDK system-property and environment lookup. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1961,7 +1877,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup when no endpoint is set.
+Proxy scheme used for SDK system-property and environment lookup when no endpoint is set. An endpoint's scheme takes precedence.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2451,7 +2367,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy.
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2558,7 +2474,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3161,7 +3077,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Enable HTTP proxy
+Enable HTTP proxy. When false, no explicit proxy is configured, but the SDK may still discover one from system properties and environment variables unless `use-system-property-values` and `use-environment-variable-values` are false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -3268,7 +3184,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Proxy scheme used for SDK system-property and environment lookup.
+Proxy scheme used for SDK system-property and environment lookup. An explicit value overrides the endpoint's scheme.
 
 
 ifdef::add-copy-button-to-env-var[]
