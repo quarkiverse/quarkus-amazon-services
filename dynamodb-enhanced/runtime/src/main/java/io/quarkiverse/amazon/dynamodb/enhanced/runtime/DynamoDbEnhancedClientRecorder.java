@@ -1,20 +1,20 @@
 package io.quarkiverse.amazon.dynamodb.enhanced.runtime;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import io.quarkiverse.amazon.common.AmazonClient;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkus.arc.BeanCreator;
 import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
+import io.smallrye.common.annotation.Identifier;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClientExtension;
@@ -23,26 +23,32 @@ import software.amazon.awssdk.enhanced.dynamodb.internal.client.ExtensionResolve
 import software.amazon.awssdk.services.dynamodb.DynamoDbAsyncClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
-@Recorder
-public class DynamoDbEnhancedClientRecorder {
+/**
+ * Creates a {@code DynamoDbEnhancedClient} or a {@code DynamoDbEnhancedAsyncClient} from the injected low-level client.
+ */
+public class DynamoDbEnhancedClientRecorder implements BeanCreator<Object> {
     private static final Log LOG = LogFactory.getLog(DynamoDbEnhancedClientRecorder.class);
 
-    DynamoDbEnhancedBuildTimeConfig buildTimeConfig;
+    /** The name of the client. */
+    public static final String CLIENT_NAME = "clientName";
+    /** Whether the enhanced client uses the async low-level client. */
+    public static final String ASYNC = "async";
 
-    public DynamoDbEnhancedClientRecorder(DynamoDbEnhancedBuildTimeConfig buildTimeConfig) {
-        this.buildTimeConfig = buildTimeConfig;
+    /** Identifies the internal bean holding the extensions of the enhanced clients of the given name. */
+    public static String extensionsIdentifier(String clientName) {
+        return "quarkus-amazon-dynamodb-enhanced-extensions-" + clientName;
     }
 
-    public void createTableSchema(List<Class<?>> tableSchemClasses) {
+    public static void createTableSchema(List<Class<?>> tableSchemClasses) {
         for (Class<?> tableSchemaClass : tableSchemClasses) {
             TableSchema.fromClass(tableSchemaClass);
         }
     }
 
-    public RuntimeValue<DynamoDbEnhancedClientExtension> createExtensionList(String clientName) {
+    public static DynamoDbEnhancedClientExtension createExtensionList(List<String> extensionClassNames) {
 
         List<DynamoDbEnhancedClientExtension> extensions = new ArrayList<>();
-        for (String item : buildTimeConfig.clientExtensions(clientName).orElse(Collections.emptyList())) {
+        for (String item : extensionClassNames) {
             DynamoDbEnhancedClientExtension extension = createExtension(item.trim());
             if (Objects.nonNull(extension)) {
                 extensions.add(extension);
@@ -51,10 +57,10 @@ public class DynamoDbEnhancedClientRecorder {
         if (extensions.isEmpty()) {
             extensions.addAll(ExtensionResolver.defaultExtensions());
         }
-        return new RuntimeValue<>(ExtensionResolver.resolveExtensions(extensions));
+        return ExtensionResolver.resolveExtensions(extensions);
     }
 
-    private DynamoDbEnhancedClientExtension createExtension(String extensionClassName) {
+    private static DynamoDbEnhancedClientExtension createExtension(String extensionClassName) {
 
         Class<?> clazz = null;
         try {
@@ -80,40 +86,21 @@ public class DynamoDbEnhancedClientRecorder {
         }
     }
 
-    public Function<SyntheticCreationalContext<DynamoDbEnhancedClient>, DynamoDbEnhancedClient> createDynamoDbEnhancedClient(
-            RuntimeValue<DynamoDbEnhancedClientExtension> extensions, String clientName) {
-        return new Function<SyntheticCreationalContext<DynamoDbEnhancedClient>, DynamoDbEnhancedClient>() {
-            @Override
-            public DynamoDbEnhancedClient apply(SyntheticCreationalContext<DynamoDbEnhancedClient> context) {
-                DynamoDbClient client;
-                if (ClientUtil.isDefaultClient(clientName))
-                    client = context.getInjectedReference(DynamoDbClient.class);
-                else
-                    client = context.getInjectedReference(DynamoDbClient.class,
-                            new io.quarkiverse.amazon.common.AmazonClient.AmazonClientLiteral(clientName));
+    @Override
+    public Object create(SyntheticCreationalContext<Object> context) {
+        String clientName = (String) context.getParams().get(CLIENT_NAME);
+        Annotation[] qualifiers = ClientUtil.isDefaultClient(clientName) ? new Annotation[0]
+                : new Annotation[] { new AmazonClient.AmazonClientLiteral(clientName) };
+        DynamoDbEnhancedClientExtension extensions = context.getInjectedReference(DynamoDbEnhancedClientExtension.class,
+                Identifier.Literal.of(extensionsIdentifier(clientName)));
 
-                return DynamoDbEnhancedClient.builder().dynamoDbClient(client)
-                        .extensions(extensions.getValue()).build();
-            }
-        };
-    }
-
-    public Function<SyntheticCreationalContext<DynamoDbEnhancedAsyncClient>, DynamoDbEnhancedAsyncClient> createDynamoDbEnhancedAsyncClient(
-            RuntimeValue<DynamoDbEnhancedClientExtension> extensions, String clientName) {
-        return new Function<SyntheticCreationalContext<DynamoDbEnhancedAsyncClient>, DynamoDbEnhancedAsyncClient>() {
-            @Override
-            public DynamoDbEnhancedAsyncClient apply(SyntheticCreationalContext<DynamoDbEnhancedAsyncClient> context) {
-                DynamoDbAsyncClient client;
-                if (ClientUtil.isDefaultClient(clientName))
-                    client = context.getInjectedReference(DynamoDbAsyncClient.class);
-                else
-                    client = context.getInjectedReference(DynamoDbAsyncClient.class,
-                            new io.quarkiverse.amazon.common.AmazonClient.AmazonClientLiteral(clientName));
-
-                return DynamoDbEnhancedAsyncClient.builder()
-                        .dynamoDbClient(client)
-                        .extensions(extensions.getValue()).build();
-            }
-        };
+        if ((Boolean) context.getParams().get(ASYNC)) {
+            return DynamoDbEnhancedAsyncClient.builder()
+                    .dynamoDbClient(context.getInjectedReference(DynamoDbAsyncClient.class, qualifiers))
+                    .extensions(extensions).build();
+        }
+        return DynamoDbEnhancedClient.builder()
+                .dynamoDbClient(context.getInjectedReference(DynamoDbClient.class, qualifiers))
+                .extensions(extensions).build();
     }
 }

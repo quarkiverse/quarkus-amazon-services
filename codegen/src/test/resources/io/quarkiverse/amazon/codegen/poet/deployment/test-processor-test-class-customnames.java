@@ -2,14 +2,12 @@ package io.quarkiverse.amazon.myecr.deployment;
 
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
-import io.quarkiverse.amazon.myecr.MyEcrTestRecorder;
+import io.quarkiverse.amazon.myecr.MyEcrTestBeanCreator;
 import io.quarkiverse.amazon.myecr.runtime.MyEcrSyntheticBean;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.ParameterizedType;
@@ -22,9 +20,8 @@ public class MyEcrTestProcessor {
     public MyEcrTestProcessor() {
     }
 
-    @Record(ExecutionTime.STATIC_INIT)
     @BuildStep
-    public void registerSyntheticBean(MyEcrTestRecorder recorder, BuildProducer<SyntheticBeanBuildItem> syntheticBeanProducer,
+    public void registerSyntheticBean(BuildProducer<SyntheticBeanBuildItem> syntheticBeanProducer,
             BuildProducer<RequireAmazonClientInjectionBuildItem> requireAmazonClientInjectionProducer) {
         var asyncClientClassName = DotName.createSimple(EcrAsyncClient.class);
         var syncClientClassName = DotName.createSimple(EcrClient.class);
@@ -33,7 +30,7 @@ public class MyEcrTestProcessor {
         builder.unremovable();
         builder.addInjectionPoint(ParameterizedType.create(DotNames.INSTANCE, ClassType.create(asyncClientClassName)));
         builder.addInjectionPoint(ParameterizedType.create(DotNames.INSTANCE, ClassType.create(syncClientClassName)));
-        builder.createWith(recorder.createSyntheticBean());
+        builder.creator(MyEcrTestBeanCreator.class);
         syntheticBeanProducer.produce(builder.done());
         requireAmazonClientInjectionProducer.produce(new RequireAmazonClientInjectionBuildItem(asyncClientClassName,
                 ClientUtil.DEFAULT_CLIENT_NAME));

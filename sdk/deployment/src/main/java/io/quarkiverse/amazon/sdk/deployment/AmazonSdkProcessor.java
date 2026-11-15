@@ -16,18 +16,14 @@ import org.jboss.jandex.Indexer;
 import org.jboss.jandex.MethodInfo;
 
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientOwnershipBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import io.quarkus.deployment.builditem.GeneratedClassBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
-import io.quarkus.deployment.recording.RecorderContext;
 import io.quarkus.runtime.configuration.ConfigurationException;
 
 public class AmazonSdkProcessor {
@@ -110,23 +106,19 @@ public class AmazonSdkProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void setup(List<AmazonSdkServiceProcessorBuildItem> processors, AmazonSdkRecorder recorder,
+    void setup(List<AmazonSdkServiceProcessorBuildItem> processors, ServiceRegistrar registrar,
             BuildProducer<AmazonClientExtensionBuildItem> extensions) {
         for (AmazonSdkServiceProcessorBuildItem item : processors) {
-            item.processor.setup(recorder, extensions);
+            item.processor.setup(registrar, extensions);
         }
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void builders(List<AmazonSdkServiceProcessorBuildItem> processors, AmazonSdkRecorder recorder,
-            RecorderContext context,
+    void reflection(List<AmazonSdkServiceProcessorBuildItem> processors,
             List<RequireAmazonClientInjectionBuildItem> injections,
-            BuildProducer<GeneratedClassBuildItem> classes,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builders) {
+            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethods) {
         for (AmazonSdkServiceProcessorBuildItem item : processors) {
-            item.processor.builders(recorder, injections, context, classes, builders);
+            item.processor.reflection(injections, reflectiveMethods);
         }
     }
 }

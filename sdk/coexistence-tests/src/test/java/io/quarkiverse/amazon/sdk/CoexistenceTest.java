@@ -1,7 +1,6 @@
 package io.quarkiverse.amazon.sdk;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
@@ -76,10 +75,5 @@ class CoexistenceTest {
         assertEquals(Region.EU_CENTRAL_1, dedicated.serviceClientConfiguration().region());
         assertEquals(Region.US_WEST_2, namedDedicated.serviceClientConfiguration().region());
         assertEquals(Region.US_WEST_2, asyncDedicated.serviceClientConfiguration().region());
-        ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        String prefix = "io/quarkiverse/amazon/sdk/runtime/generated/software/amazon/awssdk/services/";
-        assertNotNull(loader.getResource(prefix + "ecr/EcrClientBuilderFactory.class"));
-        assertNull(loader.getResource(prefix + "sesv2/SesV2ClientBuilderFactory.class"));
-        assertNull(loader.getResource(prefix + "sesv2/SesV2AsyncClientBuilderFactory.class"));
     }
 }

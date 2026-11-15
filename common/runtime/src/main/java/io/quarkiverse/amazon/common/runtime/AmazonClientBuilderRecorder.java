@@ -2,54 +2,43 @@ package io.quarkiverse.amazon.common.runtime;
 
 import java.util.concurrent.Executor;
 
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
-import software.amazon.awssdk.awscore.presigner.SdkPresigner;
 import software.amazon.awssdk.core.client.config.SdkAdvancedAsyncClientOption;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 
-@Recorder
 public class AmazonClientBuilderRecorder {
 
-    public RuntimeValue<AwsClientBuilder> createSyncBuilder(RuntimeValue<AwsSyncClientBuilder<?, ?>> builder,
-            RuntimeValue<SdkHttpClient.Builder> transport) {
-        AwsSyncClientBuilder<?, ?> sdkBuilder = builder.getValue();
-        if (transport != null) {
-            sdkBuilder.httpClientBuilder(transport.getValue());
-        }
-        return new RuntimeValue<>((AwsClientBuilder) sdkBuilder);
+    private AmazonClientBuilderRecorder() {
     }
 
-    public RuntimeValue<AwsClientBuilder> createAsyncBuilder(RuntimeValue<AwsAsyncClientBuilder<?, ?>> builder,
-            RuntimeValue<SdkAsyncHttpClient.Builder> transport,
-            Executor executor, RuntimeValue<AsyncHttpClientConfig> config) {
-        AwsAsyncClientBuilder<?, ?> sdkBuilder = builder.getValue();
-        if (transport != null) {
-            sdkBuilder.httpClientBuilder(transport.getValue());
-        }
+    public static AwsClientBuilder createSyncBuilder(AwsSyncClientBuilder<?, ?> sdkBuilder,
+            SdkHttpClient.Builder transport) {
+        sdkBuilder.httpClientBuilder(transport);
+        return (AwsClientBuilder) sdkBuilder;
+    }
 
-        Executor futureCompletionExecutor = AsyncClientCompletion.futureCompletionExecutor(config.getValue(), executor);
+    public static AwsClientBuilder createAsyncBuilder(AwsAsyncClientBuilder<?, ?> sdkBuilder,
+            SdkAsyncHttpClient.Builder transport,
+            Executor executor, AsyncHttpClientConfig config) {
+        sdkBuilder.httpClientBuilder(transport);
+
+        Executor futureCompletionExecutor = AsyncClientCompletion.futureCompletionExecutor(config, executor);
         sdkBuilder.asyncConfiguration(asyncConfigBuilder -> asyncConfigBuilder
                 .advancedOption(SdkAdvancedAsyncClientOption.FUTURE_COMPLETION_EXECUTOR, futureCompletionExecutor));
 
-        return new RuntimeValue<>((AwsClientBuilder) sdkBuilder);
+        return (AwsClientBuilder) sdkBuilder;
     }
 
     /**
-     * Only recorded when the Vert.x extension is present, see {@link AsyncClientCompletion}.
+     * Only called when the Vert.x extension is present, see {@link AsyncClientCompletion}.
      */
-    public void propagateVertxContext(RuntimeValue<AwsClientBuilder> builder, RuntimeValue<AsyncHttpClientConfig> config) {
-        if (config.getValue().advanced().vertxContextPropagation()) {
+    public static void propagateVertxContext(AwsClientBuilder builder, AsyncHttpClientConfig config) {
+        if (config.advanced().vertxContextPropagation()) {
             // A plugin, unlike the override configuration, survives the application replacing the configuration
-            builder.getValue().addPlugin(new VertxContextPropagationPlugin(new VertxContextCapturingInterceptor(true)));
+            builder.addPlugin(new VertxContextPropagationPlugin(new VertxContextCapturingInterceptor(true)));
         }
-    }
-
-    public RuntimeValue<SdkPresigner.Builder> createPresignerBuilder() {
-        throw new UnsupportedOperationException();
     }
 }

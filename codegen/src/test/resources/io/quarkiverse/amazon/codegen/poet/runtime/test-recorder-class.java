@@ -6,8 +6,6 @@ import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.ResolvedHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.annotations.Generated;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
@@ -15,30 +13,29 @@ import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 import software.amazon.awssdk.services.ecr.EcrClient;
 
 @Generated("io.quarkiverse.amazon:codegen")
-@Recorder
 public class EcrRecorder extends AmazonClientRecorder {
-    final RuntimeValue<EcrConfig> config;
+    final EcrConfig config;
 
-    final RuntimeValue<AmazonSdkConfig> globalConfig;
+    final AmazonSdkConfig globalConfig;
 
-    public EcrRecorder(RuntimeValue<EcrConfig> config, RuntimeValue<AmazonSdkConfig> globalConfig) {
+    public EcrRecorder(EcrConfig config, AmazonSdkConfig globalConfig) {
         this.config = config;
         this.globalConfig = globalConfig;
     }
 
     @Override
-    public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
+    public HasAmazonClientRuntimeConfig getAmazonClientsConfig() {
         return config;
     }
 
     @Override
     public AsyncHttpClientConfig getAsyncClientConfig() {
-        return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
+        return ResolvedHttpClientConfig.async(config.asyncClient(), globalConfig.asyncClient());
     }
 
     @Override
     public SyncHttpClientConfig getSyncClientConfig() {
-        return ResolvedHttpClientConfig.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient());
+        return ResolvedHttpClientConfig.sync(config.syncClient(), globalConfig.syncClient());
     }
 
     @Override

@@ -2,8 +2,6 @@ package io.quarkiverse.amazon.common.runtime;
 
 import java.util.Optional;
 
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.http.crt.AwsCrtAsyncHttpClient;
@@ -13,16 +11,13 @@ import software.amazon.awssdk.http.crt.ProxyConfiguration;
 import software.amazon.awssdk.http.crt.TcpKeepAliveConfiguration;
 import software.amazon.awssdk.http.crt.TlsVersion;
 
-@Recorder
 public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTransportRecorder {
 
     @SuppressWarnings("rawtypes")
     @Override
-    public RuntimeValue<SdkAsyncHttpClient.Builder> configureAsync(String clientName,
-            RuntimeValue<AsyncHttpClientConfig> asyncConfigRuntime) {
+    public SdkAsyncHttpClient.Builder configureAsync(String clientName, AsyncHttpClientConfig asyncConfig) {
 
         AwsCrtAsyncHttpClient.Builder builder = AwsCrtAsyncHttpClient.builder();
-        AsyncHttpClientConfig asyncConfig = asyncConfigRuntime.getValue();
         validateAwsCrtClientConfig(clientName, asyncConfig);
 
         builder.connectionMaxIdleTime(asyncConfig.crt().connectionMaxIdleTime().orElse(asyncConfig.connectionMaxIdleTime()));
@@ -67,7 +62,7 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
             builder.proxyConfiguration(proxyBuilder.build());
         }
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     private void validateAwsCrtClientConfig(String extension, AsyncHttpClientConfig config) {
@@ -89,11 +84,9 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
 
     @SuppressWarnings("rawtypes")
     @Override
-    public RuntimeValue<SdkHttpClient.Builder> configureSync(String clientName,
-            RuntimeValue<SyncHttpClientConfig> syncConfigRuntime) {
+    public SdkHttpClient.Builder configureSync(String clientName, SyncHttpClientConfig syncConfig) {
 
         AwsCrtHttpClient.Builder builder = AwsCrtHttpClient.builder();
-        SyncHttpClientConfig syncConfig = syncConfigRuntime.getValue();
         validateAwsCrtClientConfig(clientName, syncConfig);
 
         builder.connectionTimeout(syncConfig.connectionTimeout());
@@ -120,7 +113,7 @@ public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTra
             builder.proxyConfiguration(crtProxyConfiguration(syncConfig.crt().proxy()));
         }
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     private void validateAwsCrtClientConfig(String extension, SyncHttpClientConfig config) {

@@ -16,7 +16,6 @@ import com.sun.net.httpserver.HttpServer;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
 import io.quarkiverse.amazon.s3.runtime.S3Recorder;
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
 import software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider;
@@ -39,7 +38,7 @@ class S3NamedMultipartConfigTest {
                         "quarkus.s3.\"large-parts\".multipart.minimum-part-size-in-bytes", "2K",
                         "quarkus.s3.\"disabled\".multipart.enabled", "false")) {
                 }).build().getConfigMapping(S3Config.class);
-        S3Recorder recorder = new S3Recorder(new RuntimeValue<>(config), null);
+        S3Recorder recorder = new S3Recorder(config, null);
         AtomicInteger parts = new AtomicInteger();
         HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/", exchange -> {
@@ -75,7 +74,7 @@ class S3NamedMultipartConfigTest {
     private void assertParts(S3Recorder recorder, String clientName, URI endpoint, AtomicInteger parts, int sizeInKiB,
             int expectedParts) throws Exception {
         parts.set(0);
-        S3AsyncClientBuilder builder = (S3AsyncClientBuilder) recorder.getAsyncBuilder(clientName).getValue();
+        S3AsyncClientBuilder builder = (S3AsyncClientBuilder) recorder.getAsyncBuilder(clientName);
         try (S3AsyncClient client = builder.endpointOverride(endpoint).region(Region.US_EAST_1)
                 .credentialsProvider(AnonymousCredentialsProvider.create())
                 .httpClientBuilder(NettyNioAsyncHttpClient.builder()).build()) {

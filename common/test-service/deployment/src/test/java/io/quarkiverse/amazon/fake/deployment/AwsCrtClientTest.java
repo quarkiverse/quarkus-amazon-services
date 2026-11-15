@@ -22,7 +22,6 @@ import io.quarkiverse.amazon.common.runtime.AbstractAmazonClientTransportRecorde
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.RuntimeConfigurationError;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -92,17 +91,17 @@ public class AwsCrtClientTest {
         }
         for (String timeout : new String[] { "2s", "2500ms" }) {
             try (var syncHttp = recorder.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout))
-                    .getValue().build();
+                    .build();
                     var asyncHttp = recorder.configureAsync("test", healthConfig(AsyncHttpClientConfig.class, timeout))
-                            .getValue().build()) {
+                            .build()) {
                 assertEquals("AwsCommonRuntime", syncHttp.clientName());
                 assertEquals("AwsCommonRuntime", asyncHttp.clientName());
             }
         }
     }
 
-    private <T> RuntimeValue<T> healthConfig(Class<T> type, String timeout) {
-        return new RuntimeValue<>(new SmallRyeConfigBuilder().withMapping(type, "test")
+    private <T> T healthConfig(Class<T> type, String timeout) {
+        return (new SmallRyeConfigBuilder().withMapping(type, "test")
                 .withSources(new MapBackedConfigSource("test", Map.of(
                         "test.crt.num-event-loop-threads", "2",
                         "test.crt.connection-health-configuration.minimum-throughput-in-bps", "128",

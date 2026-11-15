@@ -28,8 +28,6 @@ import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.ExtensionSslNativeSupportBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
@@ -86,9 +84,7 @@ public class S3TransferManagerProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
     void createTransferManagers(List<S3TransferManagerBuildItem> managers,
-            S3TransferManagerRecorder recorder,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans) {
         for (var manager : managers) {
             var qualifiers = new ArrayList<AnnotationInstance>(List.of(injectionPointAnnotationsClient(manager.clientName)));
@@ -98,12 +94,13 @@ public class S3TransferManagerProcessor {
             }
             var bean = namedClient(SyntheticBeanBuildItem.configure(S3TransferManager.class), manager.clientName)
                     .unremovable()
-                    .setRuntimeInit()
                     .reserve(true)
                     .priority(manager.crt ? (ClientUtil.isDefaultClient(manager.clientName) ? -1 : -2) : 0)
                     .addQualifier(S3ClientRoutingProcessor.route(manager.clientName, manager.crt))
                     .scope(ApplicationScoped.class)
-                    .createWith(recorder.getTransferManager(manager.clientName, manager.crt))
+                    .creator(S3TransferManagerRecorder.class)
+                    .param(S3TransferManagerRecorder.CLIENT_NAME, manager.clientName)
+                    .param(S3TransferManagerRecorder.CRT, manager.crt)
                     .destroyer(SdkAutoCloseableDestroyer.class)
                     .addInjectionPoint(ClassType.create(S3AsyncClient.class),
                             qualifiers.toArray(AnnotationInstance[]::new));

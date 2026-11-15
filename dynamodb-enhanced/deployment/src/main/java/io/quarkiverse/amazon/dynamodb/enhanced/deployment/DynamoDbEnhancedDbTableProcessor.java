@@ -28,8 +28,6 @@ import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem.ExtendedBeanConfigurator;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 
 public class DynamoDbEnhancedDbTableProcessor {
@@ -97,14 +95,12 @@ public class DynamoDbEnhancedDbTableProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
     public void produceNamedDbTableBean(List<DynamoDbEnhancedTableBuildItem> tables,
-            DynamoDbEnhancedTableRecorder recorder,
             BuildProducer<RequireAmazonClientInjectionBuildItem> requireClientInjectionProducer,
             BuildProducer<SyntheticBeanBuildItem> syntheticBean) {
 
         // produce a synthetic bean for each DynamoDb table bean
-        tables.stream().map(table -> generateDynamoDbTableSyntheticBean(table, recorder))
+        tables.stream().map(table -> generateDynamoDbTableSyntheticBean(table))
                 .forEach(syntheticBean::produce);
         // each table bean requires a DynamoDb Enhanced client
         tables.stream()
@@ -126,8 +122,7 @@ public class DynamoDbEnhancedDbTableProcessor {
         }
     }
 
-    static private SyntheticBeanBuildItem generateDynamoDbTableSyntheticBean(DynamoDbEnhancedTableBuildItem table,
-            DynamoDbEnhancedTableRecorder recorder) {
+    static private SyntheticBeanBuildItem generateDynamoDbTableSyntheticBean(DynamoDbEnhancedTableBuildItem table) {
         // allows to @inject DynamoDbTable<DynamoDBExampleTableEntry> or  DynamoDbAsyncTable<DynamoDBExampleTableEntry>
         ExtendedBeanConfigurator beanConfigurator = SyntheticBeanBuildItem
                 .configure(table.getTableClassName())
@@ -136,15 +131,11 @@ public class DynamoDbEnhancedDbTableProcessor {
                 .scope(Singleton.class)
                 .qualifiers(AnnotationInstance.builder(NamedDynamoDbTable.class).value(table.getTableName()).build())
                 .unremovable()
-                .param("tableName", table.getTableName())
-                .param("beanClassName", table.getBeanClassName().toString())
+                .creator(DynamoDbEnhancedTableRecorder.class)
+                .param(DynamoDbEnhancedTableRecorder.TABLE_NAME, table.getTableName())
+                .param(DynamoDbEnhancedTableRecorder.BEAN_CLASS_NAME, table.getBeanClassName().toString())
+                .param(DynamoDbEnhancedTableRecorder.ASYNC, !DotNames.DYNAMODB_TABLE.equals(table.getTableClassName()))
                 .addInjectionPoint(ClassType.create(table.getClientClassName()));
-
-        if (DotNames.DYNAMODB_TABLE.equals(table.getTableClassName())) {
-            beanConfigurator.createWith(recorder.createDynamoDbTable());
-        } else {
-            beanConfigurator.createWith(recorder.createDynamoDbAsyncTable());
-        }
 
         return beanConfigurator.done();
     }

@@ -1,22 +1,21 @@
 package io.quarkiverse.amazon.s3.deployment;
 
-import java.util.List;
-
 import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
-import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
+import io.quarkiverse.amazon.s3.runtime.S3Config;
 import io.quarkiverse.amazon.s3.runtime.S3Recorder;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3AsyncClientBuilder;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -92,18 +91,12 @@ public class S3Processor extends AbstractAmazonServiceProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void createBuilders(S3Recorder recorder, List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builderIstances) {
-        createExtensionBuilders(recorder, amazonClientInjections, builderIstances);
-    }
-
-    @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void setup(
-            S3Recorder recorder,
-            BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-
-        setupExtension(recorder, amazonExtensions);
+    void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
+        registrar.forService(AmazonClientRecorder.class, configName())
+                .atPhase(Phase.DATA)
+                .require(S3Config.class)
+                .require(AmazonSdkConfig.class)
+                .onStart((ctx, config, globalConfig) -> new S3Recorder(config, globalConfig));
+        setupExtension(amazonExtensions);
     }
 }

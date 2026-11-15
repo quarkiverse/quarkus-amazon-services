@@ -1,57 +1,37 @@
 package io.quarkiverse.amazon.dynamodb.enhanced.runtime;
 
-import java.util.function.Function;
-
+import io.quarkus.arc.BeanCreator;
 import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.annotations.Recorder;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
-import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 
-@Recorder
-public class DynamoDbEnhancedTableRecorder {
+/**
+ * Creates a {@code DynamoDbTable} or a {@code DynamoDbAsyncTable} from the injected enhanced client.
+ */
+public class DynamoDbEnhancedTableRecorder implements BeanCreator<Object> {
 
-    public Function<SyntheticCreationalContext<DynamoDbTable<?>>, DynamoDbTable<?>> createDynamoDbTable() {
-        return new Function<SyntheticCreationalContext<DynamoDbTable<?>>, DynamoDbTable<?>>() {
-            @Override
-            public DynamoDbTable<?> apply(SyntheticCreationalContext<DynamoDbTable<?>> creationalContext) {
+    /** The name of the table. */
+    public static final String TABLE_NAME = "tableName";
+    /** The name of the class mapped to the table. */
+    public static final String BEAN_CLASS_NAME = "beanClassName";
+    /** Whether the table uses the async enhanced client. */
+    public static final String ASYNC = "async";
 
-                DynamoDbEnhancedClient dynamoEnhancedClient = creationalContext
-                        .getInjectedReference(DynamoDbEnhancedClient.class);
-                String beanClassName = creationalContext.getParams().get("beanClassName").toString();
-                String tableName = creationalContext.getParams().get("tableName").toString();
-                Class<?> beanClass;
-                try {
-                    beanClass = Thread.currentThread().getContextClassLoader().loadClass(beanClassName);
-                } catch (ClassNotFoundException e) {
-                    throw new RuntimeException("Failed to load class for DynamoDbTable: " + beanClassName, e);
-                }
-                TableSchema<?> tableSchema = TableSchema.fromClass(beanClass);
-                return dynamoEnhancedClient.table(tableName, tableSchema);
-            }
-        };
-    }
-
-    public Function<SyntheticCreationalContext<DynamoDbAsyncTable<?>>, DynamoDbAsyncTable<?>> createDynamoDbAsyncTable() {
-        return new Function<SyntheticCreationalContext<DynamoDbAsyncTable<?>>, DynamoDbAsyncTable<?>>() {
-            @Override
-            public DynamoDbAsyncTable<?> apply(SyntheticCreationalContext<DynamoDbAsyncTable<?>> creationalContext) {
-
-                DynamoDbEnhancedAsyncClient dynamoEnhancedClient = creationalContext
-                        .getInjectedReference(DynamoDbEnhancedAsyncClient.class);
-                String beanClassName = creationalContext.getParams().get("beanClassName").toString();
-                String tableName = creationalContext.getParams().get("tableName").toString();
-                Class<?> beanClass;
-                try {
-                    beanClass = Thread.currentThread().getContextClassLoader().loadClass(beanClassName);
-                } catch (ClassNotFoundException e) {
-                    throw new RuntimeException("Failed to load class for DynamoDbTable: " + beanClassName, e);
-                }
-                TableSchema<?> tableSchema = TableSchema.fromClass(beanClass);
-                return dynamoEnhancedClient.table(tableName, tableSchema);
-            }
-        };
+    @Override
+    public Object create(SyntheticCreationalContext<Object> creationalContext) {
+        String beanClassName = creationalContext.getParams().get(BEAN_CLASS_NAME).toString();
+        String tableName = creationalContext.getParams().get(TABLE_NAME).toString();
+        Class<?> beanClass;
+        try {
+            beanClass = Thread.currentThread().getContextClassLoader().loadClass(beanClassName);
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Failed to load class for DynamoDbTable: " + beanClassName, e);
+        }
+        TableSchema<?> tableSchema = TableSchema.fromClass(beanClass);
+        if ((Boolean) creationalContext.getParams().get(ASYNC)) {
+            return creationalContext.getInjectedReference(DynamoDbEnhancedAsyncClient.class).table(tableName, tableSchema);
+        }
+        return creationalContext.getInjectedReference(DynamoDbEnhancedClient.class).table(tableName, tableSchema);
     }
 }

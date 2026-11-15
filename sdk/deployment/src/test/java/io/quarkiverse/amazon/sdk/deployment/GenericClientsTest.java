@@ -3,9 +3,7 @@ package io.quarkiverse.amazon.sdk.deployment;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.net.URI;
 import java.time.Duration;
@@ -149,15 +147,5 @@ class GenericClientsTest {
         assertEquals(Region.US_EAST_2, namedRegion.serviceClientConfiguration().region());
         assertEquals(Region.US_EAST_1, namedDevServices.serviceClientConfiguration().region());
         assertEquals(Region.EU_WEST_1, ecr.serviceClientConfiguration().region());
-    }
-
-    @Test
-    void generatesFactoriesOnlyForRequestedClientTypes() {
-        ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        String prefix = "io/quarkiverse/amazon/sdk/runtime/generated/software/amazon/awssdk/services/";
-        assertNotNull(loader.getResource(prefix + "ecr/EcrClientBuilderFactory.class"));
-        assertNull(loader.getResource(prefix + "ecr/EcrAsyncClientBuilderFactory.class"));
-        assertNotNull(loader.getResource(prefix + "sesv2/SesV2ClientBuilderFactory.class"));
-        assertNotNull(loader.getResource(prefix + "sesv2/SesV2AsyncClientBuilderFactory.class"));
     }
 }

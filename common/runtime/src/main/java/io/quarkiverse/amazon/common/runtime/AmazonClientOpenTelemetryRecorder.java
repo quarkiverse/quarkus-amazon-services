@@ -1,30 +1,44 @@
 package io.quarkiverse.amazon.common.runtime;
 
-import java.util.function.Function;
-
 import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
+import io.quarkus.arc.BeanCreator;
 import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
+import io.smallrye.common.annotation.Identifier;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 
-@Recorder
-public class AmazonClientOpenTelemetryRecorder {
-    public Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder> configure(
-            RuntimeValue<AwsClientBuilder> clientBuilder) {
-        return new Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder>() {
-            @Override
-            public AwsClientBuilder apply(SyntheticCreationalContext<AwsClientBuilder> context) {
-                AwsClientBuilder builder = clientBuilder.getValue();
-                AwsSdkTelemetry awsSdkTelemetry = context.getInjectedReference(AwsSdkTelemetry.class);
+/**
+ * Creates a client builder bean by adding telemetry to the configured builder, itself exposed as an internal bean.
+ */
+public class AmazonClientOpenTelemetryRecorder implements BeanCreator<Object> {
 
-                builder.overrideConfiguration(
-                        builder.overrideConfiguration().toBuilder()
-                                .addExecutionInterceptor(awsSdkTelemetry.createExecutionInterceptor())
-                                .build());
+    /** The builder bean class. */
+    public static final String BUILDER_CLASS = "builderClass";
+    /** The name of the client. */
+    public static final String CLIENT_NAME = "clientName";
 
-                return builder;
-            }
-        };
+    /** Identifies the internal bean holding the configured builder of a client, before telemetry is added. */
+    public static String untracedBuilderIdentifier(String clientName) {
+        return "quarkus-amazon-untraced-builder-" + clientName;
+    }
+
+    @Override
+    public Object create(SyntheticCreationalContext<Object> context) {
+        Class<?> builderClass = (Class<?>) context.getParams().get(BUILDER_CLASS);
+        String clientName = (String) context.getParams().get(CLIENT_NAME);
+        AwsClientBuilder builder = (AwsClientBuilder) context.getInjectedReference(builderClass,
+                Identifier.Literal.of(untracedBuilderIdentifier(clientName)));
+        AwsSdkTelemetry awsSdkTelemetry = context.getInjectedReference(AwsSdkTelemetry.class);
+
+        builder.overrideConfiguration(
+                builder.overrideConfiguration().toBuilder()
+                        .addExecutionInterceptor(awsSdkTelemetry.createExecutionInterceptor())
+                        .build());
+
+        return wrap(builder, awsSdkTelemetry);
+    }
+
+    /** Lets a service replace the builder, typically to wrap the clients it builds. */
+    protected AwsClientBuilder wrap(AwsClientBuilder builder, AwsSdkTelemetry awsSdkTelemetry) {
+        return builder;
     }
 }

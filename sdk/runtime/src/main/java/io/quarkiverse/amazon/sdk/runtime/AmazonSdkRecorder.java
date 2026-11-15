@@ -4,31 +4,36 @@ import java.util.AbstractMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.ResolvedClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 
-@Recorder
-public class AmazonSdkRecorder {
-    private final RuntimeValue<AmazonSdkConfig> config;
+/**
+ * Creates the builders of an AWS SDK service that has no dedicated extension, configured by quarkus.aws alone.
+ */
+public class AmazonSdkRecorder extends AmazonClientRecorder {
+    private final AmazonSdkConfig config;
+    private final HasAmazonClientRuntimeConfig configuration;
+    private final String syncClient;
+    private final String asyncClient;
 
-    public AmazonSdkRecorder(RuntimeValue<AmazonSdkConfig> config) {
+    public AmazonSdkRecorder(AmazonSdkConfig config, String syncClient, String asyncClient) {
         this.config = config;
+        this.configuration = configuration(config);
+        this.syncClient = syncClient;
+        this.asyncClient = asyncClient;
     }
 
-    public RuntimeValue<HasAmazonClientRuntimeConfig> configuration() {
-        AmazonSdkConfig global = config.getValue();
+    public static HasAmazonClientRuntimeConfig configuration(AmazonSdkConfig global) {
         // Resolve on lookup: an injected named client need not have any explicit configuration.
         Map<String, AmazonClientConfig> clients = new AbstractMap<>() {
             @Override
@@ -44,7 +49,7 @@ public class AmazonSdkRecorder {
                 return names.stream().map(name -> Map.entry(name, get(name))).collect(Collectors.toSet());
             }
         };
-        return new RuntimeValue<>(new HasAmazonClientRuntimeConfig() {
+        return new HasAmazonClientRuntimeConfig() {
             @Override
             public Map<String, AmazonClientConfig> clients() {
                 return clients;
@@ -60,22 +65,41 @@ public class AmazonSdkRecorder {
             public String configPrefix(String extension, String clientName) {
                 return HasAmazonClientRuntimeConfig.super.configPrefix("aws", clientName);
             }
-        });
+        };
     }
 
-    public RuntimeValue<SyncHttpClientConfig> syncConfig() {
-        return new RuntimeValue<>(config.getValue().syncClient());
+    @Override
+    public HasAmazonClientRuntimeConfig getAmazonClientsConfig() {
+        return configuration;
     }
 
-    public RuntimeValue<AsyncHttpClientConfig> asyncConfig() {
-        return new RuntimeValue<>(config.getValue().asyncClient());
+    @Override
+    public SyncHttpClientConfig getSyncClientConfig() {
+        return config.syncClient();
     }
 
-    public RuntimeValue<AwsSyncClientBuilder<?, ?>> syncBuilder(RuntimeValue<Supplier<AwsSyncClientBuilder<?, ?>>> factory) {
-        return new RuntimeValue<>(factory.getValue().get());
+    @Override
+    public AsyncHttpClientConfig getAsyncClientConfig() {
+        return config.asyncClient();
     }
 
-    public RuntimeValue<AwsAsyncClientBuilder<?, ?>> asyncBuilder(RuntimeValue<Supplier<AwsAsyncClientBuilder<?, ?>>> factory) {
-        return new RuntimeValue<>(factory.getValue().get());
+    @Override
+    public AwsSyncClientBuilder<?, ?> getSyncClientBuilder() {
+        return (AwsSyncClientBuilder<?, ?>) builder(syncClient);
+    }
+
+    @Override
+    public AwsAsyncClientBuilder<?, ?> getAsyncClientBuilder() {
+        return (AwsAsyncClientBuilder<?, ?>) builder(asyncClient);
+    }
+
+    // The client is only known by name: its static builder() factory is registered for reflection at build time.
+    private static Object builder(String client) {
+        try {
+            return Class.forName(client, false, Thread.currentThread().getContextClassLoader()).getMethod("builder")
+                    .invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot create the builder of AWS SDK client " + client, e);
+        }
     }
 }

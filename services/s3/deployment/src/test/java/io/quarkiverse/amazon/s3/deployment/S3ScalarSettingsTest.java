@@ -20,7 +20,6 @@ import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
 import io.quarkiverse.amazon.s3.runtime.S3CrtRecorder;
 import io.quarkiverse.amazon.s3.runtime.S3Recorder;
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -61,8 +60,8 @@ class S3ScalarSettingsTest {
         properties.put("quarkus.s3.\"archive\".disable-s3-express-session-auth", "false");
         properties.put("quarkus.s3.\"archive\".cross-region-access-enabled", "false");
         S3Recorder recorder = recorder(properties);
-        for (Object builder : new Object[] { recorder.getSyncBuilder("archive").getValue(),
-                recorder.getAsyncBuilder("archive").getValue() }) {
+        for (Object builder : new Object[] { recorder.getSyncBuilder("archive"),
+                recorder.getAsyncBuilder("archive") }) {
             SdkClientConfiguration sdk = sdkConfiguration(builder);
             S3Configuration service = (S3Configuration) sdk.option(SdkClientOption.SERVICE_CONFIGURATION);
             assertFalse(service.expectContinueEnabled());
@@ -78,7 +77,7 @@ class S3ScalarSettingsTest {
         }
         assertTrue(((S3Configuration) sdkConfiguration(recorder.getSyncClientBuilder())
                 .option(SdkClientOption.SERVICE_CONFIGURATION)).expectContinueEnabled());
-        try (S3Client built = ((S3ClientBuilder) recorder.getSyncBuilder("archive").getValue())
+        try (S3Client built = ((S3ClientBuilder) recorder.getSyncBuilder("archive"))
                 .region(Region.US_EAST_1).credentialsProvider(AnonymousCredentialsProvider.create())
                 .httpClientBuilder(UrlConnectionHttpClient.builder()).build()) {
             assertEquals(RequestChecksumCalculation.WHEN_REQUIRED,
@@ -118,7 +117,7 @@ class S3ScalarSettingsTest {
                 "quarkus.s3.expect-continue-enabled", "false",
                 "quarkus.s3.disable-s3-express-session-auth", "true",
                 "quarkus.s3.\"archive\".disable-s3-express-session-auth", "false"))
-                .createPresignerBuilder("archive").getValue();
+                .createPresignerBuilder("archive");
         assertEquals(false, field(builder, "disableS3ExpressSessionAuth"));
         S3Configuration service = (S3Configuration) field(builder, "serviceConfiguration");
         assertFalse(service.multiRegionEnabled());
@@ -130,7 +129,7 @@ class S3ScalarSettingsTest {
         S3Recorder recorder = recorder(Map.of());
         assertNull(sdkConfiguration(recorder.getSyncClientBuilder()).option(AwsClientOption.DUALSTACK_ENDPOINT_ENABLED));
         assertNull(sdkConfiguration(recorder.getAsyncClientBuilder()).option(AwsClientOption.DUALSTACK_ENDPOINT_ENABLED));
-        assertNull(field(recorder.createPresignerBuilder().getValue(), "dualstackEnabled"));
+        assertNull(field(recorder.createPresignerBuilder(ClientUtil.DEFAULT_CLIENT_NAME), "dualstackEnabled"));
         assertEquals(false, sdkConfiguration(recorder(Map.of("quarkus.s3.dualstack", "false"))
                 .getSyncClientBuilder()).option(AwsClientOption.DUALSTACK_ENDPOINT_ENABLED));
     }
@@ -142,11 +141,11 @@ class S3ScalarSettingsTest {
                 "quarkus.s3.multipart.api-call-buffer-size-in-bytes", "32M",
                 "quarkus.s3.multipart.parallel-configuration.max-in-flight-parts", "7",
                 "quarkus.s3.\"archive\".multipart.parallel-configuration.max-in-flight-parts", "3"));
-        MultipartConfiguration multipart = context(recorder.getAsyncBuilder("archive").getValue())
+        MultipartConfiguration multipart = context(recorder.getAsyncBuilder("archive"))
                 .get(S3AsyncClientDecorator.MULTIPART_CONFIGURATION_KEY);
         assertEquals(33554432L, multipart.apiCallBufferSizeInBytes());
         assertEquals(3, multipart.parallelConfiguration().maxInFlightParts());
-        MultipartConfiguration inherited = context(recorder.getAsyncBuilder("inherited").getValue())
+        MultipartConfiguration inherited = context(recorder.getAsyncBuilder("inherited"))
                 .get(S3AsyncClientDecorator.MULTIPART_CONFIGURATION_KEY);
         assertEquals(7, inherited.parallelConfiguration().maxInFlightParts());
     }
@@ -312,15 +311,14 @@ class S3ScalarSettingsTest {
 
     private S3Recorder recorder(Map<String, String> properties) {
         SmallRyeConfig config = config(properties);
-        return new S3Recorder(new RuntimeValue<>(config.getConfigMapping(S3Config.class)),
-                new RuntimeValue<>(config.getConfigMapping(AmazonSdkConfig.class)));
+        return new S3Recorder(config.getConfigMapping(S3Config.class),
+                config.getConfigMapping(AmazonSdkConfig.class));
     }
 
     private Object crtBuilder(Map<String, String> properties, String name) {
         SmallRyeConfig config = config(properties);
-        return new S3CrtRecorder(new RuntimeValue<>(config.getConfigMapping(S3Config.class)),
-                new RuntimeValue<>(config.getConfigMapping(AmazonSdkConfig.class))).getCrtAsyncClientBuilder("s3", name)
-                .getValue();
+        return new S3CrtRecorder(config.getConfigMapping(S3Config.class),
+                config.getConfigMapping(AmazonSdkConfig.class)).getCrtAsyncClientBuilder("s3", name);
     }
 
     private SmallRyeConfig config(Map<String, String> properties) {

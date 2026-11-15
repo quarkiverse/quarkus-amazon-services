@@ -4,15 +4,17 @@ import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.getNa
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.injectionPointAnnotationsBuilder;
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.namedBuilder;
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.namedClient;
+import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.telemetryBuilder;
+import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.untracedBuilder;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Singleton;
 
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.ClassType;
@@ -20,35 +22,31 @@ import org.jboss.jandex.DotName;
 import org.jboss.jandex.ParameterizedType;
 import org.jboss.jandex.Type;
 
-import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
+import io.quarkiverse.amazon.common.runtime.AmazonClientAsyncTransport;
 import io.quarkiverse.amazon.common.runtime.AmazonClientBuilderRecorder;
 import io.quarkiverse.amazon.common.runtime.AmazonClientCommonRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientCreator;
 import io.quarkiverse.amazon.common.runtime.AmazonClientOpenTelemetryRecorder;
-import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
-import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem.ExtendedBeanConfigurator;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.arc.processor.InjectionPointInfo;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.Consume;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import io.quarkus.deployment.builditem.ExecutorBuildItem;
 import io.quarkus.deployment.builditem.ExtensionSslNativeSupportBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
-import io.quarkus.deployment.builditem.LaunchModeBuildItem;
-import io.quarkus.runtime.RuntimeValue;
-import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
-import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 import software.amazon.awssdk.awscore.presigner.SdkPresigner;
-import software.amazon.awssdk.http.SdkHttpClient;
-import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 
 public class AmazonClientExtensionsProcessor {
 
@@ -206,13 +204,10 @@ public class AmazonClientExtensionsProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
     @Consume(AmazonHttpClientsCheckedBuildItem.class)
     void createClientBuilders(
             List<AmazonClientExtensionBuildItem> amazonExtensions,
-            List<AmazonClientExtensionBuilderInstanceBuildItem> builderInstances,
-            AmazonClientCommonRecorder commonRecorder,
-            AmazonClientBuilderRecorder builderRecorder,
+            ServiceRegistrar registrar,
             List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
             List<RequireAmazonTelemetryBuildItem> amazonRequireTelemtryClients,
             List<AmazonClientSyncTransportBuildItem> syncTransports,
@@ -221,15 +216,11 @@ public class AmazonClientExtensionsProcessor {
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
             BuildProducer<AmazonClientSyncResultBuildItem> clientSync,
             BuildProducer<AmazonClientAsyncResultBuildItem> clientAsync,
-            LaunchModeBuildItem launchModeBuildItem,
-            ExecutorBuildItem executorBuildItem,
             Capabilities capabilities) {
         boolean vertxPresent = capabilities.isPresent(Capability.VERTX);
         amazonExtensions.forEach(extension -> createClientBuilders(
                 extension,
-                builderInstances,
-                commonRecorder,
-                builderRecorder,
+                registrar,
                 amazonClientInjections,
                 amazonRequireTelemtryClients,
                 syncTransports,
@@ -238,104 +229,42 @@ public class AmazonClientExtensionsProcessor {
                 syntheticBeans,
                 clientSync,
                 clientAsync,
-                launchModeBuildItem,
-                executorBuildItem,
                 vertxPresent));
     }
 
     protected void createClientBuilders(
             AmazonClientExtensionBuildItem extension,
-            List<AmazonClientExtensionBuilderInstanceBuildItem> builderInstances,
-            AmazonClientCommonRecorder commonRecorder,
-            AmazonClientBuilderRecorder builderRecorder,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
-            List<RequireAmazonTelemetryBuildItem> amazonRequireTelemtryClients,
-            List<AmazonClientSyncTransportBuildItem> syncTransports,
-            List<AmazonClientAsyncTransportBuildItem> asyncTransports,
-            BuildProducer<AmazonClientBuilderBuildItem> clientBuilders,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
-            BuildProducer<AmazonClientSyncResultBuildItem> clientSync,
-            BuildProducer<AmazonClientAsyncResultBuildItem> clientAsync,
-            LaunchModeBuildItem launchModeBuildItem,
-            ExecutorBuildItem executorBuildItem,
-            boolean vertxPresent) {
-
-        createClientBuilders(
-                extension.getConfigName(),
-                builderInstances,
-                commonRecorder,
-                builderRecorder,
-                extension.getAmazonClientsConfig(),
-                extension.getHasSdkBuildTimeConfig(),
-                amazonClientInjections,
-                amazonRequireTelemtryClients,
-                syncTransports,
-                asyncTransports,
-                extension.getSyncClientName(),
-                extension.getSyncClientBuilderClass(),
-                (syncBuilder, syncTransport) -> builderRecorder.createSyncBuilder(syncBuilder, syncTransport),
-                extension.getAsyncClientName(),
-                extension.getAsyncClientBuilderClass(),
-                (asyncBuilder, asyncTransport) -> {
-                    RuntimeValue<AwsClientBuilder> builder = builderRecorder.createAsyncBuilder(asyncBuilder, asyncTransport,
-                            executorBuildItem.getExecutorProxy(), extension.getAsyncConfig());
-                    if (vertxPresent) {
-                        builderRecorder.propagateVertxContext(builder, extension.getAsyncConfig());
-                    }
-                    return builder;
-                },
-                extension.getPresignerClientName(),
-                extension.getPresignerBuilderClass(),
-                clientBuilders,
-                syntheticBeans,
-                clientSync,
-                clientAsync,
-                launchModeBuildItem,
-                executorBuildItem);
-    }
-
-    private void createClientBuilders(
-            String configName,
-            List<AmazonClientExtensionBuilderInstanceBuildItem> builderInstances,
-            AmazonClientCommonRecorder recorder,
-            AmazonClientBuilderRecorder builderRecorder,
-            RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientConfigRuntime,
-            HasSdkBuildTimeConfig sdkBuildConfig,
+            ServiceRegistrar registrar,
             List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
             List<RequireAmazonTelemetryBuildItem> amazonRequireTelemtryClients,
             List<AmazonClientSyncTransportBuildItem> amazonClientSyncTransports,
             List<AmazonClientAsyncTransportBuildItem> amazonClientAsyncTransports,
-            DotName syncClientName,
-            Class<?> syncClientBuilderClass,
-            BiFunction<RuntimeValue<AwsSyncClientBuilder<?, ?>>, RuntimeValue<SdkHttpClient.Builder>, RuntimeValue<AwsClientBuilder>> syncClientBuilderFunction,
-            DotName asyncClientName,
-            Class<?> asyncClientBuilderClass,
-            BiFunction<RuntimeValue<AwsAsyncClientBuilder<?, ?>>, RuntimeValue<SdkAsyncHttpClient.Builder>, RuntimeValue<AwsClientBuilder>> asyncClientBuilderFunction,
-            DotName presignerClientName,
-            Class<?> presignerBuilderClass,
             BuildProducer<AmazonClientBuilderBuildItem> clientBuilders,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
             BuildProducer<AmazonClientSyncResultBuildItem> clientSync,
             BuildProducer<AmazonClientAsyncResultBuildItem> clientAsync,
-            LaunchModeBuildItem launchModeBuildItem,
-            ExecutorBuildItem executorBuildItem) {
+            boolean vertxPresent) {
 
-        Optional<RuntimeValue<SdkHttpClient.Builder>> syncSdkHttpClientBuilder = amazonClientSyncTransports.stream()
-                .filter(c -> configName.equals(c.getAwsClientName()))
-                .map(c -> c.getClientBuilder())
-                .findFirst();
-        Optional<RuntimeValue<SdkAsyncHttpClient.Builder>> asyncSdkAsyncHttpClientBuilder = amazonClientAsyncTransports
-                .stream()
-                .filter(c -> configName.equals(c.getAwsClientName()))
-                .map(c -> c.getClientBuilder())
-                .findFirst();
+        String configName = extension.getConfigName();
+        DotName syncClientName = extension.getSyncClientName();
+        Class<?> syncClientBuilderClass = extension.getSyncClientBuilderClass();
+        DotName asyncClientName = extension.getAsyncClientName();
+        Class<?> asyncClientBuilderClass = extension.getAsyncClientBuilderClass();
+        DotName presignerClientName = extension.getPresignerClientName();
+        Class<?> presignerBuilderClass = extension.getPresignerBuilderClass();
+        // captured by the services below, hence immutable
+        List<String> interceptors = List.copyOf(extension.getHasSdkBuildTimeConfig().sdk().interceptors().orElse(List.of()));
+
+        boolean hasSyncTransport = amazonClientSyncTransports.stream()
+                .anyMatch(c -> configName.equals(c.getAwsClientName()));
+        boolean hasAsyncTransport = amazonClientAsyncTransports.stream()
+                .anyMatch(c -> configName.equals(c.getAwsClientName()));
 
         boolean addOpenTelemetry = amazonRequireTelemtryClients
                 .stream()
                 .anyMatch(c -> configName.equals(c.getConfigName()));
 
-        if (!syncSdkHttpClientBuilder.isPresent() && !asyncSdkAsyncHttpClientBuilder.isPresent()
-                && presignerBuilderClass == null) {
+        if (!hasSyncTransport && !hasAsyncTransport && presignerBuilderClass == null) {
             return;
         }
 
@@ -358,73 +287,57 @@ public class AmazonClientExtensionsProcessor {
                 .distinct()
                 .collect(Collectors.toSet());
 
-        ScheduledExecutorService sharedExecutorService = executorBuildItem.getExecutorProxy();
-
-        if (syncSdkHttpClientBuilder.isPresent() && !syncClientNames.isEmpty()) {
+        if (hasSyncTransport && !syncClientNames.isEmpty()) {
             for (String clientName : syncClientNames) {
-                AmazonClientExtensionBuilderInstanceBuildItem builderInstance = builderInstances.stream()
-                        .filter(o -> o.getClientBuilderClass().equals(syncClientBuilderClass) &&
-                                o.getClientName().equals(clientName))
-                        .findFirst().orElseThrow();
+                registrar.forService(builderType(syncClientBuilderClass), clientName)
+                        .atPhase(Phase.DATA)
+                        .require(AmazonClientRecorder.class, configName)
+                        .require(AmazonSdkConfig.class)
+                        .require(AmazonClientSyncTransport.class, configName)
+                        .require(ScheduledExecutorService.class)
+                        .onStart((ctx, factory, globalConfig, transport, executor) -> AmazonClientCommonRecorder.configure(
+                                AmazonClientBuilderRecorder.createSyncBuilder(factory.getSyncBuilder(clientName),
+                                        transport.builder()),
+                                factory.getAmazonClientsConfig(), globalConfig, interceptors, executor, configName,
+                                clientName));
 
-                RuntimeValue<AwsClientBuilder> syncClientBuilder = syncClientBuilderFunction
-                        .apply((RuntimeValue<AwsSyncClientBuilder<?, ?>>) builderInstance.getBuilder(),
-                                syncSdkHttpClientBuilder.get());
+                clientBuilders.produce(new AmazonClientBuilderBuildItem(syncClientBuilderClass, clientName, addOpenTelemetry));
 
-                RuntimeValue<AwsClientBuilder> configuredSyncClientBuilder = recorder.configure(syncClientBuilder,
-                        amazonClientConfigRuntime,
-                        sdkBuildConfig.sdk().interceptors().orElse(List.of()), sharedExecutorService, configName,
-                        clientName);
-
-                clientBuilders.produce(new AmazonClientBuilderBuildItem(configuredSyncClientBuilder, syncClientBuilderClass,
-                        clientName, addOpenTelemetry));
-
-                syntheticBeans
-                        .produce(
-                                namedClient(SyntheticBeanBuildItem.configure(syncClientName), clientName)
-                                        .unremovable()
-                                        .reserve(true)
-                                        .priority(0)
-                                        .setRuntimeInit()
-                                        .scope(ApplicationScoped.class)
-                                        .createWith(recorder.build(syncClientBuilderClass, clientName))
-                                        .addInjectionPoint(ClassType.create(syncClientBuilderClass),
-                                                injectionPointAnnotationsBuilder(clientName))
-                                        .destroyer(SdkAutoCloseableDestroyer.class)
-                                        .done());
+                syntheticBeans.produce(clientBean(syncClientName, syncClientBuilderClass, clientName).done());
 
                 clientSync.produce(new AmazonClientSyncResultBuildItem(configName, clientName));
             }
         }
-        if (asyncSdkAsyncHttpClientBuilder.isPresent() && !asyncClientNames.isEmpty()) {
+        if (hasAsyncTransport && !asyncClientNames.isEmpty()) {
             for (String clientName : asyncClientNames) {
-                AmazonClientExtensionBuilderInstanceBuildItem builderInstance = builderInstances.stream()
-                        .filter(o -> o.getClientBuilderClass().equals(asyncClientBuilderClass) &&
-                                o.getClientName().equals(clientName))
-                        .findFirst().orElseThrow();
+                var asyncBuilder = registrar.forService(builderType(asyncClientBuilderClass), clientName)
+                        .atPhase(Phase.DATA)
+                        .require(AmazonClientRecorder.class, configName)
+                        .require(AmazonSdkConfig.class)
+                        .require(AmazonClientAsyncTransport.class, configName)
+                        .require(ScheduledExecutorService.class);
+                // Two services rather than a captured flag: without Vert.x, its classes must stay unreachable
+                if (vertxPresent) {
+                    asyncBuilder.onStart((ctx, factory, globalConfig, transport, executor) -> {
+                        AwsClientBuilder builder = AmazonClientBuilderRecorder.createAsyncBuilder(
+                                factory.getAsyncBuilder(clientName), transport.builder(), executor,
+                                factory.getAsyncClientConfig());
+                        AmazonClientBuilderRecorder.propagateVertxContext(builder, factory.getAsyncClientConfig());
+                        return AmazonClientCommonRecorder.configure(builder, factory.getAmazonClientsConfig(), globalConfig,
+                                interceptors, executor, configName, clientName);
+                    });
+                } else {
+                    asyncBuilder.onStart((ctx, factory, globalConfig, transport, executor) -> AmazonClientCommonRecorder
+                            .configure(
+                                    AmazonClientBuilderRecorder.createAsyncBuilder(factory.getAsyncBuilder(clientName),
+                                            transport.builder(), executor, factory.getAsyncClientConfig()),
+                                    factory.getAmazonClientsConfig(), globalConfig, interceptors, executor, configName,
+                                    clientName));
+                }
 
-                RuntimeValue<AwsClientBuilder> asyncClientBuilder = asyncClientBuilderFunction
-                        .apply((RuntimeValue<AwsAsyncClientBuilder<?, ?>>) builderInstance.getBuilder(),
-                                asyncSdkAsyncHttpClientBuilder.get());
+                clientBuilders.produce(new AmazonClientBuilderBuildItem(asyncClientBuilderClass, clientName, addOpenTelemetry));
 
-                RuntimeValue<AwsClientBuilder> configuredAsyncClientBuilder = recorder.configure(asyncClientBuilder,
-                        amazonClientConfigRuntime,
-                        sdkBuildConfig.sdk().interceptors().orElse(List.of()), sharedExecutorService, configName,
-                        clientName);
-
-                clientBuilders.produce(new AmazonClientBuilderBuildItem(configuredAsyncClientBuilder, asyncClientBuilderClass,
-                        clientName, addOpenTelemetry));
-
-                var asyncBean = namedClient(SyntheticBeanBuildItem.configure(asyncClientName), clientName)
-                        .unremovable()
-                        .reserve(true)
-                        .priority(0)
-                        .setRuntimeInit()
-                        .scope(ApplicationScoped.class)
-                        .createWith(recorder.build(asyncClientBuilderClass, clientName))
-                        .addInjectionPoint(ClassType.create(asyncClientBuilderClass),
-                                injectionPointAnnotationsBuilder(clientName))
-                        .destroyer(SdkAutoCloseableDestroyer.class);
+                var asyncBean = clientBean(asyncClientName, asyncClientBuilderClass, clientName);
                 if (configName.equals("s3")) {
                     asyncBean.addQualifier(AnnotationInstance.builder(DotName.createSimple(
                             "io.quarkiverse.amazon.s3.runtime.S3ClientRoute"))
@@ -437,16 +350,14 @@ public class AmazonClientExtensionsProcessor {
         }
         if (presignerBuilderClass != null && !presignerClientNames.isEmpty()) {
             for (String clientName : presignerClientNames) {
-                AmazonClientExtensionBuilderInstanceBuildItem builderInstance = builderInstances.stream()
-                        .filter(o -> o.getClientBuilderClass().equals(presignerBuilderClass) &&
-                                o.getClientName().equals(clientName))
-                        .findFirst().orElseThrow();
+                registrar.forService(presignerBuilderType(presignerBuilderClass), clientName)
+                        .atPhase(Phase.DATA)
+                        .require(AmazonClientRecorder.class, configName)
+                        .require(AmazonSdkConfig.class)
+                        .onStart((ctx, factory, globalConfig) -> AmazonClientCommonRecorder.configurePresigner(
+                                factory.createPresignerBuilder(clientName), factory.getAmazonClientsConfig(), globalConfig,
+                                configName, clientName));
 
-                RuntimeValue<SdkPresigner.Builder> presignerBuilder = (RuntimeValue<SdkPresigner.Builder>) builderInstance
-                        .getBuilder();
-
-                presignerBuilder = recorder.configurePresigner(presignerBuilder, amazonClientConfigRuntime,
-                        configName, clientName);
                 syntheticBeans.produce(
                         namedBuilder(SyntheticBeanBuildItem.configure(presignerBuilderClass), clientName)
                                 .unremovable()
@@ -454,60 +365,71 @@ public class AmazonClientExtensionsProcessor {
                                 .priority(0)
                                 .setRuntimeInit()
                                 .scope(ApplicationScoped.class)
-                                .runtimeValue(presignerBuilder)
+                                .serviceValue(presignerBuilderClass, clientName)
                                 .done());
-                syntheticBeans.produce(
-                        namedClient(SyntheticBeanBuildItem.configure(presignerClientName), clientName)
-                                .unremovable()
-                                .reserve(true)
-                                .priority(0)
-                                .setRuntimeInit()
-                                .scope(ApplicationScoped.class)
-                                .createWith(recorder.buildPresigner(presignerBuilderClass, clientName))
-                                .addInjectionPoint(ClassType.create(presignerBuilderClass),
-                                        injectionPointAnnotationsBuilder(clientName))
-                                .destroyer(SdkAutoCloseableDestroyer.class)
-                                .done());
+                syntheticBeans.produce(clientBean(presignerClientName, presignerBuilderClass, clientName).done());
             }
         }
     }
 
+    /** A lazily created client or presigner bean, built from its builder bean. */
+    private static ExtendedBeanConfigurator clientBean(DotName clientClassName, Class<?> builderClass, String clientName) {
+        return namedClient(SyntheticBeanBuildItem.configure(clientClassName), clientName)
+                .unremovable()
+                .reserve(true)
+                .priority(0)
+                .scope(ApplicationScoped.class)
+                .creator(AmazonClientCreator.class)
+                .param(AmazonClientCreator.BUILDER_CLASS, builderClass)
+                .param(AmazonClientCreator.CLIENT_NAME, clientName)
+                .addInjectionPoint(ClassType.create(builderClass), injectionPointAnnotationsBuilder(clientName))
+                .destroyer(SdkAutoCloseableDestroyer.class);
+    }
+
+    // Services are keyed by the builder interface of the client, the bean type of the builder
+    @SuppressWarnings("unchecked")
+    private static Class<AwsClientBuilder> builderType(Class<?> builderClass) {
+        return (Class<AwsClientBuilder>) builderClass;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Class<SdkPresigner.Builder> presignerBuilderType(Class<?> builderClass) {
+        return (Class<SdkPresigner.Builder>) builderClass;
+    }
+
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
     void produceSyntheticBeans(
-            AmazonClientOpenTelemetryRecorder otelRecorder,
             List<AmazonClientBuilderBuildItem> clientBuilders,
             List<AmazonClientBuilderOverrideBuildItem> clientBuilderOverride,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans) {
 
         for (AmazonClientBuilderBuildItem clientBuilder : clientBuilders) {
-            Optional<AmazonClientBuilderOverrideBuildItem> override = clientBuilderOverride.stream()
-                    .filter(o -> o.getBuilderClass().equals(clientBuilder.getBuilderClass()) &&
-                            o.getClientName().equals(clientBuilder.getClientName()))
-                    .findFirst();
+            boolean overridden = clientBuilderOverride.stream()
+                    .anyMatch(o -> o.getBuilderClass().equals(clientBuilder.getBuilderClass()) &&
+                            o.getClientName().equals(clientBuilder.getClientName()));
 
-            if (override.isEmpty()) {
-                if (clientBuilder.hasOpenTelemetry()) {
-                    syntheticBeans.produce(namedBuilder(SyntheticBeanBuildItem.configure(clientBuilder.getBuilderClass()),
-                            clientBuilder.getClientName())
-                            .unremovable()
-                            .reserve(true)
-                            .priority(0)
-                            .setRuntimeInit()
-                            .scope(ApplicationScoped.class)
-                            .createWith(otelRecorder.configure(clientBuilder.getClientBuilder()))
-                            .addInjectionPoint(ClassType.create(AwsSdkTelemetry.class)).done());
-                } else {
-                    syntheticBeans.produce(namedBuilder(SyntheticBeanBuildItem.configure(clientBuilder.getBuilderClass()),
-                            clientBuilder.getClientName())
-                            .unremovable()
-                            .reserve(true)
-                            .priority(0)
-                            .setRuntimeInit()
-                            .scope(ApplicationScoped.class)
-                            .runtimeValue(clientBuilder.getClientBuilder())
-                            .done());
+            if (clientBuilder.hasOpenTelemetry()) {
+                // The configured builder stays internal: the exposed builder bean adds telemetry to it
+                syntheticBeans.produce(SyntheticBeanBuildItem.configure(clientBuilder.getBuilderClass())
+                        .addQualifier(untracedBuilder(clientBuilder.getClientName()))
+                        .unremovable()
+                        .setRuntimeInit()
+                        .scope(Singleton.class)
+                        .serviceValue(clientBuilder.getBuilderClass(), clientBuilder.getClientName())
+                        .done());
+                if (!overridden) {
+                    syntheticBeans.produce(telemetryBuilder(clientBuilder, AmazonClientOpenTelemetryRecorder.class).done());
                 }
+            } else if (!overridden) {
+                syntheticBeans.produce(namedBuilder(SyntheticBeanBuildItem.configure(clientBuilder.getBuilderClass()),
+                        clientBuilder.getClientName())
+                        .unremovable()
+                        .reserve(true)
+                        .priority(0)
+                        .setRuntimeInit()
+                        .scope(ApplicationScoped.class)
+                        .serviceValue(clientBuilder.getBuilderClass(), clientBuilder.getClientName())
+                        .done());
             }
         }
     }

@@ -12,7 +12,6 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.ConfigValidationException;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -29,7 +28,7 @@ class HttpTransportConfigTest {
                 "test.url-connection.proxy.use-system-property-values", "false",
                 "test.url-connection.proxy.use-environment-variable-values", "false"));
         Object builder = new AmazonClientUrlConnectionTransportRecorder()
-                .configureSync("test", new RuntimeValue<>(config)).getValue();
+                .configureSync("test", config);
         Field field = builder.getClass().getDeclaredField("proxyConfiguration");
         field.setAccessible(true);
         ProxyConfiguration proxy = (ProxyConfiguration) field.get(builder);

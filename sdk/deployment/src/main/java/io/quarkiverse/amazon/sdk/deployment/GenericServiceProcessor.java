@@ -1,28 +1,22 @@
 package io.quarkiverse.amazon.sdk.deployment;
 
 import java.util.List;
-import java.util.function.Supplier;
 
 import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
-import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
-import io.quarkus.deployment.builditem.GeneratedClassBuildItem;
-import io.quarkus.deployment.recording.RecorderContext;
-import io.quarkus.runtime.RuntimeValue;
-import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
-import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
+import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 
 final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     private final AmazonSdkServiceBuildItem service;
@@ -47,35 +41,25 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
         }
     }
 
-    void setup(AmazonSdkRecorder recorder, BuildProducer<AmazonClientExtensionBuildItem> extensions) {
-        setupExtension(new RecorderAdapter(recorder), extensions);
+    void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> extensions) {
+        String syncClient = service.syncClient.toString();
+        String asyncClient = service.asyncClient.toString();
+        registrar.forService(AmazonClientRecorder.class, configName())
+                .atPhase(Phase.DATA)
+                .require(AmazonSdkConfig.class)
+                .onStart((ctx, config) -> new AmazonSdkRecorder(config, syncClient, asyncClient));
+        setupExtension(extensions);
     }
 
-    void builders(AmazonSdkRecorder recorder, List<RequireAmazonClientInjectionBuildItem> injections,
-            RecorderContext context, BuildProducer<GeneratedClassBuildItem> classes,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builders) {
-        createExtensionBuilders(new RecorderAdapter(recorder) {
-            private RuntimeValue<Supplier<AwsSyncClientBuilder<?, ?>>> syncFactory;
-            private RuntimeValue<Supplier<AwsAsyncClientBuilder<?, ?>>> asyncFactory;
-
-            @Override
-            public RuntimeValue<AwsSyncClientBuilder<?, ?>> getSyncBuilder() {
-                if (syncFactory == null) {
-                    syncFactory = context.newInstance(ClientBuilderFactoryGenerator.generate(service.syncClient,
-                            service.syncBuilder, classes));
-                }
-                return recorder.syncBuilder(syncFactory);
+    /** AmazonSdkRecorder calls the static builder() factory of the requested client types reflectively. */
+    void reflection(List<RequireAmazonClientInjectionBuildItem> injections,
+            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethods) {
+        for (DotName client : List.of(service.syncClient, service.asyncClient)) {
+            if (injections.stream().anyMatch(injection -> client.equals(injection.getClassName()))) {
+                reflectiveMethods.produce(new ReflectiveMethodBuildItem("Generic AWS SDK client builder factory",
+                        client.toString(), "builder", new String[0]));
             }
-
-            @Override
-            public RuntimeValue<AwsAsyncClientBuilder<?, ?>> getAsyncBuilder() {
-                if (asyncFactory == null) {
-                    asyncFactory = context.newInstance(ClientBuilderFactoryGenerator.generate(service.asyncClient,
-                            service.asyncBuilder, classes));
-                }
-                return recorder.asyncBuilder(asyncFactory);
-            }
-        }, injections, builders);
+        }
     }
 
     @Override
@@ -126,49 +110,5 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     @Override
     protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
         return globalBuildTimeConfig;
-    }
-
-    private static class RecorderAdapter extends AmazonClientRecorder {
-        // Build-time adapter only: every runtime value is produced by the recorded generic recorder.
-        private final AmazonSdkRecorder recorder;
-
-        RecorderAdapter(AmazonSdkRecorder recorder) {
-            this.recorder = recorder;
-        }
-
-        @Override
-        public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
-            return recorder.configuration();
-        }
-
-        @Override
-        public RuntimeValue<SyncHttpClientConfig> getSyncConfig() {
-            return recorder.syncConfig();
-        }
-
-        @Override
-        public RuntimeValue<AsyncHttpClientConfig> getAsyncConfig() {
-            return recorder.asyncConfig();
-        }
-
-        @Override
-        public SyncHttpClientConfig getSyncClientConfig() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AsyncHttpClientConfig getAsyncClientConfig() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AwsSyncClientBuilder<?, ?> getSyncClientBuilder() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AwsAsyncClientBuilder<?, ?> getAsyncClientBuilder() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
     }
 }

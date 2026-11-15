@@ -1,20 +1,15 @@
 package io.quarkiverse.amazon.common.runtime;
 
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.TlsTrustManagersProvider;
 import software.amazon.awssdk.http.urlconnection.ProxyConfiguration;
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 
-@Recorder
 public class AmazonClientUrlConnectionTransportRecorder extends AbstractAmazonClientTransportRecorder {
 
     @SuppressWarnings("rawtypes")
     @Override
-    public RuntimeValue<SdkHttpClient.Builder> configureSync(String clientName,
-            RuntimeValue<SyncHttpClientConfig> syncConfigRuntime) {
-        SyncHttpClientConfig syncConfig = syncConfigRuntime.getValue();
+    public SdkHttpClient.Builder configureSync(String clientName, SyncHttpClientConfig syncConfig) {
         validateTlsKeyManagersProvider(clientName, syncConfig.tlsKeyManagersProvider(), "sync");
         validateTlsTrustManagersProvider(clientName, syncConfig.tlsTrustManagersProvider(), "sync");
         UrlConnectionHttpClient.Builder builder = UrlConnectionHttpClient.builder();
@@ -38,6 +33,6 @@ public class AmazonClientUrlConnectionTransportRecorder extends AbstractAmazonCl
         if (tlsTrustManagerProvider != null) {
             builder.tlsTrustManagersProvider(tlsTrustManagerProvider);
         }
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 }

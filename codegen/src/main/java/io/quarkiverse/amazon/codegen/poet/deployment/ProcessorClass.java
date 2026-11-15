@@ -6,9 +6,6 @@ import static javax.lang.model.element.Modifier.PROTECTED;
 import static javax.lang.model.element.Modifier.PUBLIC;
 import static javax.lang.model.element.Modifier.STATIC;
 
-import java.util.List;
-
-import com.squareup.javapoet.AnnotationSpec;
 import com.squareup.javapoet.ClassName;
 import com.squareup.javapoet.FieldSpec;
 import com.squareup.javapoet.MethodSpec;
@@ -32,6 +29,7 @@ public class ProcessorClass implements ClassSpec {
     private final String clientPackageName;
     private final String configName;
     private final ClassName recorderClassName;
+    private final ClassName configClassName;
     private final String basePackage;
     private final String quarkusFeatureName;
 
@@ -48,14 +46,15 @@ public class ProcessorClass implements ClassSpec {
             "HasSdkBuildTimeConfig");
     private static final ClassName GLOBAL_CLIENT_BUILD_TIME_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "GlobalClientBuildTimeConfig");
-    private final static TypeName EXECUTION_TIME = ClassName.get("io.quarkus.deployment.annotations", "ExecutionTime");
     private final static ClassName BUILD_STEP = ClassName.get("io.quarkus.deployment.annotations", "BuildStep");
-    private final static ClassName RECORD = ClassName.get("io.quarkus.deployment.annotations", "Record");
+    private final static ClassName SERVICE_REGISTRAR = ClassName.get("io.quarkus.core.deployment.service",
+            "ServiceRegistrar");
+    private final static ClassName PHASE = ClassName.get("io.quarkus.core", "Phase");
+    private final static ClassName AMAZON_CLIENT_RECORDER = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonClientRecorder");
+    private final static ClassName AMAZON_SDK_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonSdkConfig");
     private final static ClassName BUILD_PRODUCER = ClassName.get("io.quarkus.deployment.annotations", "BuildProducer");
-    private final static TypeName REQUIRE_AMAZON_CLIENT_INJECTION_BUILD_ITEM = ClassName
-            .get("io.quarkiverse.amazon.common.deployment", "RequireAmazonClientInjectionBuildItem");
-    private final static TypeName AMAZON_CLIENT_EXTENSION_BUILDER_INSTANCE_BUILD_ITEM = ClassName
-            .get("io.quarkiverse.amazon.common.deployment", "AmazonClientExtensionBuilderInstanceBuildItem");
     private final static TypeName AMAZON_CLIENT_EXTENSION_BUILD_ITEM = ClassName.get(
             "io.quarkiverse.amazon.common.deployment",
             "AmazonClientExtensionBuildItem");
@@ -76,6 +75,7 @@ public class ProcessorClass implements ClassSpec {
         this.processorClassName = quarkusModel.deploymentClass("Processor");
         this.buildTimeConfigClassName = quarkusModel.runtimeClass("BuildTimeConfig");
         this.recorderClassName = quarkusModel.runtimeClass("Recorder");
+        this.configClassName = quarkusModel.runtimeClass("Config");
     }
 
     @Override
@@ -105,8 +105,6 @@ public class ProcessorClass implements ClassSpec {
         // sdkBuildTimeConfig
         builder.addMethod(sdkBuildTimeConfigMethod());
         builder.addMethod(globalBuildTimeConfigMethod());
-        // createBuilders
-        builder.addMethod(createBuildersMethod());
         // setup
         builder.addMethod(setupMethod());
 
@@ -213,52 +211,27 @@ public class ProcessorClass implements ClassSpec {
     }
 
     // @BuildStep
-    // @Record(ExecutionTime.RUNTIME_INIT)
-    // void createBuilders(
-    // EcrRecorder recorder,
-    // List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
-    // BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem>
-    // builderInstances) {
-    // createExtensionBuilders(recorder, amazonClientInjections, builderInstances);
-    // }
-    private MethodSpec createBuildersMethod() {
-        return MethodSpec.methodBuilder("createBuilders")
-                .addAnnotation(BUILD_STEP)
-                .addAnnotation(AnnotationSpec.builder(RECORD)
-                        .addMember("value", "$T.RUNTIME_INIT",
-                                EXECUTION_TIME)
-                        .build())
-                .addParameter(recorderClassName, "recorder")
-                .addParameter(
-                        ParameterizedTypeName.get(ClassName.get(List.class),
-                                REQUIRE_AMAZON_CLIENT_INJECTION_BUILD_ITEM),
-                        "amazonClientInjections")
-                .addParameter(
-                        ParameterizedTypeName.get(BUILD_PRODUCER, AMAZON_CLIENT_EXTENSION_BUILDER_INSTANCE_BUILD_ITEM),
-                        "builderInstances")
-                .addStatement("createExtensionBuilders(recorder, amazonClientInjections, builderInstances)")
-                .build();
-    }
-
-    // @BuildStep
-    // @Record(ExecutionTime.RUNTIME_INIT)
-    // void setup(
-    // EcrRecorder recorder,
-    // BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-
-    // setupExtension(recorder, amazonExtensions);
+    // void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
+    //     registrar.forService(AmazonClientRecorder.class, configName())
+    //             .atPhase(Phase.DATA)
+    //             .require(EcrConfig.class)
+    //             .require(AmazonSdkConfig.class)
+    //             .onStart((ctx, config, globalConfig) -> new EcrRecorder(config, globalConfig));
+    //     setupExtension(amazonExtensions);
     // }
     private MethodSpec setupMethod() {
         return MethodSpec.methodBuilder("setup")
                 .addAnnotation(BUILD_STEP)
-                .addAnnotation(AnnotationSpec.builder(RECORD)
-                        .addMember("value", "$T.RUNTIME_INIT",
-                                EXECUTION_TIME)
-                        .build())
-                .addParameter(recorderClassName, "recorder")
+                .addParameter(SERVICE_REGISTRAR, "registrar")
                 .addParameter(ParameterizedTypeName.get(BUILD_PRODUCER, AMAZON_CLIENT_EXTENSION_BUILD_ITEM),
                         "amazonExtensions")
-                .addStatement("setupExtension(recorder, amazonExtensions)")
+                .addStatement("registrar.forService($T.class, configName())\n"
+                        + ".atPhase($T.DATA)\n"
+                        + ".require($T.class)\n"
+                        + ".require($T.class)\n"
+                        + ".onStart((ctx, config, globalConfig) -> new $T(config, globalConfig))",
+                        AMAZON_CLIENT_RECORDER, PHASE, configClassName, AMAZON_SDK_CONFIG, recorderClassName)
+                .addStatement("setupExtension(amazonExtensions)")
                 .build();
     }
 

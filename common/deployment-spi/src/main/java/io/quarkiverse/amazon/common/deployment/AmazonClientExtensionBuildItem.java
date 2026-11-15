@@ -2,19 +2,16 @@ package io.quarkiverse.amazon.common.deployment;
 
 import org.jboss.jandex.DotName;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
-import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
 import io.quarkus.builder.item.MultiBuildItem;
-import io.quarkus.runtime.RuntimeValue;
 
 /**
  * Represents a declared Amazon client extension with its configuration and builder classes.
+ * <p>
+ * The extension registers its {@code AmazonClientRecorder} as a service named {@link #getConfigName()}.
  */
 public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
 
@@ -29,9 +26,6 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
     private final Class<?> syncClientBuilderClass;
     private final Class<?> asyncClientBuilderClass;
     private final Class<?> presignerBuilderClass;
-    private final RuntimeValue<SyncHttpClientConfig> syncConfig;
-    private final RuntimeValue<AsyncHttpClientConfig> asyncConfig;
-    private final RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientsConfig;
 
     public AmazonClientExtensionBuildItem(
             String configName,
@@ -43,7 +37,6 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
             Class<?> asyncClientBuilderClass,
             DotName presignerClientName,
             Class<?> presignerBuilderClass,
-            AmazonClientRecorder recorder,
             HasTransportBuildTimeConfig transportBuildTimeConfig,
             HasSdkBuildTimeConfig hasSdkBuildTimeConfig) {
         this.configName = configName;
@@ -57,11 +50,6 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
         this.presignerBuilderClass = presignerBuilderClass;
         this.transportBuildTimeConfig = transportBuildTimeConfig;
         this.hasSdkBuildTimeConfig = hasSdkBuildTimeConfig;
-
-        // capture these runtime values so they can be reused in non @Record build step
-        this.syncConfig = recorder.getSyncConfig();
-        this.asyncConfig = recorder.getAsyncConfig();
-        this.amazonClientsConfig = recorder.getAmazonClientsConfig();
     }
 
     public String getConfigName() {
@@ -96,24 +84,12 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
         return transportBuildTimeConfig.asyncClient();
     }
 
-    public RuntimeValue<AsyncHttpClientConfig> getAsyncConfig() {
-        return asyncConfig;
-    }
-
     public SyncHttpClientBuildTimeConfig getBuildSyncConfig() {
         return transportBuildTimeConfig.syncClient();
     }
 
-    public RuntimeValue<SyncHttpClientConfig> getSyncConfig() {
-        return syncConfig;
-    }
-
     public HasSdkBuildTimeConfig getHasSdkBuildTimeConfig() {
         return hasSdkBuildTimeConfig;
-    }
-
-    public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
-        return amazonClientsConfig;
     }
 
     public Class<?> getSyncClientBuilderClass() {

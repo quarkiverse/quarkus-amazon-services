@@ -3,7 +3,6 @@ package io.quarkiverse.amazon.common.runtime;
 import java.util.ArrayList;
 import java.util.Collections;
 
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.ConfigSourceContext;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
@@ -39,8 +38,7 @@ public final class AwsConfigSourceClient {
             builder.overrideConfiguration(overrides -> AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved.sdk()));
             // Bootstrap always uses the bundled JDK transport, independently of CDI clients' transport selection.
             builder.httpClientBuilder(new AmazonClientUrlConnectionTransportRecorder()
-                    .configureSync(service, new RuntimeValue<>(ResolvedHttpClientConfig.sync(transport, global.syncClient())))
-                    .getValue());
+                    .configureSync(service, ResolvedHttpClientConfig.sync(transport, global.syncClient())));
         } catch (RuntimeException failure) {
             throw new RuntimeConfigurationError("Unable to configure quarkus." + service + " bootstrap client ["
                     + failure.getClass().getSimpleName() + "]; check AWS, API timeout and sync-client settings.");

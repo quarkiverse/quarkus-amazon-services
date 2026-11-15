@@ -1,13 +1,10 @@
 package io.quarkiverse.amazon.s3.runtime;
 
-import java.lang.annotation.Annotation;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.jboss.logging.Logger;
 
-import io.quarkiverse.amazon.common.AmazonClientBuilder;
 import io.quarkiverse.amazon.common.runtime.AmazonClientCommonRecorder;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncClientCompletion;
@@ -16,9 +13,6 @@ import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.ResolvedClientConfig;
 import io.quarkiverse.amazon.common.runtime.ResolvedHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.VertxContextCapturingInterceptor;
-import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.core.client.config.SdkAdvancedAsyncClientOption;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3CrtAsyncClientBuilder;
@@ -27,28 +21,27 @@ import software.amazon.awssdk.services.s3.crt.S3CrtHttpConfiguration;
 import software.amazon.awssdk.services.s3.crt.S3CrtProxyConfiguration;
 import software.amazon.awssdk.utils.Validate;
 
-@Recorder
 public class S3CrtRecorder {
     private static final Logger LOG = Logger.getLogger(S3CrtRecorder.class);
 
-    final RuntimeValue<S3Config> config;
-    final RuntimeValue<AmazonSdkConfig> globalConfig;
+    final S3Config config;
+    final AmazonSdkConfig globalConfig;
 
-    public S3CrtRecorder(RuntimeValue<S3Config> config, RuntimeValue<AmazonSdkConfig> globalConfig) {
+    public S3CrtRecorder(S3Config config, AmazonSdkConfig globalConfig) {
         this.config = config;
         this.globalConfig = globalConfig;
     }
 
-    public RuntimeValue<S3CrtAsyncClientBuilder> getCrtAsyncClientBuilder(String awsServiceName, String clientName) {
+    public S3CrtAsyncClientBuilder getCrtAsyncClientBuilder(String awsServiceName, String clientName) {
         S3CrtAsyncClientBuilder builder = S3AsyncClient.crtBuilder();
         configureS3Client(builder, awsServiceName, clientName);
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     private void configureS3Client(S3CrtAsyncClientBuilder builder, String awsServiceName, String clientName) {
-        S3Config.S3ClientConfig defaults = config.getValue().s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME);
-        S3Config.S3ClientConfig client = config.getValue().s3ConfigFor(clientName);
+        S3Config.S3ClientConfig defaults = config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME);
+        S3Config.S3ClientConfig client = config.s3ConfigFor(clientName);
         builder
                 .accelerate(client.accelerateMode().or(defaults::accelerateMode).orElse(false))
                 // Retain the legacy use-arn-region-enabled fallback only when cross-region access is unset.
@@ -69,7 +62,7 @@ public class S3CrtRecorder {
 
         S3CrtConfig crt = client.crtClient();
         S3CrtConfig crtDefaults = defaults.crtClient();
-        String crtPrefix = config.getValue().configPrefix("quarkus.s3", clientName) + ".crt-client.";
+        String crtPrefix = config.configPrefix("quarkus.s3", clientName) + ".crt-client.";
         crt.initialReadBufferSizeInBytes().or(crtDefaults::initialReadBufferSizeInBytes)
                 .ifPresent(value -> builder.initialReadBufferSizeInBytes(
                         Validate.isPositive(value, crtPrefix + "initial-read-buffer-size-in-bytes")));
@@ -91,8 +84,8 @@ public class S3CrtRecorder {
                 .ifPresent(value -> builder.advancedOption(SdkAdvancedAsyncClientOption.CRT_MEMORY_BUFFER_DISABLED, value));
         configureHttp(builder, crt.httpConfiguration(), crtDefaults.httpConfiguration(), crtPrefix + "http-configuration.");
 
-        var resolved = ResolvedClientConfig.dedicated(config.getValue(), globalConfig.getValue(), awsServiceName, clientName);
-        String prefix = config.getValue().configPrefix("s3", clientName);
+        var resolved = ResolvedClientConfig.dedicated(config, globalConfig, awsServiceName, clientName);
+        String prefix = config.configPrefix("s3", clientName);
         resolved.aws().region().ifPresent(builder::region);
         builder.credentialsProvider(AmazonClientCommonRecorder.resolveCredentialsProvider(prefix, resolved.aws()));
         AmazonClientCommonRecorder.resolveEndpointOverride(prefix, resolved.sdk()).ifPresent(builder::endpointOverride);
@@ -157,42 +150,28 @@ public class S3CrtRecorder {
     }
 
     private AsyncHttpClientConfig asyncClient() {
-        return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
+        return ResolvedHttpClientConfig.async(config.asyncClient(), globalConfig.asyncClient());
     }
 
-    public RuntimeValue<S3CrtAsyncClientBuilder> setExecutor(RuntimeValue<S3CrtAsyncClientBuilder> builder,
-            Executor executor) {
-        S3CrtAsyncClientBuilder sdkBuilder = builder.getValue();
+    public S3CrtAsyncClientBuilder setExecutor(S3CrtAsyncClientBuilder sdkBuilder, Executor executor) {
         sdkBuilder.futureCompletionExecutor(
                 AsyncClientCompletion.futureCompletionExecutor(asyncClient(), executor));
-        return new RuntimeValue<>(sdkBuilder);
+        return sdkBuilder;
     }
 
     /**
-     * Only recorded when the Vert.x extension is present, so that native applications without it do not reference its
+     * Only called when the Vert.x extension is present, so that native applications without it do not reference its
      * classes.
      */
-    public void propagateVertxContext(RuntimeValue<S3CrtAsyncClientBuilder> builder) {
+    public void propagateVertxContext(S3CrtAsyncClientBuilder builder) {
         if (!asyncClient().advanced().vertxContextPropagation()) {
             return;
         }
-        if (builder.getValue() instanceof S3CrtContextAwareBuilder contextAwareBuilder) {
+        if (builder instanceof S3CrtContextAwareBuilder contextAwareBuilder) {
             contextAwareBuilder.addContextInterceptor(new VertxContextCapturingInterceptor(true));
         } else {
             // The build-time transformation was skipped, see S3CrtContextPropagationProcessor
             LOG.warn("Vert.x context propagation is not supported by the S3 CRT client of this AWS SDK version");
         }
-    }
-
-    public Function<SyntheticCreationalContext<S3AsyncClient>, S3AsyncClient> getS3CrtAsyncClient(String clientName) {
-        return new Function<SyntheticCreationalContext<S3AsyncClient>, S3AsyncClient>() {
-            @Override
-            public S3AsyncClient apply(SyntheticCreationalContext<S3AsyncClient> context) {
-                return context.getInjectedReference(S3CrtAsyncClientBuilder.class,
-                        ClientUtil.isDefaultClient(clientName) ? new Annotation[0]
-                                : new Annotation[] { new AmazonClientBuilder.AmazonClientBuilderLiteral(clientName) })
-                        .build();
-            }
-        };
     }
 }
