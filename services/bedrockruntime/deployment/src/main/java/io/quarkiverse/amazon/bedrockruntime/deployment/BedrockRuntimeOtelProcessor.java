@@ -4,7 +4,7 @@ import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.telem
 
 import java.util.List;
 
-import io.quarkiverse.amazon.bedrockruntime.runtime.BedrockRuntimeOpenTelemetryRecorder;
+import io.quarkiverse.amazon.bedrockruntime.runtime.BedrockRuntimeTelemetryBuilderCreator;
 import io.quarkiverse.amazon.common.deployment.AmazonClientBuilderBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientBuilderOverrideBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonTelemetryBuildItem;
@@ -30,7 +30,7 @@ public class BedrockRuntimeOtelProcessor {
 
         for (AmazonClientBuilderBuildItem clientBuilder : clientBuilders) {
             if (clientBuilder.getBuilderClass().equals(BedrockRuntimeAsyncClientBuilder.class)) {
-                syntheticBeans.produce(telemetryBuilder(clientBuilder, BedrockRuntimeOpenTelemetryRecorder.class).done());
+                syntheticBeans.produce(telemetryBuilder(clientBuilder, BedrockRuntimeTelemetryBuilderCreator.class).done());
 
                 overrides.produce(new AmazonClientBuilderOverrideBuildItem(
                         clientBuilder.getBuilderClass(),

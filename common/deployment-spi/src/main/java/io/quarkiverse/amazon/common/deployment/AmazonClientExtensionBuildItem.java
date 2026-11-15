@@ -11,7 +11,7 @@ import io.quarkus.builder.item.MultiBuildItem;
 /**
  * Represents a declared Amazon client extension with its configuration and builder classes.
  * <p>
- * The extension registers its {@code AmazonClientRecorder} as a service named {@link #getConfigName()}.
+ * The extension registers its {@code AmazonClientFactory} as a service named {@link #getConfigName()}.
  */
 public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
 

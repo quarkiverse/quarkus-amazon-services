@@ -8,7 +8,7 @@ import software.amazon.awssdk.http.TlsTrustManagersProvider;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.utils.StringUtils;
 
-public abstract class AbstractAmazonClientTransportRecorder {
+public abstract class AbstractAmazonClientTransportConfigurator {
 
     @SuppressWarnings("rawtypes")
     public SdkHttpClient.Builder configureSync(String clientName, SyncHttpClientConfig syncConfig) {

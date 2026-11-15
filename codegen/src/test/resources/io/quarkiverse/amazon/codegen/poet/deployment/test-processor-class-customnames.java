@@ -2,14 +2,14 @@ package io.quarkiverse.amazon.myecr.deployment;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.myecr.runtime.MyEcrBuildTimeConfig;
+import io.quarkiverse.amazon.myecr.runtime.MyEcrClientFactory;
 import io.quarkiverse.amazon.myecr.runtime.MyEcrConfig;
-import io.quarkiverse.amazon.myecr.runtime.MyEcrRecorder;
 import io.quarkus.core.Phase;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -81,8 +81,9 @@ public class MyEcrProcessor extends AbstractAmazonServiceProcessor {
 
     @BuildStep
     void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-        registrar.forService(AmazonClientRecorder.class, configName()).atPhase(Phase.DATA).require(MyEcrConfig.class)
-                .require(AmazonSdkConfig.class).onStart((ctx, config, globalConfig) -> new MyEcrRecorder(config, globalConfig));
+        registrar.forService(AmazonClientFactory.class, configName()).atPhase(Phase.DATA).require(MyEcrConfig.class)
+                .require(AmazonSdkConfig.class)
+                .onStart((ctx, config, globalConfig) -> new MyEcrClientFactory(config, globalConfig));
         setupExtension(amazonExtensions);
     }
 }

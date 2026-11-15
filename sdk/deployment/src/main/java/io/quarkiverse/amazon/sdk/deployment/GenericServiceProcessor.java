@@ -1,22 +1,31 @@
 package io.quarkiverse.amazon.sdk.deployment;
 
+import java.lang.constant.ClassDesc;
 import java.util.List;
 
+import jakarta.enterprise.context.Dependent;
+
+import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
+import io.quarkus.arc.ArcContainer;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.core.Phase;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
-import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
+import io.quarkus.gizmo2.creator.BlockCreator;
+import io.quarkus.gizmo2.desc.InterfaceMethodDesc;
+import io.quarkus.gizmo2.desc.MethodDesc;
+import io.smallrye.common.annotation.Identifier;
 
 final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     private final AmazonSdkServiceBuildItem service;
@@ -42,24 +51,42 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     }
 
     void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> extensions) {
-        String syncClient = service.syncClient.toString();
-        String asyncClient = service.asyncClient.toString();
-        registrar.forService(AmazonClientRecorder.class, configName())
+        Class<?> syncBuilder = this.syncBuilder;
+        Class<?> asyncBuilder = this.asyncBuilder;
+        registrar.forService(AmazonClientFactory.class, configName())
                 .atPhase(Phase.DATA)
                 .require(AmazonSdkConfig.class)
-                .onStart((ctx, config) -> new AmazonSdkRecorder(config, syncClient, asyncClient));
+                .require(ArcContainer.class)
+                .onStart((ctx, config, container) -> new AmazonSdkClientFactory(config, container, syncBuilder,
+                        asyncBuilder));
         setupExtension(extensions);
     }
 
-    /** AmazonSdkRecorder calls the static builder() factory of the requested client types reflectively. */
-    void reflection(List<RequireAmazonClientInjectionBuildItem> injections,
-            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethods) {
-        for (DotName client : List.of(service.syncClient, service.asyncClient)) {
-            if (injections.stream().anyMatch(injection -> client.equals(injection.getClassName()))) {
-                reflectiveMethods.produce(new ReflectiveMethodBuildItem("Generic AWS SDK client builder factory",
-                        client.toString(), "builder", new String[0]));
-            }
+    /**
+     * Generates, for the requested client types only, a dependent bean calling the static builder() factory of the
+     * client, so that AmazonSdkClientFactory creates builders without reflection.
+     */
+    void builders(List<RequireAmazonClientInjectionBuildItem> injections, BuildProducer<SyntheticBeanBuildItem> beans) {
+        builder(service.syncClient, syncBuilder, injections, beans);
+        builder(service.asyncClient, asyncBuilder, injections, beans);
+    }
+
+    private static void builder(DotName client, Class<?> builder, List<RequireAmazonClientInjectionBuildItem> injections,
+            BuildProducer<SyntheticBeanBuildItem> beans) {
+        if (injections.stream().noneMatch(injection -> client.equals(injection.getClassName()))) {
+            return;
         }
+        MethodDesc factory = InterfaceMethodDesc.of(ClassDesc.of(client.toString()), "builder",
+                ClassDesc.of(builder.getName()));
+        beans.produce(SyntheticBeanBuildItem.configure(builder)
+                .addQualifier(AnnotationInstance.builder(Identifier.class).value(AmazonSdkClientFactory.NEW_BUILDER).build())
+                .unremovable()
+                .scope(Dependent.class)
+                .creator(generation -> {
+                    BlockCreator create = generation.createMethod();
+                    create.return_(create.invokeStatic(factory));
+                })
+                .done());
     }
 
     @Override

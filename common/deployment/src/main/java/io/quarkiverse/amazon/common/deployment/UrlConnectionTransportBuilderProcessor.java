@@ -3,9 +3,9 @@ package io.quarkiverse.amazon.common.deployment;
 import java.util.List;
 import java.util.Optional;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
-import io.quarkiverse.amazon.common.runtime.AmazonClientUrlConnectionTransportRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientUrlConnectionTransportConfigurator;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
 import io.quarkus.core.Phase;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
@@ -52,9 +52,10 @@ public class UrlConnectionTransportBuilderProcessor {
 
             registrar.forService(AmazonClientSyncTransport.class, configName)
                     .atPhase(Phase.DATA)
-                    .require(AmazonClientRecorder.class, configName)
-                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientUrlConnectionTransportRecorder()
-                            .configureSync(configPrefix, factory.getSyncClientConfig())));
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart(
+                            (ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientUrlConnectionTransportConfigurator()
+                                    .configureSync(configPrefix, factory.getSyncClientConfig())));
 
             clientSyncTransports.produce(
                     new AmazonClientSyncTransportBuildItem(

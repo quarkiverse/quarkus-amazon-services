@@ -12,9 +12,9 @@ import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.http.nio.netty.Http2Configuration;
 import software.amazon.awssdk.http.nio.netty.NettyNioAsyncHttpClient;
 
-public class AmazonClientNettyTransportRecorder extends AbstractAmazonClientTransportRecorder {
+public class AmazonClientNettyTransportConfigurator extends AbstractAmazonClientTransportConfigurator {
 
-    private static final Logger log = Logger.getLogger(AmazonClientNettyTransportRecorder.class);
+    private static final Logger log = Logger.getLogger(AmazonClientNettyTransportConfigurator.class);
 
     @SuppressWarnings("rawtypes")
     @Override

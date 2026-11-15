@@ -9,8 +9,8 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientSyncTransportBuildIte
 import io.quarkiverse.amazon.common.deployment.AmazonHttpClientsCheckedBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientAsyncTransport;
-import io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportRecorder;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
@@ -76,8 +76,8 @@ public class AwsCrtTransportBuilderProcessor {
 
             registrar.forService(AmazonClientSyncTransport.class, configName)
                     .atPhase(Phase.DATA)
-                    .require(AmazonClientRecorder.class, configName)
-                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientAwsCrtTransportRecorder()
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientAwsCrtTransportConfigurator()
                             .configureSync(configPrefix, factory.getSyncClientConfig())));
 
             clientSyncTransports.produce(
@@ -109,8 +109,8 @@ public class AwsCrtTransportBuilderProcessor {
 
             registrar.forService(AmazonClientAsyncTransport.class, configName)
                     .atPhase(Phase.DATA)
-                    .require(AmazonClientRecorder.class, configName)
-                    .onStart((ctx, factory) -> new AmazonClientAsyncTransport(new AmazonClientAwsCrtTransportRecorder()
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart((ctx, factory) -> new AmazonClientAsyncTransport(new AmazonClientAwsCrtTransportConfigurator()
                             .configureAsync(configPrefix, factory.getAsyncClientConfig())));
 
             clientAsyncTransports.produce(

@@ -32,7 +32,7 @@ import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuild
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.BeanTableSchemaSubstitutionImplementation;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedBuildTimeConfig;
-import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedClientRecorder;
+import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedClientCreator;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.InjectionPointInfo;
@@ -142,7 +142,7 @@ public class DynamoDbEnhancedProcessor {
             List<String> extensions = List.copyOf(buildTimeConfig.clientExtensions(clientName).orElse(List.of()));
             registrar.forService(DynamoDbEnhancedClientExtension.class, clientName)
                     .atPhase(Phase.STATIC_INIT)
-                    .onStart(ctx -> DynamoDbEnhancedClientRecorder.createExtensionList(extensions));
+                    .onStart(ctx -> DynamoDbEnhancedClientCreator.createExtensionList(extensions));
 
             syntheticBean.produce(SyntheticBeanBuildItem.configure(DynamoDbEnhancedClientExtension.class)
                     .addQualifier(extensions(clientName))
@@ -165,7 +165,7 @@ public class DynamoDbEnhancedProcessor {
 
     private static AnnotationInstance extensions(String clientName) {
         return AnnotationInstance.builder(Identifier.class)
-                .value(DynamoDbEnhancedClientRecorder.extensionsIdentifier(clientName)).build();
+                .value(DynamoDbEnhancedClientCreator.extensionsIdentifier(clientName)).build();
     }
 
     private static SyntheticBeanBuildItem enhancedClient(Class<?> enhancedClientClass, Class<?> clientClass,
@@ -175,9 +175,9 @@ public class DynamoDbEnhancedProcessor {
                 .reserve(true)
                 .priority(0)
                 .scope(ApplicationScoped.class)
-                .creator(DynamoDbEnhancedClientRecorder.class)
-                .param(DynamoDbEnhancedClientRecorder.CLIENT_NAME, clientName)
-                .param(DynamoDbEnhancedClientRecorder.ASYNC, async)
+                .creator(DynamoDbEnhancedClientCreator.class)
+                .param(DynamoDbEnhancedClientCreator.CLIENT_NAME, clientName)
+                .param(DynamoDbEnhancedClientCreator.ASYNC, async)
                 .addInjectionPoint(ClassType.create(clientClass), injectionPointAnnotationsClient(clientName))
                 .addInjectionPoint(ClassType.create(DynamoDbEnhancedClientExtension.class), extensions(clientName))
                 .done();
@@ -224,7 +224,7 @@ public class DynamoDbEnhancedProcessor {
         List<Class<?>> classes = List.copyOf(tableSchemaClasses);
         registrar.forService("io.quarkiverse.amazon.dynamodb.enhanced.table-schemas")
                 .atPhase(Phase.STATIC_INIT)
-                .onStart(ctx -> DynamoDbEnhancedClientRecorder.createTableSchema(classes));
+                .onStart(ctx -> DynamoDbEnhancedClientCreator.createTableSchema(classes));
     }
 
     @BuildStep(onlyIf = NativeBuild.class)

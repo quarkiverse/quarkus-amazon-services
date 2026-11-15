@@ -19,10 +19,10 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientOwnershipBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
 import io.quarkus.deployment.pkg.builditem.CurateOutcomeBuildItem;
 import io.quarkus.runtime.configuration.ConfigurationException;
 
@@ -114,11 +114,11 @@ public class AmazonSdkProcessor {
     }
 
     @BuildStep
-    void reflection(List<AmazonSdkServiceProcessorBuildItem> processors,
+    void builders(List<AmazonSdkServiceProcessorBuildItem> processors,
             List<RequireAmazonClientInjectionBuildItem> injections,
-            BuildProducer<ReflectiveMethodBuildItem> reflectiveMethods) {
+            BuildProducer<SyntheticBeanBuildItem> beans) {
         for (AmazonSdkServiceProcessorBuildItem item : processors) {
-            item.processor.reflection(injections, reflectiveMethods);
+            item.processor.builders(injections, beans);
         }
     }
 }

@@ -31,10 +31,10 @@ import software.amazon.awssdk.retries.api.BackoffStrategy;
 import software.amazon.awssdk.retries.api.RetryStrategy;
 import software.amazon.awssdk.utils.StringUtils;
 
-public class AmazonClientCommonRecorder {
-    private static final Log LOG = LogFactory.getLog(AmazonClientCommonRecorder.class);
+public class AmazonClientConfigurator {
+    private static final Log LOG = LogFactory.getLog(AmazonClientConfigurator.class);
 
-    private AmazonClientCommonRecorder() {
+    private AmazonClientConfigurator() {
     }
 
     public static AwsClientBuilder configure(AwsClientBuilder builder,
@@ -87,7 +87,7 @@ public class AmazonClientCommonRecorder {
 
         interceptors.stream()
                 .map(String::trim)
-                .map(AmazonClientCommonRecorder::createInterceptor)
+                .map(AmazonClientConfigurator::createInterceptor)
                 .filter(Objects::nonNull)
                 .forEach(overrides::addExecutionInterceptor);
         builder.overrideConfiguration(overrides.build());

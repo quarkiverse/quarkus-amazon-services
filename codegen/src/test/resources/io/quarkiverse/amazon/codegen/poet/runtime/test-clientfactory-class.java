@@ -1,6 +1,6 @@
 package io.quarkiverse.amazon.ecr.runtime;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
@@ -13,12 +13,12 @@ import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 import software.amazon.awssdk.services.ecr.EcrClient;
 
 @Generated("io.quarkiverse.amazon:codegen")
-public class EcrRecorder extends AmazonClientRecorder {
+public class EcrClientFactory extends AmazonClientFactory {
     final EcrConfig config;
 
     final AmazonSdkConfig globalConfig;
 
-    public EcrRecorder(EcrConfig config, AmazonSdkConfig globalConfig) {
+    public EcrClientFactory(EcrConfig config, AmazonSdkConfig globalConfig) {
         this.config = config;
         this.globalConfig = globalConfig;
     }

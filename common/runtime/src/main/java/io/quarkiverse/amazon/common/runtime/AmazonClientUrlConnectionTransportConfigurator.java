@@ -5,7 +5,7 @@ import software.amazon.awssdk.http.TlsTrustManagersProvider;
 import software.amazon.awssdk.http.urlconnection.ProxyConfiguration;
 import software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient;
 
-public class AmazonClientUrlConnectionTransportRecorder extends AbstractAmazonClientTransportRecorder {
+public class AmazonClientUrlConnectionTransportConfigurator extends AbstractAmazonClientTransportConfigurator {
 
     @SuppressWarnings("rawtypes")
     @Override

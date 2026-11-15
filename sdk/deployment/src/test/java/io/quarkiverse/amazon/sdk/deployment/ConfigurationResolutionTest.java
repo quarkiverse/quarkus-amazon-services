@@ -6,7 +6,7 @@ import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.test.AbstractConfigurationResolutionTest;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
 
@@ -17,7 +17,7 @@ class ConfigurationResolutionTest extends AbstractConfigurationResolutionTest {
         var config = new SmallRyeConfigBuilder().addDefaultInterceptors().withMapping(AmazonSdkConfig.class)
                 .withSources(new MapBackedConfigSource("test", properties) {
                 }).build().getConfigMapping(AmazonSdkConfig.class);
-        return AmazonSdkRecorder.configuration(config);
+        return AmazonSdkClientFactory.configuration(config);
     }
 
     @Override

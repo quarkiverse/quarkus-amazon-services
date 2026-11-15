@@ -52,7 +52,7 @@ public class S3ConfigSourceFactory implements ConfigSourceFactory.ConfigurableCo
 
     S3Client build(S3Config config, ConfigSourceContext context) {
         // Only the S3 builder settings are needed: AwsConfigSourceClient resolves the transport with quarkus.aws.
-        var builder = (S3ClientBuilder) new S3Recorder(config, null).getSyncClientBuilder();
+        var builder = (S3ClientBuilder) new S3ClientFactory(config, null).getSyncClientBuilder();
         AwsConfigSourceClient.configure(builder, "s3", config.clients().get(ClientUtil.DEFAULT_CLIENT_NAME),
                 config.syncClient(), context);
         return builder.build();

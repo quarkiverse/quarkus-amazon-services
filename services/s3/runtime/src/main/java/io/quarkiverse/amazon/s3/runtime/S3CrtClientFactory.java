@@ -5,7 +5,7 @@ import java.util.stream.Stream;
 
 import org.jboss.logging.Logger;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientCommonRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientConfigurator;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncClientCompletion;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
@@ -21,13 +21,13 @@ import software.amazon.awssdk.services.s3.crt.S3CrtHttpConfiguration;
 import software.amazon.awssdk.services.s3.crt.S3CrtProxyConfiguration;
 import software.amazon.awssdk.utils.Validate;
 
-public class S3CrtRecorder {
-    private static final Logger LOG = Logger.getLogger(S3CrtRecorder.class);
+public class S3CrtClientFactory {
+    private static final Logger LOG = Logger.getLogger(S3CrtClientFactory.class);
 
     final S3Config config;
     final AmazonSdkConfig globalConfig;
 
-    public S3CrtRecorder(S3Config config, AmazonSdkConfig globalConfig) {
+    public S3CrtClientFactory(S3Config config, AmazonSdkConfig globalConfig) {
         this.config = config;
         this.globalConfig = globalConfig;
     }
@@ -87,8 +87,8 @@ public class S3CrtRecorder {
         var resolved = ResolvedClientConfig.dedicated(config, globalConfig, awsServiceName, clientName);
         String prefix = config.configPrefix("s3", clientName);
         resolved.aws().region().ifPresent(builder::region);
-        builder.credentialsProvider(AmazonClientCommonRecorder.resolveCredentialsProvider(prefix, resolved.aws()));
-        AmazonClientCommonRecorder.resolveEndpointOverride(prefix, resolved.sdk()).ifPresent(builder::endpointOverride);
+        builder.credentialsProvider(AmazonClientConfigurator.resolveCredentialsProvider(prefix, resolved.aws()));
+        AmazonClientConfigurator.resolveEndpointOverride(prefix, resolved.sdk()).ifPresent(builder::endpointOverride);
     }
 
     private void configureHttp(S3CrtAsyncClientBuilder builder, S3CrtConfig.HttpConfig client,

@@ -83,7 +83,7 @@ public class ConfigClass implements ClassSpec {
         TypeSpec.Builder group = serviceClientConfigBuilder(serviceConfig);
         builder.addMethod(serviceClientsMethod(serviceConfig));
         if (endpointDiscovery) {
-            // The SDK builder setter is named endpointDiscoveryEnabled: the recorder applies it separately.
+            // The SDK builder setter is named endpointDiscoveryEnabled: the client factory applies it separately.
             ParameterizedTypeName type = ParameterizedTypeName.get(Optional.class, Boolean.class);
             group.addMethod(enableEndpointDiscoveryMethod());
             builder.addMethod(defaultClientAccessorMethod("enableEndpointDiscovery", type));

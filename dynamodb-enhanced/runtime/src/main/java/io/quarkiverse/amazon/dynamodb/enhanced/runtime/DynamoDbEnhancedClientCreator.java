@@ -26,8 +26,8 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 /**
  * Creates a {@code DynamoDbEnhancedClient} or a {@code DynamoDbEnhancedAsyncClient} from the injected low-level client.
  */
-public class DynamoDbEnhancedClientRecorder implements BeanCreator<Object> {
-    private static final Log LOG = LogFactory.getLog(DynamoDbEnhancedClientRecorder.class);
+public class DynamoDbEnhancedClientCreator implements BeanCreator<Object> {
+    private static final Log LOG = LogFactory.getLog(DynamoDbEnhancedClientCreator.class);
 
     /** The name of the client. */
     public static final String CLIENT_NAME = "clientName";

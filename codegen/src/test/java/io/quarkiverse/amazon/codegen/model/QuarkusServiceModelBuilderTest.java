@@ -63,7 +63,7 @@ public class QuarkusServiceModelBuilderTest {
                 .build();
 
         assertThat(model.isProvidedInSources(model.runtimeClass("Config"))).isTrue();
-        assertThat(model.isProvidedInSources(model.runtimeClass("Recorder"))).isFalse();
+        assertThat(model.isProvidedInSources(model.runtimeClass("ClientFactory"))).isFalse();
         assertThat(model.hasCustomDevServicesBuildTimeConfig()).isFalse();
     }
 

@@ -18,7 +18,7 @@ public class TestProcessorClass implements ClassSpec {
     private final ClassName asyncClientClassName;
     private final ClassName syncClientClassName;
     private final ClassName processorClassName;
-    private final ClassName recorderClassName;
+    private final ClassName beanCreatorClassName;
     private final ClassName syntheticBeanClassName;
     private final String basePackage;
 
@@ -37,7 +37,7 @@ public class TestProcessorClass implements ClassSpec {
         this.asyncClientClassName = ClassName.get(basePackage, model.getMetadata().getAsyncInterface());
         this.syncClientClassName = ClassName.get(basePackage, model.getMetadata().getSyncInterface());
         this.processorClassName = quarkusModel.deploymentClass("TestProcessor");
-        this.recorderClassName = quarkusModel.baseClass("TestBeanCreator");
+        this.beanCreatorClassName = quarkusModel.baseClass("TestBeanCreator");
         this.syntheticBeanClassName = quarkusModel.runtimeClass("SyntheticBean");
     }
 
@@ -93,7 +93,7 @@ public class TestProcessorClass implements ClassSpec {
                 .addStatement("$N.unremovable()", builderName)
                 .addCode("$N.addInjectionPoint($L)", builderName, asyncIp).addStatement("")
                 .addCode("$N.addInjectionPoint($L)", builderName, syncIp).addStatement("")
-                .addStatement("$N.creator($T.class)", builderName, recorderClassName)
+                .addStatement("$N.creator($T.class)", builderName, beanCreatorClassName)
                 .addStatement("$N.produce($N.done())", syntheticBeanProducerName, builderName)
                 .addStatement(
                         "$N.produce(new $T($N, $T.DEFAULT_CLIENT_NAME))",

@@ -16,7 +16,7 @@ import software.amazon.awssdk.transfer.s3.S3TransferManager;
 /**
  * Builds a transfer manager on top of the injected S3 async client of the same name.
  */
-public class S3TransferManagerRecorder implements BeanCreator<S3TransferManager> {
+public class S3TransferManagerCreator implements BeanCreator<S3TransferManager> {
 
     /** The name of the client. */
     public static final String CLIENT_NAME = "clientName";

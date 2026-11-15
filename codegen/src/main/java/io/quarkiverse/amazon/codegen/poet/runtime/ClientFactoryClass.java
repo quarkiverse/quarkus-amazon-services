@@ -22,11 +22,11 @@ import software.amazon.awssdk.codegen.model.internal.LocalParameter;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
 import software.amazon.awssdk.http.auth.aws.signer.RegionSet;
 
-public class RecorderClass implements ClassSpec {
+public class ClientFactoryClass implements ClassSpec {
     private final IntermediateModel model;
     private final ClassName syncClientClassName;
     private final ClassName asyncClientClassName;
-    private final ClassName recorderClassName;
+    private final ClassName clientFactoryClassName;
     private final ClassName configClassName;
     private final String basePackage;
     private final List<LocalParameter> serviceClientParameters;
@@ -37,19 +37,19 @@ public class RecorderClass implements ClassSpec {
             "AmazonSdkConfig");
     private final static ClassName RESOLVED_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "ResolvedHttpClientConfig");
-    private final static ClassName AMAZON_CLIENT_RECORDER = ClassName.get("io.quarkiverse.amazon.common.runtime",
-            "AmazonClientRecorder");
+    private final static ClassName AMAZON_CLIENT_FACTORY = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonClientFactory");
     private final static ClassName ASYNC_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "AsyncHttpClientConfig");
     private final static ClassName SYNC_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "SyncHttpClientConfig");
 
-    public RecorderClass(QuarkusServiceModel quarkusModel) {
+    public ClientFactoryClass(QuarkusServiceModel quarkusModel) {
         this.model = quarkusModel.intermediateModel();
         this.basePackage = model.getMetadata().getFullClientPackageName();
         this.syncClientClassName = ClassName.get(basePackage, model.getMetadata().getSyncInterface());
         this.asyncClientClassName = ClassName.get(basePackage, model.getMetadata().getAsyncInterface());
-        this.recorderClassName = quarkusModel.runtimeClass("Recorder");
+        this.clientFactoryClassName = quarkusModel.runtimeClass("ClientFactory");
         this.configClassName = quarkusModel.runtimeClass("Config");
         this.serviceClientParameters = ServiceClientParameters.forModel(model);
     }
@@ -58,9 +58,9 @@ public class RecorderClass implements ClassSpec {
     public TypeSpec poetSpec() {
         ClassName runtimeConfig = configClassName;
         ClassName globalConfig = AMAZON_SDK_CONFIG;
-        TypeSpec.Builder builder = PoetUtils.createClassBuilder(recorderClassName)
+        TypeSpec.Builder builder = PoetUtils.createClassBuilder(clientFactoryClassName)
                 .addModifiers(PUBLIC)
-                .superclass(AMAZON_CLIENT_RECORDER)
+                .superclass(AMAZON_CLIENT_FACTORY)
                 .addField(FieldSpec
                         .builder(runtimeConfig, "config")
                         .addModifiers(FINAL).build())
@@ -225,6 +225,6 @@ public class RecorderClass implements ClassSpec {
 
     @Override
     public ClassName className() {
-        return recorderClassName;
+        return clientFactoryClassName;
     }
 }

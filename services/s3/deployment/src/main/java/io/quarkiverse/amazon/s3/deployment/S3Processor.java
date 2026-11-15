@@ -4,14 +4,14 @@ import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
+import io.quarkiverse.amazon.s3.runtime.S3ClientFactory;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
-import io.quarkiverse.amazon.s3.runtime.S3Recorder;
 import io.quarkus.core.Phase;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
@@ -92,11 +92,11 @@ public class S3Processor extends AbstractAmazonServiceProcessor {
 
     @BuildStep
     void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-        registrar.forService(AmazonClientRecorder.class, configName())
+        registrar.forService(AmazonClientFactory.class, configName())
                 .atPhase(Phase.DATA)
                 .require(S3Config.class)
                 .require(AmazonSdkConfig.class)
-                .onStart((ctx, config, globalConfig) -> new S3Recorder(config, globalConfig));
+                .onStart((ctx, config, globalConfig) -> new S3ClientFactory(config, globalConfig));
         setupExtension(amazonExtensions);
     }
 }

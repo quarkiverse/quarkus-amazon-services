@@ -7,8 +7,8 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientSyncTransportBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonHttpClientsCheckedBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientApacheTransportRecorder;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientApacheTransportConfigurator;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
 import io.quarkus.core.Phase;
@@ -56,8 +56,8 @@ public class ApacheTransportBuilderProcessor {
 
             registrar.forService(AmazonClientSyncTransport.class, configName)
                     .atPhase(Phase.DATA)
-                    .require(AmazonClientRecorder.class, configName)
-                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientApacheTransportRecorder()
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientApacheTransportConfigurator()
                             .configureSync(configPrefix, factory.getSyncClientConfig())));
 
             clientSyncTransports.produce(

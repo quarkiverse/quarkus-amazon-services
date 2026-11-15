@@ -6,7 +6,7 @@ import software.amazon.awssdk.http.apache5.Apache5HttpClient;
 import software.amazon.awssdk.http.apache5.Apache5HttpClient.Builder;
 import software.amazon.awssdk.http.apache5.ProxyConfiguration;
 
-public class AmazonClientApache5TransportRecorder extends AbstractAmazonClientTransportRecorder {
+public class AmazonClientApache5TransportConfigurator extends AbstractAmazonClientTransportConfigurator {
 
     @SuppressWarnings("rawtypes")
     @Override

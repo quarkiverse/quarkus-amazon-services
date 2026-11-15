@@ -7,7 +7,7 @@ import java.util.List;
 import io.quarkiverse.amazon.common.deployment.AmazonClientBuilderBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientBuilderOverrideBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonTelemetryBuildItem;
-import io.quarkiverse.amazon.sqs.runtime.SqsOpenTelemetryRecorder;
+import io.quarkiverse.amazon.sqs.runtime.SqsTelemetryBuilderCreator;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -32,7 +32,7 @@ public class SqsOtelProcessor {
         for (AmazonClientBuilderBuildItem clientBuilder : clientBuilders) {
             if (clientBuilder.getBuilderClass().equals(SqsClientBuilder.class)
                     || clientBuilder.getBuilderClass().equals(SqsAsyncClientBuilder.class)) {
-                syntheticBeans.produce(telemetryBuilder(clientBuilder, SqsOpenTelemetryRecorder.class).done());
+                syntheticBeans.produce(telemetryBuilder(clientBuilder, SqsTelemetryBuilderCreator.class).done());
 
                 overrides.produce(new AmazonClientBuilderOverrideBuildItem(
                         clientBuilder.getBuilderClass(),

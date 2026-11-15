@@ -1,8 +1,10 @@
 package io.quarkiverse.amazon.sdk;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
@@ -13,15 +15,21 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.amazon.common.AmazonClient;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
+import io.quarkus.arc.Arc;
 import io.quarkus.test.junit.QuarkusTest;
+import io.smallrye.common.annotation.Identifier;
 import io.smallrye.common.vertx.VertxContext;
 import io.vertx.core.Context;
 import io.vertx.core.Vertx;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 import software.amazon.awssdk.services.ecr.EcrClient;
+import software.amazon.awssdk.services.ecr.EcrClientBuilder;
 import software.amazon.awssdk.services.sesv2.SesV2AsyncClient;
+import software.amazon.awssdk.services.sesv2.SesV2AsyncClientBuilder;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
+import software.amazon.awssdk.services.sesv2.SesV2ClientBuilder;
 
 @QuarkusTest
 class CoexistenceTest {
@@ -75,5 +83,9 @@ class CoexistenceTest {
         assertEquals(Region.EU_CENTRAL_1, dedicated.serviceClientConfiguration().region());
         assertEquals(Region.US_WEST_2, namedDedicated.serviceClientConfiguration().region());
         assertEquals(Region.US_WEST_2, asyncDedicated.serviceClientConfiguration().region());
+        var newBuilder = Identifier.Literal.of(AmazonSdkClientFactory.NEW_BUILDER);
+        assertTrue(Arc.container().instance(EcrClientBuilder.class, newBuilder).isAvailable());
+        assertFalse(Arc.container().instance(SesV2ClientBuilder.class, newBuilder).isAvailable());
+        assertFalse(Arc.container().instance(SesV2AsyncClientBuilder.class, newBuilder).isAvailable());
     }
 }

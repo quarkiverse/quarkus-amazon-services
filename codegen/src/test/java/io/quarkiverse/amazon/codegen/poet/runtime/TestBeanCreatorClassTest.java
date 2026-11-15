@@ -11,11 +11,11 @@ import org.junit.jupiter.api.Test;
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
 
-public class TestRecorderClassTest {
+public class TestBeanCreatorClassTest {
 
     @Test
     public void testClass() {
-        validateGeneration(TestRecorderClass::new, restJsonQuarkusModel(), "test-recorder-test-class.java");
+        validateGeneration(TestBeanCreatorClass::new, restJsonQuarkusModel(), "test-beancreator-test-class.java");
     }
 
     static void validateGeneration(Function<QuarkusServiceModel, ClassSpec> generatorConstructor,

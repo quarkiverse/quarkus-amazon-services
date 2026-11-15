@@ -28,7 +28,7 @@ public class ProcessorClass implements ClassSpec {
     private final ClassName buildTimeConfigClassName;
     private final String clientPackageName;
     private final String configName;
-    private final ClassName recorderClassName;
+    private final ClassName clientFactoryClassName;
     private final ClassName configClassName;
     private final String basePackage;
     private final String quarkusFeatureName;
@@ -50,8 +50,8 @@ public class ProcessorClass implements ClassSpec {
     private final static ClassName SERVICE_REGISTRAR = ClassName.get("io.quarkus.core.deployment.service",
             "ServiceRegistrar");
     private final static ClassName PHASE = ClassName.get("io.quarkus.core", "Phase");
-    private final static ClassName AMAZON_CLIENT_RECORDER = ClassName.get("io.quarkiverse.amazon.common.runtime",
-            "AmazonClientRecorder");
+    private final static ClassName AMAZON_CLIENT_FACTORY = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonClientFactory");
     private final static ClassName AMAZON_SDK_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "AmazonSdkConfig");
     private final static ClassName BUILD_PRODUCER = ClassName.get("io.quarkus.deployment.annotations", "BuildProducer");
@@ -74,7 +74,7 @@ public class ProcessorClass implements ClassSpec {
 
         this.processorClassName = quarkusModel.deploymentClass("Processor");
         this.buildTimeConfigClassName = quarkusModel.runtimeClass("BuildTimeConfig");
-        this.recorderClassName = quarkusModel.runtimeClass("Recorder");
+        this.clientFactoryClassName = quarkusModel.runtimeClass("ClientFactory");
         this.configClassName = quarkusModel.runtimeClass("Config");
     }
 
@@ -212,11 +212,11 @@ public class ProcessorClass implements ClassSpec {
 
     // @BuildStep
     // void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-    //     registrar.forService(AmazonClientRecorder.class, configName())
+    //     registrar.forService(AmazonClientFactory.class, configName())
     //             .atPhase(Phase.DATA)
     //             .require(EcrConfig.class)
     //             .require(AmazonSdkConfig.class)
-    //             .onStart((ctx, config, globalConfig) -> new EcrRecorder(config, globalConfig));
+    //             .onStart((ctx, config, globalConfig) -> new EcrClientFactory(config, globalConfig));
     //     setupExtension(amazonExtensions);
     // }
     private MethodSpec setupMethod() {
@@ -230,7 +230,7 @@ public class ProcessorClass implements ClassSpec {
                         + ".require($T.class)\n"
                         + ".require($T.class)\n"
                         + ".onStart((ctx, config, globalConfig) -> new $T(config, globalConfig))",
-                        AMAZON_CLIENT_RECORDER, PHASE, configClassName, AMAZON_SDK_CONFIG, recorderClassName)
+                        AMAZON_CLIENT_FACTORY, PHASE, configClassName, AMAZON_SDK_CONFIG, clientFactoryClassName)
                 .addStatement("setupExtension(amazonExtensions)")
                 .build();
     }

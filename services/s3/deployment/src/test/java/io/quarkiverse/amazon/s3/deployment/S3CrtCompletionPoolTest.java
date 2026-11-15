@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
-import io.quarkiverse.amazon.s3.runtime.S3CrtRecorder;
+import io.quarkiverse.amazon.s3.runtime.S3CrtClientFactory;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
@@ -36,7 +36,7 @@ class S3CrtCompletionPoolTest {
         AtomicInteger pooled = new AtomicInteger();
         AtomicInteger completed = new AtomicInteger();
         var builder = S3AsyncClient.crtBuilder();
-        new S3CrtRecorder(config, mappings.getConfigMapping(AmazonSdkConfig.class))
+        new S3CrtClientFactory(config, mappings.getConfigMapping(AmazonSdkConfig.class))
                 .setExecutor(builder, command -> {
                     pooled.incrementAndGet();
                     command.run();

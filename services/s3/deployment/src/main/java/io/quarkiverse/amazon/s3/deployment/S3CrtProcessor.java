@@ -29,7 +29,7 @@ import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
 import io.quarkiverse.amazon.s3.runtime.S3Crt;
-import io.quarkiverse.amazon.s3.runtime.S3CrtRecorder;
+import io.quarkiverse.amazon.s3.runtime.S3CrtClientFactory;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
@@ -144,16 +144,16 @@ public class S3CrtProcessor {
                 // Two services rather than a captured flag: without Vert.x, its classes must stay unreachable
                 if (vertxPresent) {
                     asyncClientBuilder.onStart((ctx, config, globalConfig, executor) -> {
-                        S3CrtRecorder recorder = new S3CrtRecorder(config, globalConfig);
-                        S3CrtAsyncClientBuilder builder = recorder.setExecutor(
-                                recorder.getCrtAsyncClientBuilder(configName, clientName), executor);
-                        recorder.propagateVertxContext(builder);
+                        S3CrtClientFactory factory = new S3CrtClientFactory(config, globalConfig);
+                        S3CrtAsyncClientBuilder builder = factory.setExecutor(
+                                factory.getCrtAsyncClientBuilder(configName, clientName), executor);
+                        factory.propagateVertxContext(builder);
                         return builder;
                     });
                 } else {
                     asyncClientBuilder.onStart((ctx, config, globalConfig, executor) -> {
-                        S3CrtRecorder recorder = new S3CrtRecorder(config, globalConfig);
-                        return recorder.setExecutor(recorder.getCrtAsyncClientBuilder(configName, clientName), executor);
+                        S3CrtClientFactory factory = new S3CrtClientFactory(config, globalConfig);
+                        return factory.setExecutor(factory.getCrtAsyncClientBuilder(configName, clientName), executor);
                     });
                 }
 

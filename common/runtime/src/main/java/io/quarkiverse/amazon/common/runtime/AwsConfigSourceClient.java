@@ -32,12 +32,12 @@ public final class AwsConfigSourceClient {
                     + ".credentials.type=custom requires CDI, which is not available to config sources.");
         }
         try {
-            AmazonClientCommonRecorder.initAwsClient(builder, service, resolved.aws());
-            AmazonClientCommonRecorder.resolveEndpointOverride(service, resolved.sdk()).ifPresent(builder::endpointOverride);
+            AmazonClientConfigurator.initAwsClient(builder, service, resolved.aws());
+            AmazonClientConfigurator.resolveEndpointOverride(service, resolved.sdk()).ifPresent(builder::endpointOverride);
             // Leave SDK timeout/retry scheduling to the SDK; the Quarkus executor has not started yet.
-            builder.overrideConfiguration(overrides -> AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved.sdk()));
+            builder.overrideConfiguration(overrides -> AmazonClientConfigurator.initSdkOverrides(overrides, resolved.sdk()));
             // Bootstrap always uses the bundled JDK transport, independently of CDI clients' transport selection.
-            builder.httpClientBuilder(new AmazonClientUrlConnectionTransportRecorder()
+            builder.httpClientBuilder(new AmazonClientUrlConnectionTransportConfigurator()
                     .configureSync(service, ResolvedHttpClientConfig.sync(transport, global.syncClient())));
         } catch (RuntimeException failure) {
             throw new RuntimeConfigurationError("Unable to configure quarkus." + service + " bootstrap client ["

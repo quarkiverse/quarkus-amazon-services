@@ -9,7 +9,7 @@ import software.amazon.awssdk.enhanced.dynamodb.TableSchema;
 /**
  * Creates a {@code DynamoDbTable} or a {@code DynamoDbAsyncTable} from the injected enhanced client.
  */
-public class DynamoDbEnhancedTableRecorder implements BeanCreator<Object> {
+public class DynamoDbEnhancedTableCreator implements BeanCreator<Object> {
 
     /** The name of the table. */
     public static final String TABLE_NAME = "tableName";

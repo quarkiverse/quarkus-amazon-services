@@ -41,8 +41,8 @@ import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
  * }
  * }</pre>
  *
- * The recorder can therefore install the capturing interceptor without reflection or replacing the SDK's interceptor list.
- * If the SDK changed the builder, the transformation is skipped and the recorder does not install the interceptor.
+ * The factory can therefore install the capturing interceptor without reflection or replacing the SDK's interceptor list.
+ * If the SDK changed the builder, the transformation is skipped and the factory does not install the interceptor.
  * <p>
  * The client's {@code copyObject} is also a composite operation, assembled from {@code headObject} and multipart copy calls,
  * see {@link CompositeOperationVisitor}.

@@ -21,7 +21,7 @@ import org.jboss.jandex.Type;
 
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
-import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedTableRecorder;
+import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedTableCreator;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.NamedDynamoDbTable;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
@@ -131,10 +131,10 @@ public class DynamoDbEnhancedDbTableProcessor {
                 .scope(Singleton.class)
                 .qualifiers(AnnotationInstance.builder(NamedDynamoDbTable.class).value(table.getTableName()).build())
                 .unremovable()
-                .creator(DynamoDbEnhancedTableRecorder.class)
-                .param(DynamoDbEnhancedTableRecorder.TABLE_NAME, table.getTableName())
-                .param(DynamoDbEnhancedTableRecorder.BEAN_CLASS_NAME, table.getBeanClassName().toString())
-                .param(DynamoDbEnhancedTableRecorder.ASYNC, !DotNames.DYNAMODB_TABLE.equals(table.getTableClassName()))
+                .creator(DynamoDbEnhancedTableCreator.class)
+                .param(DynamoDbEnhancedTableCreator.TABLE_NAME, table.getTableName())
+                .param(DynamoDbEnhancedTableCreator.BEAN_CLASS_NAME, table.getBeanClassName().toString())
+                .param(DynamoDbEnhancedTableCreator.ASYNC, !DotNames.DYNAMODB_TABLE.equals(table.getTableClassName()))
                 .addInjectionPoint(ClassType.create(table.getClientClassName()));
 
         return beanConfigurator.done();

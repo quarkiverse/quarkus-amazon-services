@@ -20,8 +20,8 @@ import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkiverse.amazon.s3.deployment.S3CrtProcessor.IsAmazonCrtS3ClientPresent;
 import io.quarkiverse.amazon.s3.runtime.S3Crt;
+import io.quarkiverse.amazon.s3.runtime.S3TransferManagerCreator;
 import io.quarkiverse.amazon.s3.runtime.S3TransferManagerProducer;
-import io.quarkiverse.amazon.s3.runtime.S3TransferManagerRecorder;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
@@ -98,9 +98,9 @@ public class S3TransferManagerProcessor {
                     .priority(manager.crt ? (ClientUtil.isDefaultClient(manager.clientName) ? -1 : -2) : 0)
                     .addQualifier(S3ClientRoutingProcessor.route(manager.clientName, manager.crt))
                     .scope(ApplicationScoped.class)
-                    .creator(S3TransferManagerRecorder.class)
-                    .param(S3TransferManagerRecorder.CLIENT_NAME, manager.clientName)
-                    .param(S3TransferManagerRecorder.CRT, manager.crt)
+                    .creator(S3TransferManagerCreator.class)
+                    .param(S3TransferManagerCreator.CLIENT_NAME, manager.clientName)
+                    .param(S3TransferManagerCreator.CRT, manager.crt)
                     .destroyer(SdkAutoCloseableDestroyer.class)
                     .addInjectionPoint(ClassType.create(S3AsyncClient.class),
                             qualifiers.toArray(AnnotationInstance[]::new));

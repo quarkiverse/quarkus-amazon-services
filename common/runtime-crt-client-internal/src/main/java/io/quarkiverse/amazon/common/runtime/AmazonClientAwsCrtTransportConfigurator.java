@@ -11,7 +11,7 @@ import software.amazon.awssdk.http.crt.ProxyConfiguration;
 import software.amazon.awssdk.http.crt.TcpKeepAliveConfiguration;
 import software.amazon.awssdk.http.crt.TlsVersion;
 
-public class AmazonClientAwsCrtTransportRecorder extends AbstractAmazonClientTransportRecorder {
+public class AmazonClientAwsCrtTransportConfigurator extends AbstractAmazonClientTransportConfigurator {
 
     @SuppressWarnings("rawtypes")
     @Override

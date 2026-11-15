@@ -16,26 +16,26 @@ import io.quarkiverse.amazon.codegen.poet.PoetUtils;
 import software.amazon.awssdk.codegen.model.intermediate.IntermediateModel;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
 
-public class TestRecorderClass implements ClassSpec {
+public class TestBeanCreatorClass implements ClassSpec {
     private final IntermediateModel model;
     private final ClassName asyncClientClassName;
     private final ClassName syncClientClassName;
-    private final ClassName recorderClassName;
+    private final ClassName beanCreatorClassName;
     private final ClassName syntheticBeanClassName;
     private final String basePackage;
 
-    public TestRecorderClass(QuarkusServiceModel quarkusModel) {
+    public TestBeanCreatorClass(QuarkusServiceModel quarkusModel) {
         this.model = quarkusModel.intermediateModel();
         this.basePackage = model.getMetadata().getFullClientPackageName();
         this.asyncClientClassName = ClassName.get(basePackage, model.getMetadata().getAsyncInterface());
         this.syncClientClassName = ClassName.get(basePackage, model.getMetadata().getSyncInterface());
-        this.recorderClassName = quarkusModel.baseClass("TestBeanCreator");
+        this.beanCreatorClassName = quarkusModel.baseClass("TestBeanCreator");
         this.syntheticBeanClassName = quarkusModel.runtimeClass("SyntheticBean");
     }
 
     @Override
     public TypeSpec poetSpec() {
-        TypeSpec.Builder builder = PoetUtils.createClassBuilder(recorderClassName)
+        TypeSpec.Builder builder = PoetUtils.createClassBuilder(beanCreatorClassName)
                 .addModifiers(PUBLIC)
                 .addSuperinterface(ParameterizedTypeName.get(ClassName.get("io.quarkus.arc", "BeanCreator"),
                         syntheticBeanClassName))
@@ -81,6 +81,6 @@ public class TestRecorderClass implements ClassSpec {
 
     @Override
     public ClassName className() {
-        return recorderClassName;
+        return beanCreatorClassName;
     }
 }

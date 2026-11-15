@@ -9,9 +9,9 @@ import software.amazon.awssdk.core.client.config.SdkAdvancedAsyncClientOption;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 
-public class AmazonClientBuilderRecorder {
+public class AmazonClientBuilderConfigurator {
 
-    private AmazonClientBuilderRecorder() {
+    private AmazonClientBuilderConfigurator() {
     }
 
     public static AwsClientBuilder createSyncBuilder(AwsSyncClientBuilder<?, ?> sdkBuilder,

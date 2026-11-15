@@ -14,23 +14,24 @@ import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import software.amazon.awssdk.codegen.model.intermediate.OperationModel;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
 
-public class RecorderClassTest {
+public class ClientFactoryClassTest {
 
     @Test
-    public void testRecorderClass() {
-        validateGeneration(RecorderClass::new, restJsonQuarkusModel(), "test-recorder-class.java");
+    public void testClientFactoryClass() {
+        validateGeneration(ClientFactoryClass::new, restJsonQuarkusModel(), "test-clientfactory-class.java");
     }
 
     @Test
     void serviceSpecificScalarsConfigureDefaultAndNamedSyncAndAsyncBuilders() {
-        validateGeneration(RecorderClass::new, serviceSpecificQuarkusModel(), "test-recorder-class-service-specific.java");
+        validateGeneration(ClientFactoryClass::new, serviceSpecificQuarkusModel(),
+                "test-clientfactory-class-service-specific.java");
     }
 
     @Test
     void endpointDiscoveryIsConfiguredOnNamedSyncAndAsyncBuilders() {
         var model = restJsonQuarkusModel();
         model.intermediateModel().setEndpointOperation(new OperationModel());
-        String source = new RecorderClass(model).poetSpec().toString().replaceAll("\\s+", "");
+        String source = new ClientFactoryClass(model).poetSpec().toString().replaceAll("\\s+", "");
         assertThat(source, containsString("getSyncBuilder(java.lang.StringclientName)"));
         assertThat(source, containsString("getAsyncBuilder(java.lang.StringclientName)"));
         assertThat(source, containsString("enableEndpointDiscovery(clientName).ifPresent(builder::endpointDiscoveryEnabled)"));

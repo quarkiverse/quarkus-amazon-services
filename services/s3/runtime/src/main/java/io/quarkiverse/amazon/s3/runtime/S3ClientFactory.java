@@ -2,7 +2,7 @@ package io.quarkiverse.amazon.s3.runtime;
 
 import java.util.Optional;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
@@ -22,12 +22,12 @@ import software.amazon.awssdk.services.s3.multipart.MultipartConfiguration;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 import software.amazon.awssdk.utils.Validate;
 
-public class S3Recorder extends AmazonClientRecorder {
+public class S3ClientFactory extends AmazonClientFactory {
 
     final S3Config config;
     final AmazonSdkConfig globalConfig;
 
-    public S3Recorder(S3Config config, AmazonSdkConfig globalConfig) {
+    public S3ClientFactory(S3Config config, AmazonSdkConfig globalConfig) {
         this.config = config;
         this.globalConfig = globalConfig;
     }

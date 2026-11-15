@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URI;
 import java.time.Duration;
@@ -14,13 +15,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkiverse.amazon.common.AmazonClient;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
+import io.quarkus.arc.Arc;
+import io.quarkus.arc.InstanceHandle;
 import io.quarkus.test.QuarkusExtensionTest;
+import io.smallrye.common.annotation.Identifier;
 import software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.ecr.EcrAsyncClientBuilder;
 import software.amazon.awssdk.services.ecr.EcrClient;
+import software.amazon.awssdk.services.ecr.EcrClientBuilder;
 import software.amazon.awssdk.services.sesv2.SesV2AsyncClient;
+import software.amazon.awssdk.services.sesv2.SesV2AsyncClientBuilder;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
+import software.amazon.awssdk.services.sesv2.SesV2ClientBuilder;
 
 /**
  * Verifies multi-service sync and async injection, shared client names, configuration overrides, and factories for requested
@@ -147,5 +156,18 @@ class GenericClientsTest {
         assertEquals(Region.US_EAST_2, namedRegion.serviceClientConfiguration().region());
         assertEquals(Region.US_EAST_1, namedDevServices.serviceClientConfiguration().region());
         assertEquals(Region.EU_WEST_1, ecr.serviceClientConfiguration().region());
+    }
+
+    @Test
+    void generatesBuilderFactoriesOnlyForRequestedClientTypes() {
+        assertTrue(newBuilder(EcrClientBuilder.class).isAvailable());
+        assertFalse(newBuilder(EcrAsyncClientBuilder.class).isAvailable());
+        assertTrue(newBuilder(SesV2ClientBuilder.class).isAvailable());
+        assertTrue(newBuilder(SesV2AsyncClientBuilder.class).isAvailable());
+        assertNotSame(newBuilder(EcrClientBuilder.class).get(), newBuilder(EcrClientBuilder.class).get());
+    }
+
+    private static <T> InstanceHandle<T> newBuilder(Class<T> builder) {
+        return Arc.container().instance(builder, Identifier.Literal.of(AmazonSdkClientFactory.NEW_BUILDER));
     }
 }

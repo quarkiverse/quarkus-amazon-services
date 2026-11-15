@@ -8,7 +8,7 @@ import software.amazon.awssdk.awscore.presigner.SdkPresigner;
  * Creates the unconfigured client builders of one extension and exposes its runtime configuration.
  * Each extension registers one instance as a service named after its config name.
  */
-public abstract class AmazonClientRecorder {
+public abstract class AmazonClientFactory {
 
     public abstract HasAmazonClientRuntimeConfig getAmazonClientsConfig();
 

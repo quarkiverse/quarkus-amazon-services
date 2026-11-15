@@ -3,7 +3,7 @@ package io.quarkiverse.amazon.sqs.runtime;
 import java.net.URI;
 
 import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
-import io.quarkiverse.amazon.common.runtime.AmazonClientOpenTelemetryRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientTelemetryBuilderCreator;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.core.client.config.ClientAsyncConfiguration;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
@@ -18,7 +18,7 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClientBuilder;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.SqsClientBuilder;
 
-public class SqsOpenTelemetryRecorder extends AmazonClientOpenTelemetryRecorder {
+public class SqsTelemetryBuilderCreator extends AmazonClientTelemetryBuilderCreator {
 
     private final class TelemetryEnabledSqsSyncClientBuilder
             implements SqsClientBuilder {

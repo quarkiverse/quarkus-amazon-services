@@ -60,7 +60,7 @@ class AwsConfigSourceClientTest {
         var loader = new ClassLoader(getClass().getClassLoader()) {
             protected synchronized Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
                 if (name.startsWith("io.quarkiverse.amazon.common.runtime.AmazonClientApache")
-                        || name.equals("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportRecorder")
+                        || name.equals("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator")
                         || name.startsWith("software.amazon.awssdk.http.apache")
                         || name.startsWith("software.amazon.awssdk.http.crt")) {
                     throw new ClassNotFoundException(name);

@@ -9,7 +9,7 @@ import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 /**
  * Creates a client builder bean by adding telemetry to the configured builder, itself exposed as an internal bean.
  */
-public class AmazonClientOpenTelemetryRecorder implements BeanCreator<Object> {
+public class AmazonClientTelemetryBuilderCreator implements BeanCreator<Object> {
 
     /** The builder bean class. */
     public static final String BUILDER_CLASS = "builderClass";

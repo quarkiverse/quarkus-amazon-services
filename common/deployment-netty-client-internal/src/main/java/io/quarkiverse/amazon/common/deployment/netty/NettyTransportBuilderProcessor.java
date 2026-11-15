@@ -8,9 +8,9 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonHttpClientsCheckedBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientAsyncTransport;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonClientNettyEventLoopGroups;
-import io.quarkiverse.amazon.common.runtime.AmazonClientNettyTransportRecorder;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientNettyTransportConfigurator;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
 import io.quarkus.arc.ArcContainer;
 import io.quarkus.core.Phase;
@@ -68,10 +68,10 @@ public class NettyTransportBuilderProcessor {
 
             registrar.forService(AmazonClientAsyncTransport.class, configName)
                     .atPhase(Phase.DATA)
-                    .require(AmazonClientRecorder.class, configName)
+                    .require(AmazonClientFactory.class, configName)
                     .require(AmazonClientNettyEventLoopGroups.class)
                     .onStart((ctx, factory,
-                            eventLoopGroups) -> new AmazonClientAsyncTransport(new AmazonClientNettyTransportRecorder()
+                            eventLoopGroups) -> new AmazonClientAsyncTransport(new AmazonClientNettyTransportConfigurator()
                                     .configureNettyAsync(configPrefix, factory.getAsyncClientConfig(), eventLoopGroups)));
 
             clientAsyncTransports.produce(

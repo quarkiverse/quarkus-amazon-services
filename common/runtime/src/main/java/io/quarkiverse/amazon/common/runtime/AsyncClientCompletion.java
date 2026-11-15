@@ -5,7 +5,7 @@ import java.util.concurrent.Executor;
 /**
  * Completion settings shared by the async clients built by the extensions, including the S3 CRT client.
  * <p>
- * No Vert.x class is reachable from here: the capturing interceptor is only created by recorder methods recorded when the
+ * No Vert.x class is reachable from here: the capturing interceptor is only created by services registered when the
  * Vert.x extension is present, so that native applications without it do not reference missing classes.
  */
 public final class AsyncClientCompletion {

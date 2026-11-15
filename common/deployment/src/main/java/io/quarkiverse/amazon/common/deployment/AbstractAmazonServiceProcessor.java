@@ -6,7 +6,7 @@ import java.util.stream.Stream;
 
 import org.jboss.jandex.DotName;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig.AsyncClientType;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
@@ -55,7 +55,7 @@ abstract public class AbstractAmazonServiceProcessor {
     abstract protected GlobalClientBuildTimeConfig globalBuildTimeConfig();
 
     /**
-     * Declares the extension. The caller registers its {@link AmazonClientRecorder} as a service named
+     * Declares the extension. The caller registers its {@link AmazonClientFactory} as a service named
      * {@link #configName()}.
      */
     protected void setupExtension(
