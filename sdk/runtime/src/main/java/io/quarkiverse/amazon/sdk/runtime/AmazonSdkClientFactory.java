@@ -14,7 +14,7 @@ import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.ResolvedClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkus.arc.ArcContainer;
+import io.quarkus.arc.runtime.BeanContainer;
 import io.smallrye.common.annotation.Identifier;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
@@ -28,11 +28,11 @@ public class AmazonSdkClientFactory extends AmazonClientFactory {
 
     private final AmazonSdkConfig config;
     private final HasAmazonClientRuntimeConfig configuration;
-    private final ArcContainer container;
+    private final BeanContainer container;
     private final Class<?> syncBuilder;
     private final Class<?> asyncBuilder;
 
-    public AmazonSdkClientFactory(AmazonSdkConfig config, ArcContainer container, Class<?> syncBuilder,
+    public AmazonSdkClientFactory(AmazonSdkConfig config, BeanContainer container, Class<?> syncBuilder,
             Class<?> asyncBuilder) {
         this.config = config;
         this.configuration = configuration(config);
@@ -103,6 +103,6 @@ public class AmazonSdkClientFactory extends AmazonClientFactory {
 
     // The client is only known by name: a dependent bean generated at build time calls its static builder() factory.
     private Object newBuilder(Class<?> builder) {
-        return container.instance(builder, Identifier.Literal.of(NEW_BUILDER)).get();
+        return container.beanInstance(builder, Identifier.Literal.of(NEW_BUILDER));
     }
 }
