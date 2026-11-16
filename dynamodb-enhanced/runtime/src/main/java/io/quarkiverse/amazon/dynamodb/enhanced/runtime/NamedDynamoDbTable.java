@@ -20,7 +20,7 @@ import jakarta.inject.Qualifier;
 public @interface NamedDynamoDbTable {
 
     /**
-     * @return name of the table to be injected
+     * @return literal name of the table, or an empty string to derive it from the entity type and runtime naming configuration
      */
-    String value();
+    String value() default "";
 }

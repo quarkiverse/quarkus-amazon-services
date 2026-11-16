@@ -7,6 +7,92 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-create-table-schemas]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-create-table-schemas[`+++quarkus.dynamodbenhanced.create-table-schemas+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.dynamodbenhanced.create-table-schemas+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether a `TableSchema` should be created at start up for DynamoDb mappable entities annotated with `DynamoDbBean` or `DynamoDbImmutable`
+
+`TableSchema` are cached and can be retrieved later with `TableSchema.fromClass()`
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_DYNAMODBENHANCED_CREATE_TABLE_SCHEMAS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_DYNAMODBENHANCED_CREATE_TABLE_SCHEMAS+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-prefix]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-prefix[`+++quarkus.dynamodbenhanced.table-name-prefix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.dynamodbenhanced.table-name-prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Prefix for conventionally named tables. Explicit table names are not affected.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_PREFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_PREFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-suffix]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-suffix[`+++quarkus.dynamodbenhanced.table-name-suffix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.dynamodbenhanced.table-name-suffix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Suffix for conventionally named tables. Explicit table names are not affected.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_SUFFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_SUFFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-separator]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-table-name-separator[`+++quarkus.dynamodbenhanced.table-name-separator+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.dynamodbenhanced.table-name-separator+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Separator between words of the entity's simple class name and between the prefix, base name and suffix. Set to an empty value to concatenate without a separator. Explicit table names are not affected.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_SEPARATOR+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_DYNAMODBENHANCED_TABLE_NAME_SEPARATOR+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++_+++`
+
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-client-extensions]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-client-extensions[`+++quarkus.dynamodbenhanced.client-extensions+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.dynamodbenhanced.client-extensions+++[]
@@ -32,29 +118,6 @@ endif::add-copy-button-to-env-var[]
 --
 |list of string
 |
-
-a|icon:lock[title=Fixed at build time] [[quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-create-table-schemas]] [.property-path]##link:#quarkus-amazon-dynamodb-enhanced_quarkus-dynamodbenhanced-create-table-schemas[`+++quarkus.dynamodbenhanced.create-table-schemas+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.dynamodbenhanced.create-table-schemas+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Whether a `TableSchema` should be created at start up for DynamoDb mappable entities annotated with `DynamoDbBean` or `DynamoDbImmutable`
-
-`TableSchema` are cached and can be retrieved later with `TableSchema.fromClass()`
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_DYNAMODBENHANCED_CREATE_TABLE_SCHEMAS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_DYNAMODBENHANCED_CREATE_TABLE_SCHEMAS+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++true+++`
 
 |===
 

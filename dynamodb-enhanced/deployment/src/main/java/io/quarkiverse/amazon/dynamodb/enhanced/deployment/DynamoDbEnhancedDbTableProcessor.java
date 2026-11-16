@@ -21,6 +21,7 @@ import org.jboss.jandex.Type;
 
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedRuntimeConfig;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedTableCreator;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.NamedDynamoDbTable;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
@@ -47,7 +48,7 @@ public class DynamoDbEnhancedDbTableProcessor {
         IndexView index = combinedIndexBuildItem.getIndex();
         Collection<AnnotationInstance> ais = index.getAnnotations(DotNames.DYNAMODB_NAMED_TABLE);
         for (AnnotationInstance ano : ais) {
-            String tableName = ano.value().asString();
+            String tableName = ano.value() == null ? "" : ano.value().asString();
             Type targetType = null;
 
             if (ano.target().kind().equals(Kind.FIELD)) {
@@ -63,8 +64,16 @@ public class DynamoDbEnhancedDbTableProcessor {
                 continue;
             }
 
-            DotName beanClassName = targetType.asParameterizedType().arguments().get(0).name();
             DotName dbTableClassName = targetType.name();
+            if ((!DotNames.DYNAMODB_TABLE.equals(dbTableClassName)
+                    && !DotNames.DYNAMODB_ASYNC_TABLE.equals(dbTableClassName))
+                    || targetType.kind() != Type.Kind.PARAMETERIZED_TYPE
+                    || targetType.asParameterizedType().arguments().size() != 1
+                    || targetType.asParameterizedType().arguments().get(0).kind() != Type.Kind.CLASS) {
+                throw new DeploymentException("@NamedDynamoDbTable requires DynamoDbTable<Entity> or "
+                        + "DynamoDbAsyncTable<Entity> with a concrete entity class: " + ano.target());
+            }
+            DotName beanClassName = targetType.asParameterizedType().arguments().get(0).name();
 
             ClassInfo beanClass = index.getClassByName(beanClassName);
 
@@ -136,6 +145,11 @@ public class DynamoDbEnhancedDbTableProcessor {
                 .param(DynamoDbEnhancedTableCreator.BEAN_CLASS_NAME, table.getBeanClassName().toString())
                 .param(DynamoDbEnhancedTableCreator.ASYNC, !DotNames.DYNAMODB_TABLE.equals(table.getTableClassName()))
                 .addInjectionPoint(ClassType.create(table.getClientClassName()));
+
+        if (table.getTableName().isEmpty()) {
+            beanConfigurator.setRuntimeInit();
+            beanConfigurator.addInjectionPoint(ClassType.create(DynamoDbEnhancedRuntimeConfig.class));
+        }
 
         return beanConfigurator.done();
     }

@@ -1,6 +1,7 @@
 package io.quarkiverse.amazon.dynamodb.enhanced.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import jakarta.inject.Inject;
 
@@ -13,6 +14,22 @@ import software.amazon.awssdk.enhanced.dynamodb.DynamoDbAsyncTable;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 
 public class DynamoDbEnhancedDbTableTest {
+
+    @NamedDynamoDbTable
+    @Inject
+    DynamoDbTable<DynamoDBExampleTableEntry> conventionalTable;
+
+    @NamedDynamoDbTable("")
+    @Inject
+    DynamoDbAsyncTable<DynamoDBExampleTableEntry> conventionalAsyncTable;
+
+    @NamedDynamoDbTable
+    @Inject
+    DynamoDbTable<CustomerOrder> orderTable;
+
+    @NamedDynamoDbTable
+    @Inject
+    DynamoDbAsyncTable<CustomerOrder> asyncOrderTable;
 
     @NamedDynamoDbTable("sync")
     @Inject
@@ -45,6 +62,7 @@ public class DynamoDbEnhancedDbTableTest {
     static final QuarkusExtensionTest config = new QuarkusExtensionTest()
             .withApplicationRoot((jar) -> jar
                     .addClass(DynamoDBExampleTableEntry.class)
+                    .addClass(CustomerOrder.class)
                     .addClass(DynamoDBEnhancedDbTableConstructorInjection.class)
                     .addAsResource("full-config.properties", "application.properties"));
 
@@ -58,5 +76,11 @@ public class DynamoDbEnhancedDbTableTest {
         assertEquals("async", asyncTableDuplicate.tableName());
         assertEquals("async-other", asyncTableOther.tableName());
         assertEquals("sync", constructorInjection.getSyncTable().tableName());
+        assertEquals("dynamo_db_example_table_entry", conventionalTable.tableName());
+        assertEquals("dynamo_db_example_table_entry", conventionalAsyncTable.tableName());
+        assertEquals("customer_order", orderTable.tableName());
+        assertEquals("customer_order", asyncOrderTable.tableName());
+        assertSame(conventionalTable, constructorInjection.getConventionalTable());
+        assertSame(conventionalAsyncTable, constructorInjection.getConventionalAsyncTable());
     }
 }
