@@ -22,6 +22,7 @@
     <module>crt</module>    
     <module>dynamodb-enhanced</module>
     <module>s3-transfer-manager</module>
+    <module>s3-encryption</module>
     <module>quarkus-messaging-amazon-sqs</module>
     <module>services</module>
     <module>integration-tests</module>
@@ -51,6 +52,7 @@
 
     <!-- https://github.com/aws/aws-sdk-java-v2/releases -->
     <awssdk.version>2.59.15</awssdk.version>
+    <s3-encryption.version>4.0.4</s3-encryption.version>
     
     <!-- https://github.com/awslabs/aws-crt-java/releases -->
     <awscrt.version>0.50.2</awscrt.version>
