@@ -100,14 +100,12 @@ public abstract class AbstractDevServicesAwsStackProcessor {
                 .or(() -> ComposeLocator.locateContainer(compose, List.of(config.resolvedImageName()), getStackPort(),
                         launchMode.getLaunchMode(), useSharedNetwork))
                 .map(containerAddress -> {
-                    // Found existing container - reuse it
-                    var endpoint = ensureScheme(containerAddress.getUrl());
-                    reuseStackContainer(endpoint, config, requestedServices);
-                    Map<String, String> discoveredConfig = buildDiscoveredConfig(endpoint, requestedServices);
+                    var stack = createAwsStackContainerFromEndpoint(ensureScheme(containerAddress.getUrl()));
+                    requestedServices.forEach(service -> service.getDevProvider().prepareAwsStackContainer(stack));
                     return DevServicesResultBuildItem.discovered()
                             .feature(getFeatureName())
                             .containerId(containerAddress.getId())
-                            .config(discoveredConfig)
+                            .config(clientProperties(stack, requestedServices))
                             .build();
                 })
                 .orElseGet(() -> {
@@ -121,6 +119,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
                                     requestedServices))
                             // Cache only the connection; client properties must be recalculated on every augmentation.
                             .configProvider(s -> connectionConfig(endpointKey, s))
+                            // shortcut: no provisioning on owned stack reuse; use a separate lifecycle hook if needed.
                             .postStartHook(s -> logStartedAndPrepareStackContainer(s, requestedServices))
                             .build();
                 });
@@ -173,13 +172,6 @@ public abstract class AbstractDevServicesAwsStackProcessor {
                 .prepareAwsStackContainer(awsStackContainer));
     }
 
-    private void reuseStackContainer(String endpointOverride, AwsStackDevServicesBuildTimeConfig config,
-            List<DevServicesAwsStackProviderBuildItem> requestedServices) {
-        AwsStackContainer awsStackContainer = createAwsStackContainerFromEndpoint(endpointOverride);
-        requestedServices.forEach(requestedService -> requestedService.getDevProvider()
-                .reuseAwsStackContainer(awsStackContainer));
-    }
-
     private static void logStarted(String featureName, String prettyRequestServicesName, String endpointOverride) {
         log.infof(
                 "Dev Services (%s) for Amazon Services started for services: %s. Other Quarkus applications in dev mode will find the "
@@ -207,24 +199,23 @@ public abstract class AbstractDevServicesAwsStackProcessor {
         return false;
     }
 
-    private Map<String, String> buildDiscoveredConfig(String endpoint,
+    private static Map<String, String> clientProperties(AwsStackContainer stack,
             List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         Map<String, String> config = new HashMap<>();
-        AwsStackContainer awsStackContainer = createAwsStackContainerFromEndpoint(endpoint);
-
         for (DevServicesAwsStackProviderBuildItem requestedService : requestedServices) {
             DevServicesAwsStackExtensionProvider provider = requestedService.getDevProvider();
-            config.putAll(provider.getClientConfig().apply(awsStackContainer));
+            config.putAll(provider.getClientConfig().apply(stack));
         }
 
         return config;
     }
 
-    DevServicesAdditionalConfigBuildItem clientConfig(String endpointKey,
+    private DevServicesAdditionalConfigBuildItem clientConfig(String endpointKey,
             List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         return new DevServicesAdditionalConfigBuildItem(config -> {
             String endpoint = config.get(endpointKey);
-            return endpoint == null ? Map.of() : buildDiscoveredConfig(endpoint, requestedServices);
+            return endpoint == null ? Map.of()
+                    : clientProperties(createAwsStackContainerFromEndpoint(endpoint), requestedServices);
         });
     }
 

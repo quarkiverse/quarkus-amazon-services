@@ -3,6 +3,7 @@ package io.quarkiverse.amazon.common.deployment.devservices;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -15,12 +16,17 @@ import org.junit.jupiter.api.Test;
 import io.quarkiverse.amazon.common.deployment.spi.AwsStackContainer;
 import io.quarkiverse.amazon.common.deployment.spi.DevServicesAwsStackExtensionProvider;
 import io.quarkiverse.amazon.common.deployment.spi.DevServicesAwsStackProviderBuildItem;
+import io.quarkiverse.amazon.common.runtime.AwsStackDevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.DevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.FlociDevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig.AwsStack;
+import io.quarkus.deployment.IsDockerWorking;
+import io.quarkus.deployment.builditem.DevServicesAdditionalConfigBuildItem;
+import io.quarkus.deployment.builditem.DevServicesComposeProjectBuildItem;
 import io.quarkus.deployment.builditem.DevServicesRegistryBuildItem;
-import io.quarkus.deployment.builditem.DevServicesResultBuildItem;
+import io.quarkus.deployment.builditem.DockerStatusBuildItem;
+import io.quarkus.deployment.builditem.LaunchModeBuildItem;
 import io.quarkus.deployment.builditem.Startable;
 import io.quarkus.deployment.dev.devservices.DevServicesConfig;
 import io.quarkus.runtime.LaunchMode;
@@ -32,14 +38,16 @@ class DevServicesClientConfigReloadTest {
     }
 
     @Test
-    void recalculatesClientPropertiesWithoutRestartingTheStack() {
+    void recalculatesClientPropertiesWithoutReprovisioningTheStack() {
         String prefix = "test.clients";
         var config = new SmallRyeConfigBuilder().withMapping(DevServicesConfig.class)
-                .withMapping(GlobalDevServicesBuildTimeConfig.class).withMapping(FlociDevServicesBuildTimeConfig.class).build();
-        var registry = new DevServicesRegistryBuildItem(UUID.randomUUID(), config.getConfigMapping(DevServicesConfig.class),
-                LaunchMode.DEVELOPMENT, config);
+                .withMapping(GlobalDevServicesBuildTimeConfig.class).withMapping(FlociDevServicesBuildTimeConfig.class)
+                .withDefaultValue("quarkus.aws.devservices.shared", "false").build();
+        var devServices = config.getConfigMapping(DevServicesConfig.class);
+        var registry = new DevServicesRegistryBuildItem(UUID.randomUUID(), devServices, LaunchMode.DEVELOPMENT, config);
         AtomicInteger starts = new AtomicInteger();
         AtomicInteger closes = new AtomicInteger();
+        AtomicInteger preparations = new AtomicInteger();
         Startable stack = new Startable() {
             public void start() {
                 starts.incrementAndGet();
@@ -57,38 +65,49 @@ class DevServicesClientConfigReloadTest {
                 return "client-config-reload";
             }
         };
+        var processor = new FlociDevServicesProcessor() {
+            @Override
+            protected Startable createContainer(DevServicesComposeProjectBuildItem compose,
+                    GlobalDevServicesBuildTimeConfig global, AwsStackDevServicesBuildTimeConfig settings,
+                    boolean useSharedNetwork, LaunchModeBuildItem launchMode,
+                    List<DevServicesAwsStackProviderBuildItem> requests) {
+                return stack;
+            }
+        };
+        var docker = new DockerStatusBuildItem(new IsDockerWorking() {
+            @Override
+            public boolean getAsBoolean() {
+                return true;
+            }
+        });
+        var launchMode = new LaunchModeBuildItem(LaunchMode.DEVELOPMENT, Optional.empty(), false, Optional.empty(), false);
         var settings = new Settings(Optional.of(true), Map.of(), Optional.of(AwsStack.FLOCI));
         try {
             for (String name : List.of("first", "second")) {
                 var provider = new DevServicesAwsStackExtensionProvider() {
                     public void prepareAwsStackContainer(AwsStackContainer container) {
-                    }
-
-                    public void reuseAwsStackContainer(AwsStackContainer container) {
+                        preparations.incrementAndGet();
                     }
 
                     public Function<AwsStackContainer, Map<String, String>> getClientConfig() {
                         return container -> Map.of(prefix + "." + name + ".endpoint-override",
-                                container.getEndpoint().toString(),
-                                prefix + "." + name + ".region", name.equals("first") ? "us-east-1" : "eu-west-1");
+                                container.getEndpoint().toString());
                     }
                 };
                 var requests = List.of(new DevServicesAwsStackProviderBuildItem("test", settings, provider));
-                var request = DevServicesResultBuildItem.owned().feature("client-config-reload").serviceName(prefix)
-                        .serviceConfig(AbstractDevServicesAwsStackProcessor.buildServiceConfig(
-                                config.getConfigMapping(GlobalDevServicesBuildTimeConfig.class),
-                                config.getConfigMapping(FlociDevServicesBuildTimeConfig.class), requests))
-                        .startable(() -> stack).configProvider(s -> Map.of("stack.endpoint", s.getConnectionInfo())).build();
-                var additional = new FlociDevServicesProcessor().clientConfig("stack.endpoint", requests);
+                var additional = new ArrayList<DevServicesAdditionalConfigBuildItem>();
+                var request = processor.startAwsStackDevService(docker, new DevServicesComposeProjectBuildItem(), launchMode,
+                        List.of(), devServices, config.getConfigMapping(GlobalDevServicesBuildTimeConfig.class),
+                        config.getConfigMapping(FlociDevServicesBuildTimeConfig.class), requests, additional::add);
                 Map<String, String> actual = registry
-                        .startAll(List.of(request), List.of(), List.of(additional), null).configs();
+                        .startAll(List.of(request), List.of(), additional, null).configs();
                 assertEquals("http://localhost:4566", actual.get(prefix + "." + name + ".endpoint-override"));
-                assertEquals(name.equals("first") ? "us-east-1" : "eu-west-1", actual.get(prefix + "." + name + ".region"));
                 if (name.equals("second")) {
                     assertFalse(actual.containsKey(prefix + ".first.endpoint-override"));
                 }
             }
             assertEquals(1, starts.get());
+            assertEquals(1, preparations.get());
             assertEquals(0, closes.get());
         } finally {
             registry.closeOwnRunningServices();

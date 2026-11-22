@@ -1,7 +1,6 @@
 package io.quarkiverse.amazon.sdk.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
@@ -17,6 +16,7 @@ import io.quarkiverse.amazon.common.runtime.DevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig.AwsStack;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkBuildTimeConfig;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkDevServicesRuntimeConfig;
 import io.smallrye.config.SmallRyeConfig;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -75,10 +75,10 @@ class DevServicesSelectionTest {
         var byStack = requests.stream().collect(java.util.stream.Collectors.toMap(
                 request -> request.getConfig().provider().orElseThrow(),
                 request -> request.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK)));
-        assertEquals(java.util.Set.of("quarkus.aws.\"<default>\".endpoint-override", "quarkus.aws.local.endpoint-override"),
+        assertEquals(java.util.Set.of(endpoint(ClientUtil.DEFAULT_CLIENT_NAME), endpoint("local")),
                 byStack.get(AwsStack.FLOCI).keySet().stream().filter(key -> key.endsWith(".endpoint-override"))
                         .collect(java.util.stream.Collectors.toSet()));
-        assertEquals(java.util.Set.of("quarkus.aws.\"other\".endpoint-override"),
+        assertEquals(java.util.Set.of(endpoint("other")),
                 byStack.get(AwsStack.MOTO).keySet().stream().filter(key -> key.endsWith(".endpoint-override"))
                         .collect(java.util.stream.Collectors.toSet()));
     }
@@ -115,27 +115,8 @@ class DevServicesSelectionTest {
                 ses.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = { "quarkus.aws.local", "quarkus.aws.\"local\"", "quarkus.aws.\"local.eu\"" })
-    void publishesDefaultsOnTheExistingClientEntry(String prefix) {
-        SmallRyeConfig config = config(Map.of(prefix + ".region", "eu-west-1"));
-        var settings = settings(config);
-        String name = prefix.contains("local.eu") ? "local.eu" : "local";
-        var provider = AmazonSdkDevServicesProcessor.provider("ecr", List.of(name), settings, config);
-        var defaults = provider.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK);
-        assertEquals("http://stub-aws:4566", defaults.get(prefix + ".endpoint-override"));
-        assertFalse(defaults.containsKey(prefix + ".region"));
-    }
-
-    @Test
-    void leavesExplicitRegionAndCredentialGroupUntouched() {
-        SmallRyeConfig config = config(Map.of("quarkus.aws.region", "eu-west-1",
-                "quarkus.aws.credentials.static-provider.access-key-id", "partial-identity"));
-        var settings = settings(config);
-        var provider = AmazonSdkDevServicesProcessor.provider("ecr", List.of("local"), settings, config);
-        var defaults = provider.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK);
-        assertEquals(Map.of("quarkus.aws.local.endpoint-override", "http://stub-aws:4566"), defaults);
-        assertFalse(defaults.keySet().stream().anyMatch(key -> key.contains("credentials")));
+    private static String endpoint(String name) {
+        return AmazonSdkDevServicesRuntimeConfig.clientPrefix(name) + ".endpoint-override";
     }
 
     @Test

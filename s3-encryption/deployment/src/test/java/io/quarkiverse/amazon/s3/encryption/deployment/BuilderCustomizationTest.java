@@ -22,7 +22,9 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import io.quarkiverse.amazon.common.AmazonClient;
 import io.quarkiverse.amazon.common.AmazonClient.AmazonClientLiteral;
 import io.quarkiverse.amazon.common.AmazonClientBuilder;
+import io.quarkiverse.amazon.devservices.kms.RequireKmsDevServicesBuildItem;
 import io.quarkiverse.amazon.s3.encryption.S3Encryption;
+import io.quarkus.deployment.builditem.ServiceStartBuildItem;
 import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -38,7 +40,11 @@ class BuilderCustomizationTest {
             .overrideConfigKey("quarkus.s3-encryption.endpoint-override", "http://localhost:12344")
             .overrideConfigKey("quarkus.s3-encryption.aws.region", "us-east-1")
             .overrideConfigKey("quarkus.s3-encryption.aws.credentials.type", "anonymous")
-            .overrideConfigKey("quarkus.s3-encryption.\"builder-only\".endpoint-override", "http://localhost:12345");
+            .overrideConfigKey("quarkus.s3-encryption.\"builder-only\".endpoint-override", "http://localhost:12345")
+            .addBuildChainCustomizer(chain -> chain.addBuildStep(context -> {
+                assertTrue(context.consumeMulti(RequireKmsDevServicesBuildItem.class).isEmpty());
+                context.produce(new ServiceStartBuildItem("no-kms-for-custom-builders"));
+            }).consumes(RequireKmsDevServicesBuildItem.class).produces(ServiceStartBuildItem.class).build());
 
     @Inject
     S3EncryptionClient sync;

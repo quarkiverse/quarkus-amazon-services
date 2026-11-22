@@ -160,7 +160,7 @@ public class S3EncryptionClientFactory implements SdkAutoCloseable {
         }
     }
 
-    void configureMaterials(String name, KmsClient borrowed, ExecutionInterceptor telemetry,
+    void configureMaterials(String name, KmsClient borrowed, boolean borrowsS3, ExecutionInterceptor telemetry,
             Instance<Keyring> keyrings, Instance<CryptographicMaterialsManager> managers,
             Consumer<Keyring> setKeyring, Consumer<CryptographicMaterialsManager> setManager) {
         var client = config.encryptionFor(name);
@@ -187,7 +187,9 @@ public class S3EncryptionClientFactory implements SdkAutoCloseable {
             return;
         }
         var kmsEndpoint = client.kmsEndpointOverride().or(defaults::kmsEndpointOverride);
-        Optional<LocalKms> localKms = borrowed == null && kmsEndpoint.isEmpty() ? local(name, LocalServices::kms)
+        Optional<LocalKms> localKms = borrowed == null && kmsEndpoint.isEmpty()
+                ? local(name, LocalServices::kms)
+                        .filter(connection -> connection.allowRemoteS3() || (!borrowsS3 && localS3(name).isPresent()))
                 : Optional.empty();
         keyId = keyId.or(() -> localKms.flatMap(LocalKms::keyAlias));
         if (keyId.isEmpty()) {

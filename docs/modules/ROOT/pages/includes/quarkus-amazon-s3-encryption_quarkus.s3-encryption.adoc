@@ -7,6 +7,113 @@ h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-enabled]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-enabled[`+++quarkus.s3-encryption.devservices.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.s3-encryption.devservices.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+If a local AWS stack should be used. (default to true) If this is true and endpoint-override is not configured then a local AWS stack will be started and will be used instead of the given configuration. The local AWS stack is provided by the stack provider configured with `provider`. Overrides `quarkus.aws.devservices.enabled`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-container-properties-container-properties]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-container-properties-container-properties[`+++quarkus.s3-encryption.devservices.container-properties."container-properties"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.s3-encryption.devservices.container-properties."container-properties"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Generic properties that are pass for additional container configuration. They override `quarkus.aws.devservices.container-properties` and the stack's container properties.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_CONTAINER_PROPERTIES__CONTAINER_PROPERTIES_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-provider]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-provider[`+++quarkus.s3-encryption.devservices.provider+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.s3-encryption.devservices.provider+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto"
+
+This allows per-service override of the global stack selection.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_PROVIDER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_PROVIDER+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`floci`, `localstack`, `ministack`, `moto`
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-buckets]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-buckets[`+++quarkus.s3-encryption.devservices.buckets+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.s3-encryption.devservices.buckets+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The buckets to create on startup.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_BUCKETS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_BUCKETS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|`+++default+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-key-aliases]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-devservices-key-aliases[`+++quarkus.s3-encryption.devservices.key-aliases+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.s3-encryption.devservices.key-aliases+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Local KMS aliases to provision. The first alias is used as the wrapping key when no material source is configured.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_KEY_ALIASES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_S3_ENCRYPTION_DEVSERVICES_KEY_ALIASES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-s3-encryption_quarkus-s3-encryption-s3-client-name]] [.property-path]##link:#quarkus-amazon-s3-encryption_quarkus-s3-encryption-s3-client-name[`+++quarkus.s3-encryption.s3-client-name+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.s3-encryption.s3-client-name+++[]

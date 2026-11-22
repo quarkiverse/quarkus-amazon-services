@@ -259,6 +259,10 @@ echo "#### Tests init completed"
 
 Some extensions support additional configuration to be applied at startup. Refer to the extension documentation.
 
+When live reload reuses a stack without starting or discovering the container again, Dev Services refreshes the
+client configuration without rerunning resource setup (for example, creating S3 buckets or SQS queues).
+If a resource is missing, restart dev mode or create it in the local stack.
+
 == Dev Services Configuration Reference
 
 These settings apply to every extension.

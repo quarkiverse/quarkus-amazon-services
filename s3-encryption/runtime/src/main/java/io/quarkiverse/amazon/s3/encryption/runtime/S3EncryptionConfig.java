@@ -13,6 +13,7 @@ import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.quarkus.runtime.configuration.MemorySize;
 import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithDefault;
 import io.smallrye.config.WithDefaults;
 import io.smallrye.config.WithParentName;
 import io.smallrye.config.WithUnnamedKey;
@@ -62,6 +63,10 @@ public interface S3EncryptionConfig extends S3Config {
     interface LocalKms extends Connection {
         /** Test alias provisioned for this connection, never inherited by another client. */
         Optional<String> keyAlias();
+
+        /** True when the app explicitly requested local KMS, even if S3 is not local. */
+        @WithDefault("false")
+        boolean allowRemoteS3();
     }
 
     @ConfigGroup

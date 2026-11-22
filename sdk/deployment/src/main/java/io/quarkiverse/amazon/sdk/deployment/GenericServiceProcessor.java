@@ -17,6 +17,7 @@ import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkDevServicesRuntimeConfig;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.runtime.BeanContainer;
 import io.quarkus.core.Phase;
@@ -56,8 +57,9 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
         registrar.forService(AmazonClientFactory.class, configName())
                 .atPhase(Phase.DATA)
                 .require(AmazonSdkConfig.class)
+                .require(AmazonSdkDevServicesRuntimeConfig.class)
                 .require(BeanContainer.class)
-                .onStart((ctx, config, container) -> new AmazonSdkClientFactory(config, container, syncBuilder,
+                .onStart((ctx, config, local, container) -> new AmazonSdkClientFactory(config, local, container, syncBuilder,
                         asyncBuilder));
         setupExtension(extensions);
     }

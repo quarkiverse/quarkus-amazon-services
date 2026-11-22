@@ -24,8 +24,19 @@ public final class ResolvedClientConfig implements AmazonClientConfig {
     }
 
     public static AmazonClientConfig generic(AmazonSdkConfig global, String name) {
-        return new ResolvedClientConfig(new Layer(global.clients().get(name), "quarkus.aws.\"" + name + '"'),
-                new Layer(global.shared(), "quarkus.aws"));
+        return generic(global, name, null, null);
+    }
+
+    public static AmazonClientConfig generic(AmazonSdkConfig global, String name, GenericClientConfig local,
+            String localPrefix) {
+        var named = global.clients().get(name);
+        var shared = global.shared();
+        if (local != null && ((named != null && named.sdk().endpointOverride().isPresent())
+                || shared.sdk().endpointOverride().isPresent())) {
+            local = null;
+        }
+        return new ResolvedClientConfig(new Layer(named, "quarkus.aws.\"" + name + '"'), new Layer(shared, "quarkus.aws"),
+                new Layer(local, localPrefix));
     }
 
     public static AmazonClientConfig dedicated(HasAmazonClientRuntimeConfig service, AmazonSdkConfig global,

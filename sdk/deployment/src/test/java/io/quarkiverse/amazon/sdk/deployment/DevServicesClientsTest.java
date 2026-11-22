@@ -2,6 +2,7 @@ package io.quarkiverse.amazon.sdk.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URI;
 
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkiverse.amazon.common.AmazonClient;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
@@ -61,6 +63,8 @@ class DevServicesClientsTest {
 
     @ConfigProperty(name = "test.aws.requested-services")
     String services;
+    @Inject
+    AmazonSdkConfig sharedConfig;
 
     @Test
     void configuresOnlyRequestedClientsWithoutAnExplicitEndpoint() {
@@ -75,6 +79,13 @@ class DevServicesClientsTest {
         assertEquals(Region.EU_WEST_3, async.serviceClientConfiguration().region());
         assertEquals("stub-secret", ((AwsCredentialsProvider) async.serviceClientConfiguration().credentialsProvider())
                 .resolveCredentials().secretAccessKey());
+    }
+
+    @Test
+    void localDefaultsDoNotAppearInConfigurationInheritedByDedicatedClients() {
+        var shared = sharedConfig.clients().get("local");
+        assertTrue(shared == null || (shared.sdk().endpointOverride().isEmpty() && shared.aws().region().isEmpty()
+                && shared.aws().credentials().isEmpty()));
     }
 
     @Test

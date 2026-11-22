@@ -151,6 +151,44 @@ For the async encryption API this requires `@S3Crt` on the injection; a CRT HTTP
 (`async-client.type=aws-crt`) is not sufficient. Invalid combinations fail at build time.
 Explicit native builder changes remain the application's responsibility.
 
+=== Dev Services
+
+In dev and test modes, Dev Services can provision buckets and KMS aliases for the S3 and KMS clients
+created by the encryption extension. Borrowed clients use the Dev Services settings of their own extensions.
+
+.Use local S3 and KMS
+[source,properties]
+----
+quarkus.s3-encryption.devservices.buckets=my-encrypted-bucket
+# The first alias is the wrapping key when no key is configured.
+quarkus.s3-encryption.devservices.key-aliases=alias/quarkus-s3-encryption
+----
+
+You can also set `kms-key-id` to an `alias/...` to provision that alias when S3 is local.
+If you supply custom materials, leave `kms-key-id` and `devservices.key-aliases` unset.
+
+.Use local S3 with an existing KMS client
+[source,properties]
+----
+quarkus.s3-encryption.devservices.buckets=my-encrypted-bucket
+# Reuse the @AmazonClient("keys") KmsClient and a key it can access.
+quarkus.s3-encryption.kms-client-name=keys
+quarkus.s3-encryption.kms-key-id=alias/my-wrapping-key
+----
+
+For a KMS key ID or ARN, use a borrowed KMS client or set `kms-endpoint-override`.
+For S3 clients that use an explicit endpoint or borrow an existing client, set `devservices.key-aliases`
+to explicitly opt in to local KMS.
+
+.Use application-configured connections
+[source,properties]
+----
+quarkus.s3-encryption.devservices.enabled=false
+----
+
+Clients created by the encryption extension use the configured settings or the usual AWS SDK defaults.
+Borrowed clients keep their existing connection settings, including any Dev Services they use.
+
 === Configuration reference
 
 include::../includes/quarkus-amazon-s3-encryption.adoc[]
