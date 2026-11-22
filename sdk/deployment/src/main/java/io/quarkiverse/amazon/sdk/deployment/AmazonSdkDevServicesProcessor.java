@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import org.eclipse.microprofile.config.Config;
 import org.eclipse.microprofile.config.ConfigProvider;
 
-import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.deployment.AmazonClientRequirementBuildItem;
 import io.quarkiverse.amazon.common.deployment.spi.AwsStackContainer;
 import io.quarkiverse.amazon.common.deployment.spi.DevServicesAwsStackExtensionProvider;
 import io.quarkiverse.amazon.common.deployment.spi.DevServicesAwsStackProviderBuildItem;
@@ -29,16 +29,16 @@ import io.smallrye.config.DefaultValuesConfigSource;
 @BuildSteps(onlyIf = IsDevServicesSupportedByLaunchMode.class)
 public class AmazonSdkDevServicesProcessor {
     @BuildStep
-    void setup(List<AmazonSdkServiceBuildItem> services, List<RequireAmazonClientInjectionBuildItem> injections,
+    void setup(List<AmazonSdkServiceBuildItem> services, List<AmazonClientRequirementBuildItem> requirements,
             AmazonSdkBuildTimeConfig config, GlobalDevServicesBuildTimeConfig globalConfig,
             BuildProducer<DevServicesAwsStackProviderBuildItem> providers) {
         if (!globalConfig.enabled().orElse(true)) {
             return;
         }
         for (AmazonSdkServiceBuildItem service : services) {
-            List<String> clients = injections.stream()
+            List<String> clients = requirements.stream()
                     .filter(i -> i.getClassName().equals(service.syncClient) || i.getClassName().equals(service.asyncClient))
-                    .map(RequireAmazonClientInjectionBuildItem::getName).distinct().sorted().toList();
+                    .map(AmazonClientRequirementBuildItem::getName).distinct().sorted().toList();
             providers(service.service, clients, config, globalConfig, ConfigProvider.getConfig()).forEach(providers::produce);
         }
     }

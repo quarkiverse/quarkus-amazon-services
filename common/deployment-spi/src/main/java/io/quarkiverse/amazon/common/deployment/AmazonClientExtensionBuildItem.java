@@ -26,6 +26,7 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
     private final Class<?> syncClientBuilderClass;
     private final Class<?> asyncClientBuilderClass;
     private final Class<?> presignerBuilderClass;
+    private final boolean customClientCreation;
 
     public AmazonClientExtensionBuildItem(
             String configName,
@@ -39,6 +40,24 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
             Class<?> presignerBuilderClass,
             HasTransportBuildTimeConfig transportBuildTimeConfig,
             HasSdkBuildTimeConfig hasSdkBuildTimeConfig) {
+        this(configName, amazonServiceClientName, builtinInterceptorsPath, syncClientName, syncClientBuilderClass,
+                asyncClientName, asyncClientBuilderClass, presignerClientName, presignerBuilderClass, transportBuildTimeConfig,
+                hasSdkBuildTimeConfig, false);
+    }
+
+    public AmazonClientExtensionBuildItem(
+            String configName,
+            String amazonServiceClientName,
+            String builtinInterceptorsPath,
+            DotName syncClientName,
+            Class<?> syncClientBuilderClass,
+            DotName asyncClientName,
+            Class<?> asyncClientBuilderClass,
+            DotName presignerClientName,
+            Class<?> presignerBuilderClass,
+            HasTransportBuildTimeConfig transportBuildTimeConfig,
+            HasSdkBuildTimeConfig hasSdkBuildTimeConfig,
+            boolean customClientCreation) {
         this.configName = configName;
         this.amazonServiceClientName = amazonServiceClientName;
         this.builtinInterceptorsPath = builtinInterceptorsPath;
@@ -50,6 +69,7 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
         this.presignerBuilderClass = presignerBuilderClass;
         this.transportBuildTimeConfig = transportBuildTimeConfig;
         this.hasSdkBuildTimeConfig = hasSdkBuildTimeConfig;
+        this.customClientCreation = customClientCreation;
     }
 
     public String getConfigName() {
@@ -102,5 +122,10 @@ public final class AmazonClientExtensionBuildItem extends MultiBuildItem {
 
     public Class<?> getPresignerBuilderClass() {
         return presignerBuilderClass;
+    }
+
+    /** Whether the extension assembles its own clients and declares their transports. */
+    public boolean hasCustomClientCreation() {
+        return customClientCreation;
     }
 }

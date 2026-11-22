@@ -14,6 +14,8 @@ public @interface S3ClientRoute {
 
     boolean crt();
 
+    String variant() default "";
+
     final class Literal extends AnnotationLiteral<S3ClientRoute> implements S3ClientRoute {
         private final String name;
         private final boolean crt;
@@ -29,6 +31,10 @@ public @interface S3ClientRoute {
 
         public boolean crt() {
             return crt;
+        }
+
+        public String variant() {
+            return "";
         }
     }
 }

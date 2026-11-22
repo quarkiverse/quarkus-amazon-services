@@ -1,5 +1,6 @@
 package io.quarkiverse.it.amazon;
 
+import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.is;
@@ -8,6 +9,7 @@ import static org.hamcrest.Matchers.startsWith;
 import java.time.Duration;
 
 import org.awaitility.Awaitility;
+import org.hamcrest.Matcher;
 import org.junit.jupiter.api.Test;
 
 import io.quarkus.test.common.DevServicesContext;
@@ -16,6 +18,10 @@ import io.restassured.RestAssured;
 
 @QuarkusTest
 public class AmazonS3Test {
+    private static final Matcher<String> CRT_RESULT = anyOf(is("sample S3 object"), allOf(
+            startsWith("No bean found for required type [interface software.amazon.awssdk.services.s3.S3AsyncClient]"),
+            containsString("@io.quarkiverse.amazon.s3.runtime.S3Crt()")));
+
     DevServicesContext context;
 
     @Test
@@ -50,14 +56,12 @@ public class AmazonS3Test {
 
     @Test
     public void testS3CrtAsync() {
-        RestAssured.when().get("/test/s3/crt-async").then().body(anyOf(is("sample S3 object"),
-                is("No bean found for required type [interface software.amazon.awssdk.services.s3.S3AsyncClient] and qualifiers [[@io.quarkiverse.amazon.s3.runtime.S3Crt()]]")));
+        RestAssured.when().get("/test/s3/crt-async").then().body(CRT_RESULT);
     }
 
     @Test
     public void testS3CrtAsyncVertxContext() {
-        RestAssured.when().get("/test/s3/crt-async-context").then().body(anyOf(is("sample S3 object"),
-                is("No bean found for required type [interface software.amazon.awssdk.services.s3.S3AsyncClient] and qualifiers [[@io.quarkiverse.amazon.s3.runtime.S3Crt()]]")));
+        RestAssured.when().get("/test/s3/crt-async-context").then().body(CRT_RESULT);
     }
 
     @Test
@@ -72,8 +76,7 @@ public class AmazonS3Test {
 
     @Test
     public void testCopyS3CrtAsync() {
-        RestAssured.when().get("/test/s3-transfer-manager/crt-async").then().body(anyOf(is("sample S3 object"),
-                is("No bean found for required type [interface software.amazon.awssdk.services.s3.S3AsyncClient] and qualifiers [[@io.quarkiverse.amazon.s3.runtime.S3Crt()]]")));
+        RestAssured.when().get("/test/s3-transfer-manager/crt-async").then().body(CRT_RESULT);
     }
 
     @Test

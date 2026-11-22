@@ -1,6 +1,7 @@
 package io.quarkiverse.amazon.common.deployment;
 
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.getNamedClientInjection;
+import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.getNamedInjection;
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.injectionPointAnnotationsBuilder;
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.namedBuilder;
 import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.namedClient;
@@ -12,11 +13,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Singleton;
 
-import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
 import org.jboss.jandex.ParameterizedType;
@@ -34,6 +35,7 @@ import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem.ExtendedBeanConfigurator;
+import io.quarkus.arc.deployment.TransformedAnnotationsBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.arc.processor.InjectionPointInfo;
 import io.quarkus.core.Phase;
@@ -74,39 +76,44 @@ public class AmazonClientExtensionsProcessor {
     @BuildStep
     void discoverClientInjectionPoints(
             List<AmazonClientExtensionBuildItem> amazonExtensions,
+            List<AmazonClientInjectionRouteBuildItem> bindings,
             BeanRegistrationPhaseBuildItem beanRegistrationPhase,
+            TransformedAnnotationsBuildItem annotations,
             BuildProducer<RequireAmazonClientInjectionBuildItem> requireClientInjectionProducer) {
 
-        amazonExtensions.forEach(extension -> discoverClientInjectionPointsInternal(extension, beanRegistrationPhase,
-                requireClientInjectionProducer));
-    }
-
-    protected void discoverClientInjectionPointsInternal(
-            AmazonClientExtensionBuildItem extension,
-            BeanRegistrationPhaseBuildItem beanRegistrationPhase,
-            BuildProducer<RequireAmazonClientInjectionBuildItem> requireClientInjectionProducer) {
-
-        // Discover all clients injections
         for (InjectionPointInfo injectionPoint : beanRegistrationPhase.getInjectionPoints()) {
-
-            Type injectedType = getInjectedType(injectionPoint);
-
-            if (extension.getSyncClientName().equals(injectedType.name())) {
-                requireClientInjectionProducer
-                        .produce(new RequireAmazonClientInjectionBuildItem(extension.getSyncClientName(),
-                                getNamedClientInjection(injectionPoint)));
-            }
-            if (extension.getAsyncClientName().equals(injectedType.name())) {
-                requireClientInjectionProducer
-                        .produce(new RequireAmazonClientInjectionBuildItem(extension.getAsyncClientName(),
-                                getNamedClientInjection(injectionPoint)));
-            }
-            if (extension.getPresignerClientName() != null && extension.getPresignerClientName().equals(injectedType.name())) {
-                requireClientInjectionProducer
-                        .produce(new RequireAmazonClientInjectionBuildItem(extension.getPresignerClientName(),
-                                getNamedClientInjection(injectionPoint)));
+            DotName injectedType = getInjectedType(injectionPoint).name();
+            DotName clientType = resolveClientType(injectionPoint, injectedType, bindings);
+            for (var extension : amazonExtensions) {
+                if (extension.getSyncClientName().equals(clientType) || extension.getAsyncClientName().equals(clientType)) {
+                    Class<?> builderType = extension.getSyncClientName().equals(clientType)
+                            ? extension.getSyncClientBuilderClass()
+                            : extension.getAsyncClientBuilderClass();
+                    boolean builder = builderType != null && injectedType.equals(DotName.createSimple(builderType));
+                    String name = getNamedInjection(injectionPoint, builder, annotations);
+                    requireClientInjectionProducer.produce(new RequireAmazonClientInjectionBuildItem(clientType, name,
+                            injectionPoint.getRequiredQualifiers()));
+                }
+                if (injectedType.equals(extension.getPresignerClientName())) {
+                    requireClientInjectionProducer.produce(
+                            new RequireAmazonClientInjectionBuildItem(injectedType, getNamedClientInjection(injectionPoint)));
+                }
             }
         }
+    }
+
+    private static DotName resolveClientType(InjectionPointInfo injection, DotName injectedType,
+            List<AmazonClientInjectionRouteBuildItem> bindings) {
+        // @S3Encryption S3Client requests S3EncryptionClient; plain S3Client uses the default binding.
+        // S3EncryptionClient.Builder requests S3EncryptionClient through an unqualified builder binding.
+        return bindings.stream()
+                .filter(binding -> binding.getInjectionType().equals(injectedType))
+                .filter(binding -> binding.getQualifier() != null
+                        && injection.getRequiredQualifier(binding.getQualifier()) != null)
+                .map(AmazonClientInjectionRouteBuildItem::getClientType).findFirst()
+                .orElseGet(() -> bindings.stream()
+                        .filter(binding -> binding.getQualifier() == null && binding.getInjectionType().equals(injectedType))
+                        .map(AmazonClientInjectionRouteBuildItem::getClientType).findFirst().orElse(injectedType));
     }
 
     private Type getInjectedType(InjectionPointInfo injectionPoint) {
@@ -121,26 +128,40 @@ public class AmazonClientExtensionsProcessor {
     }
 
     @BuildStep
+    void forwardClientInjections(List<RequireAmazonClientInjectionBuildItem> injections,
+            BuildProducer<AmazonClientRequirementBuildItem> requirements) {
+        // Dependencies can add to the effective requirements without feeding back into injection discovery.
+        for (var injection : injections) {
+            requirements.produce(new AmazonClientRequirementBuildItem(injection.getClassName(), injection.getName()));
+        }
+    }
+
+    @BuildStep
     void discover(
             List<AmazonClientExtensionBuildItem> amazonExtensions,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjectionPoints,
+            List<AmazonClientRequirementBuildItem> requirements,
             BuildProducer<RequireAmazonClientBuildItem> requireClientProducer) {
 
-        amazonExtensions.forEach(extension -> discoverClient(extension, amazonClientInjectionPoints, requireClientProducer));
+        standardExtensions(amazonExtensions)
+                .forEach(extension -> discoverClient(extension, requirements, requireClientProducer));
+    }
+
+    private static Stream<AmazonClientExtensionBuildItem> standardExtensions(List<AmazonClientExtensionBuildItem> extensions) {
+        return extensions.stream().filter(extension -> !extension.hasCustomClientCreation());
     }
 
     protected void discoverClient(
             AmazonClientExtensionBuildItem extension,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjectionPoints,
+            List<AmazonClientRequirementBuildItem> requirements,
             BuildProducer<RequireAmazonClientBuildItem> requireClientProducer) {
         Optional<DotName> syncClassName = Optional.empty();
         Optional<DotName> asyncClassName = Optional.empty();
 
-        for (RequireAmazonClientInjectionBuildItem requireInjectionPoint : amazonClientInjectionPoints) {
-            if (extension.getSyncClientName().equals(requireInjectionPoint.getClassName())) {
+        for (var requirement : requirements) {
+            if (extension.getSyncClientName().equals(requirement.getClassName())) {
                 syncClassName = Optional.of(extension.getSyncClientName());
             }
-            if (extension.getAsyncClientName().equals(requireInjectionPoint.getClassName())) {
+            if (extension.getAsyncClientName().equals(requirement.getClassName())) {
                 asyncClassName = Optional.of(extension.getAsyncClientName());
             }
         }
@@ -175,7 +196,8 @@ public class AmazonClientExtensionsProcessor {
             List<RequireAmazonClientBuildItem> clientRequirements,
             BuildProducer<RequireAmazonClientTransportBuilderBuildItem> clientProducer) {
 
-        amazonExtensions.forEach(extension -> setupClient(extension, clientRequirements, clientProducer));
+        standardExtensions(amazonExtensions)
+                .forEach(extension -> setupClient(extension, clientRequirements, clientProducer));
     }
 
     protected void setupClient(
@@ -186,12 +208,11 @@ public class AmazonClientExtensionsProcessor {
         Optional<DotName> syncClassName = Optional.empty();
         Optional<DotName> asyncClassName = Optional.empty();
 
-        for (RequireAmazonClientBuildItem clientRequirement : clientRequirements) {
-
-            if (clientRequirement.getSyncClassName().filter(extension.getSyncClientName()::equals).isPresent()) {
+        for (var requirement : clientRequirements) {
+            if (requirement.getSyncClassName().filter(extension.getSyncClientName()::equals).isPresent()) {
                 syncClassName = Optional.of(extension.getSyncClientName());
             }
-            if (clientRequirement.getAsyncClassName().filter(extension.getAsyncClientName()::equals).isPresent()) {
+            if (requirement.getAsyncClassName().filter(extension.getAsyncClientName()::equals).isPresent()) {
                 asyncClassName = Optional.of(extension.getAsyncClientName());
             }
         }
@@ -207,8 +228,9 @@ public class AmazonClientExtensionsProcessor {
     @Consume(AmazonHttpClientsCheckedBuildItem.class)
     void createClientBuilders(
             List<AmazonClientExtensionBuildItem> amazonExtensions,
+            List<AmazonClientInjectionRouteBuildItem> bindings,
             ServiceRegistrar registrar,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
+            List<AmazonClientRequirementBuildItem> requirements,
             List<RequireAmazonTelemetryBuildItem> amazonRequireTelemtryClients,
             List<AmazonClientSyncTransportBuildItem> syncTransports,
             List<AmazonClientAsyncTransportBuildItem> asyncTransports,
@@ -218,24 +240,27 @@ public class AmazonClientExtensionsProcessor {
             BuildProducer<AmazonClientAsyncResultBuildItem> clientAsync,
             Capabilities capabilities) {
         boolean vertxPresent = capabilities.isPresent(Capability.VERTX);
-        amazonExtensions.forEach(extension -> createClientBuilders(
-                extension,
-                registrar,
-                amazonClientInjections,
-                amazonRequireTelemtryClients,
-                syncTransports,
-                asyncTransports,
-                clientBuilders,
-                syntheticBeans,
-                clientSync,
-                clientAsync,
-                vertxPresent));
+        standardExtensions(amazonExtensions)
+                .forEach(extension -> createClientBuilders(
+                        extension,
+                        bindings,
+                        registrar,
+                        requirements,
+                        amazonRequireTelemtryClients,
+                        syncTransports,
+                        asyncTransports,
+                        clientBuilders,
+                        syntheticBeans,
+                        clientSync,
+                        clientAsync,
+                        vertxPresent));
     }
 
     protected void createClientBuilders(
             AmazonClientExtensionBuildItem extension,
+            List<AmazonClientInjectionRouteBuildItem> bindings,
             ServiceRegistrar registrar,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
+            List<AmazonClientRequirementBuildItem> requirements,
             List<RequireAmazonTelemetryBuildItem> amazonRequireTelemtryClients,
             List<AmazonClientSyncTransportBuildItem> amazonClientSyncTransports,
             List<AmazonClientAsyncTransportBuildItem> amazonClientAsyncTransports,
@@ -269,19 +294,19 @@ public class AmazonClientExtensionsProcessor {
         }
 
         // requiring named clients can originate from multiple sources and we may have duplicates
-        Collection<String> syncClientNames = amazonClientInjections.stream()
+        Collection<String> syncClientNames = requirements.stream()
                 .filter(c -> syncClientName.equals(c.getClassName()))
                 .map(c -> c.getName())
                 .distinct()
                 .collect(Collectors.toSet());
 
-        Collection<String> asyncClientNames = amazonClientInjections.stream()
+        Collection<String> asyncClientNames = requirements.stream()
                 .filter(c -> asyncClientName.equals(c.getClassName()))
                 .map(c -> c.getName())
                 .distinct()
                 .collect(Collectors.toSet());
 
-        Collection<String> presignerClientNames = amazonClientInjections.stream()
+        Collection<String> presignerClientNames = requirements.stream()
                 .filter(c -> presignerClientName != null && presignerClientName.equals(c.getClassName()))
                 .map(c -> c.getName())
                 .distinct()
@@ -303,7 +328,9 @@ public class AmazonClientExtensionsProcessor {
 
                 clientBuilders.produce(new AmazonClientBuilderBuildItem(syncClientBuilderClass, clientName, addOpenTelemetry));
 
-                syntheticBeans.produce(clientBean(syncClientName, syncClientBuilderClass, clientName).done());
+                var syncBean = clientBean(syncClientName, syncClientBuilderClass, clientName);
+                addBindingQualifier(syncBean, syncClientName, clientName, bindings);
+                syntheticBeans.produce(syncBean.done());
 
                 clientSync.produce(new AmazonClientSyncResultBuildItem(configName, clientName));
             }
@@ -338,11 +365,7 @@ public class AmazonClientExtensionsProcessor {
                 clientBuilders.produce(new AmazonClientBuilderBuildItem(asyncClientBuilderClass, clientName, addOpenTelemetry));
 
                 var asyncBean = clientBean(asyncClientName, asyncClientBuilderClass, clientName);
-                if (configName.equals("s3")) {
-                    asyncBean.addQualifier(AnnotationInstance.builder(DotName.createSimple(
-                            "io.quarkiverse.amazon.s3.runtime.S3ClientRoute"))
-                            .add("value", clientName).add("crt", false).build());
-                }
+                addBindingQualifier(asyncBean, asyncClientName, clientName, bindings);
                 syntheticBeans.produce(asyncBean.done());
 
                 clientAsync.produce(new AmazonClientAsyncResultBuildItem(configName, clientName));
@@ -370,6 +393,12 @@ public class AmazonClientExtensionsProcessor {
                 syntheticBeans.produce(clientBean(presignerClientName, presignerBuilderClass, clientName).done());
             }
         }
+    }
+
+    private static void addBindingQualifier(ExtendedBeanConfigurator bean, DotName type, String name,
+            List<AmazonClientInjectionRouteBuildItem> bindings) {
+        bindings.stream().filter(binding -> binding.getQualifier() == null && binding.getClientType().equals(type))
+                .map(binding -> binding.beanQualifier(name)).filter(java.util.Objects::nonNull).forEach(bean::addQualifier);
     }
 
     /** A lazily created client or presigner bean, built from its builder bean. */
