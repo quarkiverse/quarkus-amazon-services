@@ -17,3 +17,7 @@ updates:
         patterns:
           - "org.apache.maven:*"
           - "org.apache.maven.*"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
