@@ -70,8 +70,10 @@ public class ReloadTestStackProcessor extends AbstractDevServicesAwsStackProcess
     }
 
     @Override
-    protected Startable createContainer(DevServicesComposeProjectBuildItem compose, AwsStackDevServicesBuildTimeConfig config,
-            boolean useSharedNetwork, LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requests) {
+    protected Startable createContainer(DevServicesComposeProjectBuildItem compose,
+            GlobalDevServicesBuildTimeConfig globalConfig,
+            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork, LaunchModeBuildItem launchMode,
+            List<DevServicesAwsStackProviderBuildItem> requests) {
         var container = new GenericContainer<>(config.resolvedImageName())
                 .withExposedPorts(PORT)
                 .withLabel(LABEL, config.serviceName())

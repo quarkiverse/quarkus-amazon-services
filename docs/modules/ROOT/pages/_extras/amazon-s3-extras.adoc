@@ -105,6 +105,10 @@ plus the appropriate KMS permissions for SSE-KMS. No `ListBucket` permission is 
 without it S3 can return `403` rather than `404` for a missing key; diagnostics cannot reliably distinguish those cases.
 SSE-S3/SSE-KMS decryption is handled by S3; customer-provided SSE-C keys and automatic archive restoration are not supported.
 
+=== Configuration reference
+
+include::../includes/quarkus-amazon-s3-config-source.adoc[]
+
 == S3 Transfer Manager
 
 The https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/transfer-manager.html[S3 Transfer Manager] is a high-level utility of the AWS SDK on top of the asynchronous S3 client.
@@ -181,3 +185,7 @@ CompletedFileUpload upload = transferManager.uploadFile(b -> b
 ----
 
 `downloadFile`, `uploadDirectory`, `downloadDirectory` and `copy` work the same way.
+
+=== Configuration reference
+
+include::../includes/quarkus-amazon-s3-transfer-manager.adoc[]

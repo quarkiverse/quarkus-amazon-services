@@ -2,12 +2,14 @@ package io.quarkiverse.amazon.rds.runtime;
 
 import java.util.Map;
 
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
 
 @ConfigMapping(prefix = "quarkus.rds")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
+@ConfigDocFilename("quarkus-amazon-rds-credentials-provider.adoc")
 public interface RdsCredentialsProviderConfig {
 
     /**

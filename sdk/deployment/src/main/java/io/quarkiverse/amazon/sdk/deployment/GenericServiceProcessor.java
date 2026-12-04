@@ -11,11 +11,11 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInsta
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
+import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkBuildTimeConfig;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.builditem.GeneratedClassBuildItem;
@@ -26,13 +26,14 @@ import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 
 final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     private final AmazonSdkServiceBuildItem service;
-    private final AmazonSdkBuildTimeConfig config;
+    private final GlobalClientBuildTimeConfig globalBuildTimeConfig;
     private final Class<?> syncBuilder;
     private final Class<?> asyncBuilder;
 
-    GenericServiceProcessor(AmazonSdkServiceBuildItem service, AmazonSdkBuildTimeConfig config) {
+    GenericServiceProcessor(AmazonSdkServiceBuildItem service, GlobalClientBuildTimeConfig globalBuildTimeConfig) {
         this.service = service;
-        this.config = config;
+        // Generic clients use the shared quarkus.aws build-time settings as their own.
+        this.globalBuildTimeConfig = globalBuildTimeConfig;
         // The shared extension SPI still requires Class<?> for CDI builder types.
         this.syncBuilder = loadBuilder(service.syncBuilder);
         this.asyncBuilder = loadBuilder(service.asyncBuilder);
@@ -114,12 +115,17 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
 
     @Override
     protected HasTransportBuildTimeConfig transportBuildTimeConfig() {
-        return config;
+        return globalBuildTimeConfig;
     }
 
     @Override
     protected HasSdkBuildTimeConfig sdkBuildTimeConfig() {
-        return config;
+        return globalBuildTimeConfig;
+    }
+
+    @Override
+    protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
+        return globalBuildTimeConfig;
     }
 
     private static class RecorderAdapter extends AmazonClientRecorder {

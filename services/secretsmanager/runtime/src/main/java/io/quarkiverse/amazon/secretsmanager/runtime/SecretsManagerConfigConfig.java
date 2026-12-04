@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import io.quarkiverse.amazon.common.runtime.ConfigSourceFormat;
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
@@ -15,6 +16,7 @@ import io.smallrye.config.WithDefault;
 
 @ConfigMapping(prefix = "quarkus.secretsmanager.config")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
+@ConfigDocFilename("quarkus-amazon-secretsmanager-config-source.adoc")
 public interface SecretsManagerConfigConfig {
     /**
      * Whether to enable the AWS Secrets Manager ConfigSource ({@code quarkus.secretsmanager.config}).

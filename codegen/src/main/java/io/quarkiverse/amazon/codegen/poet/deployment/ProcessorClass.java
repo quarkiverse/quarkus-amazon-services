@@ -46,6 +46,8 @@ public class ProcessorClass implements ClassSpec {
             "HasTransportBuildTimeConfig");
     private final static TypeName HAS_SDK_BUILD_TIME_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "HasSdkBuildTimeConfig");
+    private static final ClassName GLOBAL_CLIENT_BUILD_TIME_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "GlobalClientBuildTimeConfig");
     private final static TypeName EXECUTION_TIME = ClassName.get("io.quarkus.deployment.annotations", "ExecutionTime");
     private final static ClassName BUILD_STEP = ClassName.get("io.quarkus.deployment.annotations", "BuildStep");
     private final static ClassName RECORD = ClassName.get("io.quarkus.deployment.annotations", "Record");
@@ -85,6 +87,9 @@ public class ProcessorClass implements ClassSpec {
                         .builder(buildTimeConfigClassName, "buildTimeConfig")
                         .build())
                 .addField(FieldSpec
+                        .builder(GLOBAL_CLIENT_BUILD_TIME_CONFIG, "globalBuildTimeConfig")
+                        .build())
+                .addField(FieldSpec
                         .builder(String.class, "AMAZON_CLIENT_NAME")
                         .addModifiers(PRIVATE, STATIC, FINAL)
                         .initializer("$S", this.quarkusFeatureName)
@@ -99,6 +104,7 @@ public class ProcessorClass implements ClassSpec {
         builder.addMethod(transportBuildTimeConfigMethod());
         // sdkBuildTimeConfig
         builder.addMethod(sdkBuildTimeConfigMethod());
+        builder.addMethod(globalBuildTimeConfigMethod());
         // createBuilders
         builder.addMethod(createBuildersMethod());
         // setup
@@ -181,6 +187,19 @@ public class ProcessorClass implements ClassSpec {
                 .addModifiers(PROTECTED)
                 .returns(HAS_TRANSPORT_BUILD_TIME_CONFIG)
                 .addStatement("return buildTimeConfig")
+                .build();
+    }
+
+    // @Override
+    // protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
+    //     return globalBuildTimeConfig;
+    // }
+    private MethodSpec globalBuildTimeConfigMethod() {
+        return MethodSpec.methodBuilder("globalBuildTimeConfig")
+                .addAnnotation(Override.class)
+                .addModifiers(PROTECTED)
+                .returns(GLOBAL_CLIENT_BUILD_TIME_CONFIG)
+                .addStatement("return globalBuildTimeConfig")
                 .build();
     }
 

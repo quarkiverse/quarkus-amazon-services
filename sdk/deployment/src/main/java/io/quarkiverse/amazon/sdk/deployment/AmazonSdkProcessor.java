@@ -19,7 +19,7 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientOwnershipBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkBuildTimeConfig;
+import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
@@ -102,7 +102,7 @@ public class AmazonSdkProcessor {
     }
 
     @BuildStep
-    void prepare(List<AmazonSdkServiceBuildItem> services, AmazonSdkBuildTimeConfig config,
+    void prepare(List<AmazonSdkServiceBuildItem> services, GlobalClientBuildTimeConfig config,
             BuildProducer<AmazonSdkServiceProcessorBuildItem> processors) {
         for (AmazonSdkServiceBuildItem service : services) {
             processors.produce(new AmazonSdkServiceProcessorBuildItem(new GenericServiceProcessor(service, config)));

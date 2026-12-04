@@ -42,7 +42,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
             GlobalDevServicesBuildTimeConfig globalConfig) {
 
         // explicitly disabled
-        if (!devServicesBuildTimeConfig.enabled().orElse(true)) {
+        if (!devServicesBuildTimeConfig.enabled().or(globalConfig::enabled).orElse(true)) {
             log.debugf(
                     "Not starting Dev Services for Amazon Services - %s, as it has been disabled in the config.",
                     serviceName);
@@ -50,6 +50,9 @@ public abstract class AbstractDevServicesAwsStackProcessor {
         }
 
         String endpointOverride = String.format(ENDPOINT_OVERRIDE, serviceName);
+        if (!ConfigUtils.isPropertyPresent(endpointOverride)) {
+            endpointOverride = "quarkus.aws.endpoint-override";
+        }
         if (ConfigUtils.isPropertyPresent(endpointOverride)) {
             log.debugf("Not starting Dev Services for Amazon Services - %s, the %s is configured.",
                     serviceName,

@@ -64,7 +64,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
      * Creates a Startable container for this stack.
      */
     protected abstract Startable createContainer(DevServicesComposeProjectBuildItem composeProjectBuildItem,
-            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
+            GlobalDevServicesBuildTimeConfig globalConfig, AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
             LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requestedServices);
 
     /**
@@ -117,7 +117,8 @@ public abstract class AbstractDevServicesAwsStackProcessor {
                             .feature(getFeatureName())
                             .serviceName(config.serviceName())
                             .serviceConfig(buildServiceConfig(globalConfig, config, requestedServices))
-                            .startable(() -> createContainer(compose, config, useSharedNetwork, launchMode, requestedServices))
+                            .startable(() -> createContainer(compose, globalConfig, config, useSharedNetwork, launchMode,
+                                    requestedServices))
                             // Cache only the connection; client properties must be recalculated on every augmentation.
                             .configProvider(s -> connectionConfig(endpointKey, s))
                             .postStartHook(s -> logStartedAndPrepareStackContainer(s, requestedServices))

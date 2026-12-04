@@ -12,6 +12,11 @@
     <name>Quarkus - Amazon Services - DynamoDB</name>
     <packaging>pom</packaging>
 
+    <properties>
+        <!-- Upstream keeps the DynamoDB models next to the DynamoDB Streams ones. -->
+        <remoteCodegenResourcesRelativePath>dynamodb</remoteCodegenResourcesRelativePath>
+    </properties>
+
     <modules>
         <module>runtime</module>
         <module>devservices</module>

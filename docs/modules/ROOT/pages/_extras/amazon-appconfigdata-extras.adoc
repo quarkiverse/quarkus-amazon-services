@@ -126,3 +126,7 @@ quarkus.appconfigdata.config.configuration-profile=my-profile
 ----
 
 The `greeting` property then resolves to `hello`.
+
+=== Configuration reference
+
+include::../includes/quarkus-amazon-appconfigdata-config-source.adoc[]

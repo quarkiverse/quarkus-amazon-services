@@ -1,6 +1,7 @@
 package io.quarkiverse.amazon.codegen.poet.runtime;
 
 import static io.quarkiverse.amazon.codegen.poet.ClientTestModels.restJsonQuarkusModel;
+import static io.quarkiverse.amazon.codegen.poet.ClientTestModels.serviceSpecificQuarkusModel;
 import static io.quarkiverse.amazon.codegen.poet.PoetMatchers.generatesTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -18,6 +19,11 @@ public class RecorderClassTest {
     @Test
     public void testRecorderClass() {
         validateGeneration(RecorderClass::new, restJsonQuarkusModel(), "test-recorder-class.java");
+    }
+
+    @Test
+    void serviceSpecificScalarsConfigureDefaultAndNamedSyncAndAsyncBuilders() {
+        validateGeneration(RecorderClass::new, serviceSpecificQuarkusModel(), "test-recorder-class-service-specific.java");
     }
 
     @Test

@@ -1,8 +1,10 @@
 package io.quarkiverse.amazon.ecr.runtime;
 
 import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
+import io.quarkiverse.amazon.common.runtime.ResolvedHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
 import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.annotations.Recorder;
@@ -17,10 +19,12 @@ import software.amazon.awssdk.services.ecr.EcrClient;
 public class EcrRecorder extends AmazonClientRecorder {
     final RuntimeValue<EcrConfig> config;
 
-    public EcrRecorder(RuntimeValue<EcrConfig> config) {
-        this.config = config;
-    }
+    final RuntimeValue<AmazonSdkConfig> globalConfig;
 
+    public EcrRecorder(RuntimeValue<EcrConfig> config, RuntimeValue<AmazonSdkConfig> globalConfig) {
+        this.config = config;
+        this.globalConfig = globalConfig;
+    }
 
     @Override
     public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
@@ -29,12 +33,12 @@ public class EcrRecorder extends AmazonClientRecorder {
 
     @Override
     public AsyncHttpClientConfig getAsyncClientConfig() {
-        return config.getValue().asyncClient();
+        return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
     }
 
     @Override
     public SyncHttpClientConfig getSyncClientConfig() {
-        return config.getValue().syncClient();
+        return ResolvedHttpClientConfig.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient());
     }
 
     @Override

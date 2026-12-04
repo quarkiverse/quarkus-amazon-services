@@ -8,6 +8,7 @@ import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
@@ -27,6 +28,8 @@ public class S3Processor extends AbstractAmazonServiceProcessor {
     private static final String AMAZON_CLIENT_NAME = "amazon-sdk-s3";
 
     S3BuildTimeConfig buildTimeConfig;
+
+    GlobalClientBuildTimeConfig globalBuildTimeConfig;
 
     @Override
     protected String amazonServiceClientName() {
@@ -76,6 +79,11 @@ public class S3Processor extends AbstractAmazonServiceProcessor {
     @Override
     protected HasTransportBuildTimeConfig transportBuildTimeConfig() {
         return buildTimeConfig;
+    }
+
+    @Override
+    protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
+        return globalBuildTimeConfig;
     }
 
     @Override

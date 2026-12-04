@@ -3,7 +3,6 @@
 :solution-summary: The application built here allows to manage elements (fruits) stored in Amazon DynamoDB.
 :main-class: FruitResource
 :main-path: /fruits
-:extra-config-reference: dynamodb-enhanced
 :aws-docs-url: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html
 
 Amazon DynamoDB is a serverless, fully managed *NoSQL* database.

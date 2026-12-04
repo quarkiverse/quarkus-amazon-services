@@ -32,7 +32,7 @@ public class AmazonSdkDevServicesProcessor {
     void setup(List<AmazonSdkServiceBuildItem> services, List<RequireAmazonClientInjectionBuildItem> injections,
             AmazonSdkBuildTimeConfig config, GlobalDevServicesBuildTimeConfig globalConfig,
             BuildProducer<DevServicesAwsStackProviderBuildItem> providers) {
-        if (!config.devservices().enabled().orElse(true)) {
+        if (!globalConfig.enabled().orElse(true)) {
             return;
         }
         for (AmazonSdkServiceBuildItem service : services) {
@@ -45,15 +45,15 @@ public class AmazonSdkDevServicesProcessor {
 
     static List<DevServicesAwsStackProviderBuildItem> providers(String service, List<String> clients,
             AmazonSdkBuildTimeConfig config, GlobalDevServicesBuildTimeConfig globalConfig, Config properties) {
-        AwsStack defaultProvider = config.devservices().provider().orElse(globalConfig.provider());
+        AwsStack defaultProvider = globalConfig.provider();
         Map<AwsStack, List<String>> groups = clients.stream().collect(Collectors.groupingBy(name -> {
             var named = config.clients().get(name);
             return named == null ? defaultProvider : named.devservices().provider().orElse(defaultProvider);
         }));
         List<DevServicesAwsStackProviderBuildItem> result = new ArrayList<>();
         groups.forEach((stack, names) -> {
-            var settings = new StackSettings(config.devservices().enabled(), config.devservices().containerProperties(),
-                    Optional.of(stack));
+            // The shared quarkus.aws.devservices settings are generic clients' own: stacks already apply their properties.
+            var settings = new StackSettings(globalConfig.enabled(), Map.of(), Optional.of(stack));
             var request = provider(service, names, settings, properties);
             if (request != null) {
                 result.add(request);
@@ -62,7 +62,7 @@ public class AmazonSdkDevServicesProcessor {
         return result;
     }
 
-    private record StackSettings(Optional<Boolean> enabled, Map<String, String> containerProperties,
+    record StackSettings(Optional<Boolean> enabled, Map<String, String> containerProperties,
             Optional<AwsStack> provider) implements DevServicesBuildTimeConfig {
     }
 

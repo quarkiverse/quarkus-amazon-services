@@ -6,12 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.common.runtime.DevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalDevServicesBuildTimeConfig.AwsStack;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkBuildTimeConfig;
@@ -31,11 +33,17 @@ class DevServicesSelectionTest {
                 .withMapping(AmazonSdkBuildTimeConfig.class).withMapping(GlobalDevServicesBuildTimeConfig.class).build();
     }
 
+    private static DevServicesBuildTimeConfig settings(SmallRyeConfig config) {
+        var devservices = config.getConfigMapping(GlobalDevServicesBuildTimeConfig.class);
+        return new AmazonSdkDevServicesProcessor.StackSettings(devservices.enabled(), devservices.containerProperties(),
+                Optional.empty());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "quarkus.aws", "quarkus.aws.remote", "quarkus.aws.\"remote\"" })
     void anyEffectiveEndpointOptsOut(String prefix) {
         SmallRyeConfig config = config(Map.of(prefix + ".endpoint-override", "https://external.example"));
-        var settings = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var settings = settings(config);
         assertNull(AmazonSdkDevServicesProcessor.provider("ecr", List.of("remote"), settings, config));
     }
 
@@ -45,10 +53,9 @@ class DevServicesSelectionTest {
                 "quarkus.aws.devservices.enabled", "false",
                 "quarkus.aws.devservices.provider", "moto",
                 "quarkus.aws.devservices.container-properties.COMMON", "global"));
-        var root = config.getConfigMapping(AmazonSdkBuildTimeConfig.class);
-        var settings = root.devservices();
+        var settings = settings(config);
         assertEquals(false, settings.enabled().orElseThrow());
-        assertEquals(AwsStack.MOTO, settings.provider().orElseThrow());
+        assertEquals(AwsStack.MOTO, config.getConfigMapping(GlobalDevServicesBuildTimeConfig.class).provider());
         assertEquals("global", settings.containerProperties().get("COMMON"));
         assertNull(AmazonSdkDevServicesProcessor.provider("ecr", List.of(ClientUtil.DEFAULT_CLIENT_NAME), settings, config));
         assertNull(AmazonSdkDevServicesProcessor.provider("sesv2", List.of("local"), settings, config));
@@ -101,7 +108,7 @@ class DevServicesSelectionTest {
     @Test
     void sameNameUsesTheSameStackDefaultsRegardlessOfService() {
         SmallRyeConfig config = config(Map.of());
-        var settings = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var settings = settings(config);
         var ecr = AmazonSdkDevServicesProcessor.provider("ecr", List.of("local"), settings, config);
         var ses = AmazonSdkDevServicesProcessor.provider("sesv2", List.of("local"), settings, config);
         assertEquals(ecr.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK),
@@ -112,7 +119,7 @@ class DevServicesSelectionTest {
     @ValueSource(strings = { "quarkus.aws.local", "quarkus.aws.\"local\"", "quarkus.aws.\"local.eu\"" })
     void publishesDefaultsOnTheExistingClientEntry(String prefix) {
         SmallRyeConfig config = config(Map.of(prefix + ".region", "eu-west-1"));
-        var settings = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var settings = settings(config);
         String name = prefix.contains("local.eu") ? "local.eu" : "local";
         var provider = AmazonSdkDevServicesProcessor.provider("ecr", List.of(name), settings, config);
         var defaults = provider.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK);
@@ -124,7 +131,7 @@ class DevServicesSelectionTest {
     void leavesExplicitRegionAndCredentialGroupUntouched() {
         SmallRyeConfig config = config(Map.of("quarkus.aws.region", "eu-west-1",
                 "quarkus.aws.credentials.static-provider.access-key-id", "partial-identity"));
-        var settings = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var settings = settings(config);
         var provider = AmazonSdkDevServicesProcessor.provider("ecr", List.of("local"), settings, config);
         var defaults = provider.getDevProvider().getClientConfig().apply(StubAwsStackProcessor.STACK);
         assertEquals(Map.of("quarkus.aws.local.endpoint-override", "http://stub-aws:4566"), defaults);
@@ -134,7 +141,7 @@ class DevServicesSelectionTest {
     @Test
     void doesNotRequestUnusedSdkServices() {
         SmallRyeConfig config = config(Map.of());
-        var settings = config.getConfigMapping(AmazonSdkBuildTimeConfig.class).devservices();
+        var settings = settings(config);
         assertNull(AmazonSdkDevServicesProcessor.provider("ecr", List.of(), settings, config));
     }
 }

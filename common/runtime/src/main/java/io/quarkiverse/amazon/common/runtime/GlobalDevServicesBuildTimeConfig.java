@@ -1,5 +1,10 @@
 package io.quarkiverse.amazon.common.runtime;
 
+import java.util.Map;
+import java.util.Optional;
+
+import io.quarkus.runtime.annotations.ConfigDocDefault;
+import io.quarkus.runtime.annotations.ConfigDocFilename;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -11,6 +16,7 @@ import io.smallrye.config.WithDefault;
  */
 @ConfigMapping(prefix = "quarkus.aws.devservices")
 @ConfigRoot(phase = ConfigPhase.BUILD_AND_RUN_TIME_FIXED)
+@ConfigDocFilename("quarkus-amazon-devservices.adoc")
 public interface GlobalDevServicesBuildTimeConfig {
 
     /**
@@ -23,6 +29,17 @@ public interface GlobalDevServicesBuildTimeConfig {
      */
     @WithDefault(value = "floci")
     AwsStack provider();
+
+    /**
+     * Whether Dev Services start a local AWS stack for Amazon clients. A service setting overrides it.
+     */
+    @ConfigDocDefault("true")
+    Optional<Boolean> enabled();
+
+    /**
+     * Generic properties passed to every stack container. A stack's or a service's container properties override them.
+     */
+    Map<String, String> containerProperties();
 
     /**
      * Indicates if stack containers are shared by Dev Services. Defaults to {@code true}; stack-specific configuration

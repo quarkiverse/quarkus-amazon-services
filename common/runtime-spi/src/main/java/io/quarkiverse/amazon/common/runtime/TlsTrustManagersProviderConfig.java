@@ -1,7 +1,10 @@
 package io.quarkiverse.amazon.common.runtime;
 
+import java.util.Optional;
+
+import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigGroup;
-import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithName;
 
 @ConfigGroup
 public interface TlsTrustManagersProviderConfig {
@@ -21,8 +24,13 @@ public interface TlsTrustManagersProviderConfig {
      * @asciidoclet
      */
     // @formatter:on
-    @WithDefault("system-property")
-    TlsTrustManagersProviderType type();
+    @WithName("type")
+    @ConfigDocDefault("system-property")
+    Optional<TlsTrustManagersProviderType> configuredType();
+
+    default TlsTrustManagersProviderType type() {
+        return configuredType().orElse(TlsTrustManagersProviderType.SYSTEM_PROPERTY);
+    }
 
     /**
      * Configuration of the file store provider.

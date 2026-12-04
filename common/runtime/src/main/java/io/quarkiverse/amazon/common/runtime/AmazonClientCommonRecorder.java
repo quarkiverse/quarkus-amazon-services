@@ -2,7 +2,8 @@ package io.quarkiverse.amazon.common.runtime;
 
 import java.lang.reflect.InvocationTargetException;
 import java.net.URI;
-import java.util.Collections;
+import java.time.Duration;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
@@ -22,90 +23,80 @@ import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.awscore.AwsClient;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.awscore.presigner.SdkPresigner;
+import software.amazon.awssdk.awscore.retry.AwsRetryStrategy;
+import software.amazon.awssdk.core.CompressionConfiguration;
 import software.amazon.awssdk.core.client.builder.SdkClientBuilder;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
+import software.amazon.awssdk.core.client.config.SdkAdvancedClientOption;
 import software.amazon.awssdk.core.interceptor.ExecutionInterceptor;
+import software.amazon.awssdk.retries.AdaptiveRetryStrategy;
+import software.amazon.awssdk.retries.LegacyRetryStrategy;
+import software.amazon.awssdk.retries.StandardRetryStrategy;
+import software.amazon.awssdk.retries.api.BackoffStrategy;
+import software.amazon.awssdk.retries.api.RetryStrategy;
 import software.amazon.awssdk.utils.StringUtils;
 import software.amazon.awssdk.utils.builder.SdkBuilder;
 
 @Recorder
 public class AmazonClientCommonRecorder {
     private static final Log LOG = LogFactory.getLog(AmazonClientCommonRecorder.class);
+    private final RuntimeValue<AmazonSdkConfig> globalConfig;
+
+    public AmazonClientCommonRecorder(RuntimeValue<AmazonSdkConfig> globalConfig) {
+        this.globalConfig = globalConfig;
+    }
 
     public RuntimeValue<AwsClientBuilder> configure(RuntimeValue<? extends AwsClientBuilder> clientBuilder,
             RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientConfigRuntime,
-            HasSdkBuildTimeConfig sdkBuildTimeConfig,
+            List<String> interceptors,
             ScheduledExecutorService scheduledExecutorService, String awsServiceName, String clientName) {
         AwsClientBuilder builder = clientBuilder.getValue();
 
-        AmazonClientConfig namedConfig = amazonClientConfigRuntime.getValue().clients().get(clientName);
-        AmazonClientConfig defaultConfig = amazonClientConfigRuntime.getValue().defaultsFor(clientName);
-
-        String extension = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, ClientUtil.DEFAULT_CLIENT_NAME);
-        String namedExtension = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
-        initAwsClient(builder, extension, namedExtension, namedConfig.aws(),
-                defaultConfig.aws());
-        initSdkClientEndpoint(builder, extension, namedExtension, namedConfig.sdk(), defaultConfig.sdk());
-        initSdkClient(builder, extension, namedExtension, namedConfig.sdk(),
-                defaultConfig.sdk(), sdkBuildTimeConfig.sdk(),
-                scheduledExecutorService);
+        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfigRuntime.getValue(),
+                globalConfig.getValue(), awsServiceName, clientName);
+        String clientPrefix = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
+        initAwsClient(builder, clientPrefix, priorityResolvedConfig.aws());
+        resolveEndpointOverride(clientPrefix, priorityResolvedConfig.sdk()).ifPresent(builder::endpointOverride);
+        initSdkClient(builder, priorityResolvedConfig.sdk(), interceptors, scheduledExecutorService);
 
         return new RuntimeValue<>(builder);
     }
 
-    public static void initAwsClient(AwsClientBuilder builder, String extension, String namedExtension, AwsConfig namedConfig,
-            AwsConfig defaultConfig) {
-        namedConfig.region().or(() -> defaultConfig.region()).ifPresent(builder::region);
-        builder.credentialsProvider(resolveCredentialsProvider(extension, namedExtension, namedConfig, defaultConfig));
+    /** Applies AWS settings already resolved in priority order, see {@link ResolvedClientConfig}. */
+    public static void initAwsClient(AwsClientBuilder builder, String clientPrefix, AwsConfig config) {
+        config.region().ifPresent(builder::region);
+        config.defaultsMode().ifPresent(builder::defaultsMode);
+        config.dualstackEnabled().ifPresent(builder::dualstackEnabled);
+        config.fipsEnabled().ifPresent(builder::fipsEnabled);
+        builder.credentialsProvider(resolveCredentialsProvider(clientPrefix, config));
     }
 
-    public static void initSdkClientEndpoint(SdkClientBuilder builder, String extension, String namedExtension,
-            SdkConfig namedConfig,
-            SdkConfig defaultConfig) {
-        resolveEndpointOverride(extension, namedExtension, namedConfig, defaultConfig).ifPresent(builder::endpointOverride);
-    }
-
-    public static AwsCredentialsProvider resolveCredentialsProvider(String extension, String namedExtension,
-            AwsConfig namedConfig, AwsConfig defaultConfig) {
-        return namedConfig.credentials().map(c -> c.type().create(c, namedConfig.configPrefix("quarkus." + namedExtension)))
-                .or(() -> defaultConfig.credentials()
-                        .map(c -> c.type().create(c, defaultConfig.configPrefix("quarkus." + extension))))
+    public static AwsCredentialsProvider resolveCredentialsProvider(String clientPrefix, AwsConfig config) {
+        return config.credentials().map(c -> c.type().create(c, config.configPrefix("quarkus." + clientPrefix)))
+                // Same defaults as an explicit DEFAULT provider (AwsCredentialsProviderType).
                 .orElseGet(() -> DefaultCredentialsProvider.builder().asyncCredentialUpdateEnabled(false)
-                        .reuseLastProviderEnabled(false).build());
+                        .reuseLastProviderEnabled(true).build());
     }
 
-    public static Optional<URI> resolveEndpointOverride(String extension, String namedExtension, SdkConfig namedConfig,
-            SdkConfig defaultConfig) {
-        if (namedConfig.endpointOverride().isPresent()) {
-            AmazonClientCommonRecorder.validEndpointOverride(
-                    namedConfig.endpointOverrideConfigPrefix("quarkus." + namedExtension),
-                    namedConfig.endpointOverride().get());
-        } else if (defaultConfig.endpointOverride().isPresent()) {
-            AmazonClientCommonRecorder.validEndpointOverride(defaultConfig.endpointOverrideConfigPrefix("quarkus." + extension),
-                    defaultConfig.endpointOverride().get());
-        }
-
-        return namedConfig.endpointOverride().filter(URI::isAbsolute)
-                .or(() -> defaultConfig.endpointOverride().filter(URI::isAbsolute));
+    public static Optional<URI> resolveEndpointOverride(String clientPrefix, SdkConfig config) {
+        config.endpointOverride().ifPresent(
+                endpoint -> validEndpointOverride(config.endpointOverrideConfigPrefix("quarkus." + clientPrefix), endpoint));
+        return config.endpointOverride();
     }
 
-    public static void initSdkClient(SdkClientBuilder builder, String extension, String namedExtension, SdkConfig namedConfig,
-            SdkConfig defaultConfig, SdkBuildTimeConfig buildConfig,
+    public static void initSdkClient(SdkClientBuilder builder, SdkConfig config, List<String> interceptors,
             ScheduledExecutorService scheduledExecutorService) {
 
         final ClientOverrideConfiguration.Builder overrides = ClientOverrideConfiguration.builder();
 
-        if (namedConfig.advanced().useQuarkusScheduledExecutorService()
-                .or(() -> defaultConfig.advanced().useQuarkusScheduledExecutorService()).orElse(true)) {
+        if (config.advanced().useQuarkusScheduledExecutorService().orElse(true)) {
             // use quarkus executor service
             overrides.scheduledExecutorService(scheduledExecutorService);
         }
 
-        namedConfig.apiCallTimeout().or(() -> defaultConfig.apiCallTimeout()).ifPresent(overrides::apiCallTimeout);
-        namedConfig.apiCallAttemptTimeout().or(() -> defaultConfig.apiCallAttemptTimeout())
-                .ifPresent(overrides::apiCallAttemptTimeout);
+        initSdkOverrides(overrides, config);
 
-        buildConfig.interceptors().orElse(Collections.emptyList()).stream()
+        interceptors.stream()
                 .map(String::trim)
                 .map(AmazonClientCommonRecorder::createInterceptor)
                 .filter(Objects::nonNull)
@@ -113,11 +104,119 @@ public class AmazonClientCommonRecorder {
         builder.overrideConfiguration(overrides.build());
     }
 
-    private static void validEndpointOverride(String namedExtension, URI endpointOverride) {
+    static void initSdkOverrides(ClientOverrideConfiguration.Builder overrides, SdkConfig config) {
+        config.apiCallTimeout().ifPresent(overrides::apiCallTimeout);
+        config.apiCallAttemptTimeout().ifPresent(overrides::apiCallAttemptTimeout);
+        overrides.headers(config.headers());
+        config.appId().ifPresent(overrides::appId);
+        config.defaultProfileName().ifPresent(overrides::defaultProfileName);
+        config.advanced().userAgentPrefix()
+                .ifPresent(value -> overrides.putAdvancedOption(SdkAdvancedClientOption.USER_AGENT_PREFIX, value));
+        config.advanced().userAgentSuffix()
+                .ifPresent(value -> overrides.putAdvancedOption(SdkAdvancedClientOption.USER_AGENT_SUFFIX, value));
+        config.advanced().disableHostPrefixInjection()
+                .ifPresent(value -> overrides.putAdvancedOption(SdkAdvancedClientOption.DISABLE_HOST_PREFIX_INJECTION, value));
+        if (config.compression().enabled().isPresent() || config.compression().minimumThresholdInBytes().isPresent()) {
+            config.compression().minimumThresholdInBytes().ifPresent(threshold -> {
+                if (threshold < 0 || threshold > 10485760) {
+                    throw new RuntimeConfigurationError(
+                            "compression.minimum-threshold-in-bytes must be between 0 and 10485760");
+                }
+            });
+            var compression = CompressionConfiguration.builder();
+            config.compression().enabled().ifPresent(compression::requestCompressionEnabled);
+            config.compression().minimumThresholdInBytes().ifPresent(compression::minimumCompressionThresholdInBytes);
+            overrides.compressionConfiguration(compression.build());
+        }
+        configureRetry(overrides, config.retry());
+    }
+
+    private static void configureRetry(ClientOverrideConfiguration.Builder overrides, RetryConfig config) {
+        config.maxAttempts().ifPresent(attempts -> {
+            if (attempts < 1) {
+                throw new RuntimeConfigurationError("retry.max-attempts must be at least 1");
+            }
+        });
+        var backoff = backoff(config.backoff(), Duration.ofMillis(100));
+        var throttlingBackoff = backoff(config.throttlingBackoff(), Duration.ofSeconds(1));
+        if (config.maxAttempts().isEmpty() && config.circuitBreakerEnabled().isEmpty()
+                && backoff.isEmpty() && throttlingBackoff.isEmpty()) {
+            config.mode().ifPresent(overrides::retryStrategy);
+            return;
+        }
+        java.util.function.Consumer<RetryStrategy.Builder<?, ?>> configure = strategy -> {
+            if (!(strategy instanceof StandardRetryStrategy.Builder || strategy instanceof LegacyRetryStrategy.Builder
+                    || strategy instanceof AdaptiveRetryStrategy.Builder)) {
+                throw new RuntimeConfigurationError(
+                        "retry tuning is not supported by legacy adaptive mode; use retry.mode=adaptive-v2 instead");
+            }
+            config.maxAttempts().ifPresent(strategy::maxAttempts);
+            backoff.ifPresent(strategy::backoffStrategy);
+            throttlingBackoff.ifPresent(strategy::throttlingBackoffStrategy);
+            config.circuitBreakerEnabled().ifPresent(enabled -> {
+                if (strategy instanceof StandardRetryStrategy.Builder standard) {
+                    standard.circuitBreakerEnabled(enabled);
+                } else if (strategy instanceof LegacyRetryStrategy.Builder legacy) {
+                    legacy.circuitBreakerEnabled(enabled);
+                } else {
+                    throw new RuntimeConfigurationError(
+                            "retry.circuit-breaker-enabled is only supported by standard and legacy retry modes");
+                }
+            });
+        };
+        if (config.mode().isPresent()) {
+            // The SDK's mode and configurator setters replace each other; combine explicit mode and tuning once.
+            var strategy = AwsRetryStrategy.forRetryMode(config.mode().get()).toBuilder();
+            configure.accept(strategy);
+            overrides.retryStrategy(strategy.build());
+        } else {
+            overrides.retryStrategy(configure);
+        }
+    }
+
+    private static Optional<BackoffStrategy> backoff(RetryConfig.Backoff config, Duration defaultBase) {
+        if (config.type().isEmpty() && config.baseDelay().isEmpty() && config.maxDelay().isEmpty()) {
+            return Optional.empty();
+        }
+        Duration base = config.baseDelay().orElse(defaultBase);
+        Duration max = config.maxDelay().orElse(Duration.ofSeconds(20));
+        RetryConfig.Type type = config.type().orElse(RetryConfig.Type.EXPONENTIAL);
+        boolean exponential = switch (type) {
+            case EXPONENTIAL, EXPONENTIAL_HALF_JITTER, EXPONENTIAL_WITHOUT_JITTER -> true;
+            default -> false;
+        };
+        if (type == RetryConfig.Type.IMMEDIATE && (config.baseDelay().isPresent() || config.maxDelay().isPresent())) {
+            throw new RuntimeConfigurationError("immediate retry backoff does not accept base-delay or max-delay");
+        }
+        if (!exponential && config.maxDelay().isPresent()) {
+            throw new RuntimeConfigurationError("retry backoff max-delay is only supported by exponential backoffs");
+        }
+        if (base.isNegative() || max.isNegative() || (exponential && max.compareTo(base) < 0)) {
+            throw new RuntimeConfigurationError(
+                    "retry backoff delays must be nonnegative and max-delay must be at least base-delay");
+        }
+        boolean jittered = type == RetryConfig.Type.FIXED || type == RetryConfig.Type.EXPONENTIAL
+                || type == RetryConfig.Type.EXPONENTIAL_HALF_JITTER;
+        if ((jittered && base.compareTo(Duration.ofMillis(1)) < 0)
+                || (exponential && max.compareTo(Duration.ofMillis(1)) < 0)) {
+            throw new RuntimeConfigurationError(
+                    "retry jittered base-delay and exponential max-delay must be at least 1ms");
+        }
+        return Optional.of(switch (type) {
+            case IMMEDIATE -> BackoffStrategy.retryImmediately();
+            case FIXED -> BackoffStrategy.fixedDelay(base);
+            case FIXED_WITHOUT_JITTER -> BackoffStrategy.fixedDelayWithoutJitter(base);
+            case EXPONENTIAL -> BackoffStrategy.exponentialDelay(base, max);
+            case EXPONENTIAL_HALF_JITTER -> BackoffStrategy.exponentialDelayHalfJitter(base, max);
+            case EXPONENTIAL_WITHOUT_JITTER -> BackoffStrategy.exponentialDelayWithoutJitter(base, max);
+        });
+    }
+
+    private static void validEndpointOverride(String configPrefix, URI endpointOverride) {
         if (StringUtils.isBlank(endpointOverride.getScheme())) {
             throw new RuntimeConfigurationError(
                     String.format("%s.endpoint-override (%s) - scheme must be specified",
-                            namedExtension,
+                            configPrefix,
                             endpointOverride.toString()));
         }
     }
@@ -128,16 +227,15 @@ public class AmazonClientCommonRecorder {
             String awsServiceName, String clientName) {
         SdkPresigner.Builder builder = clientBuilder.getValue();
 
-        AmazonClientConfig namedConfig = amazonClientConfigRuntime.getValue().clients().get(clientName);
-        AmazonClientConfig defaultConfig = amazonClientConfigRuntime.getValue().defaultsFor(clientName);
-
-        String extension = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, ClientUtil.DEFAULT_CLIENT_NAME);
-        String namedExtension = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
-        namedConfig.aws().region().or(() -> defaultConfig.aws().region()).ifPresent(builder::region);
-        builder.credentialsProvider(
-                resolveCredentialsProvider(extension, namedExtension, namedConfig.aws(), defaultConfig.aws()));
-        resolveEndpointOverride(extension, namedExtension, namedConfig.sdk(), defaultConfig.sdk())
-                .ifPresent(builder::endpointOverride);
+        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfigRuntime.getValue(),
+                globalConfig.getValue(), awsServiceName, clientName);
+        String clientPrefix = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
+        AwsConfig aws = priorityResolvedConfig.aws();
+        aws.region().ifPresent(builder::region);
+        aws.dualstackEnabled().ifPresent(builder::dualstackEnabled);
+        aws.fipsEnabled().ifPresent(builder::fipsEnabled);
+        builder.credentialsProvider(resolveCredentialsProvider(clientPrefix, aws));
+        resolveEndpointOverride(clientPrefix, priorityResolvedConfig.sdk()).ifPresent(builder::endpointOverride);
 
         return new RuntimeValue<>(builder);
     }

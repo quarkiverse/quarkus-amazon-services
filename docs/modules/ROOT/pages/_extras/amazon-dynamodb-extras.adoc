@@ -230,3 +230,7 @@ You can find more information about the DynamoDB enhanced client in the AWS docu
 
 * https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/examples-dynamodb-enhanced.html
 * https://aws.amazon.com/blogs/developer/introducing-enhanced-dynamodb-client-in-the-aws-sdk-for-java-v2/
+
+=== Configuration reference
+
+include::../includes/quarkus-amazon-dynamodb-enhanced.adoc[]

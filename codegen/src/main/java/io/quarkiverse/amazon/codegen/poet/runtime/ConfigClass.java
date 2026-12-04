@@ -5,11 +5,13 @@ import static javax.lang.model.element.Modifier.DEFAULT;
 import static javax.lang.model.element.Modifier.PUBLIC;
 import static javax.lang.model.element.Modifier.STATIC;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import com.squareup.javapoet.AnnotationSpec;
 import com.squareup.javapoet.ClassName;
+import com.squareup.javapoet.CodeBlock;
 import com.squareup.javapoet.MethodSpec;
 import com.squareup.javapoet.ParameterizedTypeName;
 import com.squareup.javapoet.TypeSpec;
@@ -27,7 +29,9 @@ import io.smallrye.config.WithDefaults;
 import io.smallrye.config.WithParentName;
 import io.smallrye.config.WithUnnamedKey;
 import software.amazon.awssdk.codegen.model.intermediate.IntermediateModel;
+import software.amazon.awssdk.codegen.model.internal.LocalParameter;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
+import software.amazon.awssdk.http.auth.aws.signer.RegionSet;
 
 public class ConfigClass implements ClassSpec {
     private final IntermediateModel model;
@@ -65,40 +69,115 @@ public class ConfigClass implements ClassSpec {
         builder.addMethod(syncClientMethod());
         builder.addMethod(asyncClientMethod());
 
-        if (model.getEndpointOperation().isPresent()) {
-            ClassName endpointConfig = configClassName.nestedClass("EndpointDiscoveryConfig");
-            builder.addType(TypeSpec.interfaceBuilder("EndpointDiscoveryConfig")
-                    .addModifiers(PUBLIC, STATIC)
-                    .addAnnotation(ConfigGroup.class)
-                    .addMethod(enableEndpointDiscoveryMethod())
-                    .build());
-            builder.addMethod(MethodSpec.methodBuilder("endpointDiscoveryClients")
-                    .addModifiers(PUBLIC, ABSTRACT)
-                    .addAnnotation(
-                            AnnotationSpec.builder(ConfigDocMapKey.class).addMember("value", "$S", "client-name").build())
-                    .addAnnotation(WithParentName.class)
-                    .addAnnotation(WithDefaults.class)
-                    .addAnnotation(AnnotationSpec.builder(WithUnnamedKey.class)
-                            .addMember("value", "$T.DEFAULT_CLIENT_NAME", CLIENT_UTIL).build())
-                    .addJavadoc("Endpoint discovery settings. Named clients inherit absent settings from the default client.")
-                    .returns(ParameterizedTypeName.get(ClassName.get(Map.class), ClassName.get(String.class), endpointConfig))
-                    .build());
-            builder.addMethod(MethodSpec.methodBuilder("enableEndpointDiscovery")
-                    .addModifiers(PUBLIC, DEFAULT)
-                    .returns(ParameterizedTypeName.get(Optional.class, Boolean.class))
-                    .addStatement("return enableEndpointDiscovery($T.DEFAULT_CLIENT_NAME)", CLIENT_UTIL)
-                    .build());
-            builder.addMethod(MethodSpec.methodBuilder("enableEndpointDiscovery")
-                    .addModifiers(PUBLIC, DEFAULT)
-                    .addParameter(String.class, "clientName")
-                    .returns(ParameterizedTypeName.get(Optional.class, Boolean.class))
-                    .addStatement("var defaults = endpointDiscoveryClients().get($T.DEFAULT_CLIENT_NAME)", CLIENT_UTIL)
-                    .addStatement("var client = endpointDiscoveryClients().getOrDefault(clientName, defaults)")
-                    .addStatement("return client.enableEndpointDiscovery().or(defaults::enableEndpointDiscovery)")
-                    .build());
-        }
-
+        addServiceClientParameters(builder);
         return builder.build();
+    }
+
+    private void addServiceClientParameters(TypeSpec.Builder builder) {
+        List<LocalParameter> parameters = ServiceClientParameters.forModel(model);
+        boolean endpointDiscovery = model.getEndpointOperation().isPresent();
+        if (parameters.isEmpty() && !endpointDiscovery) {
+            return;
+        }
+        ClassName serviceConfig = configClassName.nestedClass("ServiceClientConfig");
+        TypeSpec.Builder group = serviceClientConfigBuilder(serviceConfig);
+        builder.addMethod(serviceClientsMethod(serviceConfig));
+        if (endpointDiscovery) {
+            // The SDK builder setter is named endpointDiscoveryEnabled: the recorder applies it separately.
+            ParameterizedTypeName type = ParameterizedTypeName.get(Optional.class, Boolean.class);
+            group.addMethod(enableEndpointDiscoveryMethod());
+            builder.addMethod(defaultClientAccessorMethod("enableEndpointDiscovery", type));
+            builder.addMethod(namedClientAccessorMethod("enableEndpointDiscovery", type));
+        }
+        for (LocalParameter parameter : parameters) {
+            // RegionSet has no string converter: configure it as its comma-separated form.
+            Class<?> javaType = parameter.type() == RegionSet.class ? String.class : parameter.type();
+            ParameterizedTypeName type = ParameterizedTypeName.get(ClassName.get(Optional.class), ClassName.get(javaType));
+            group.addMethod(serviceClientParameterMethod(parameter, type));
+            builder.addMethod(defaultClientAccessorMethod(parameter.name(), type));
+            builder.addMethod(namedClientAccessorMethod(parameter.name(), type));
+        }
+        builder.addType(group.build());
+    }
+
+    // @ConfigGroup
+    // interface ServiceClientConfig {
+    //     ...
+    // }
+    private static TypeSpec.Builder serviceClientConfigBuilder(ClassName serviceConfig) {
+        return TypeSpec.interfaceBuilder(serviceConfig.simpleName())
+                .addModifiers(PUBLIC, STATIC)
+                .addAnnotation(ConfigGroup.class);
+    }
+
+    // /**
+    //  * AWS SDK client configurations
+    //  */
+    // @ConfigDocMapKey("client-name")
+    // @WithParentName
+    // @WithDefaults
+    // @WithUnnamedKey(ClientUtil.DEFAULT_CLIENT_NAME)
+    // @ConfigDocSection
+    // Map<String, ServiceClientConfig> serviceClients();
+    private static MethodSpec serviceClientsMethod(ClassName serviceConfig) {
+        return MethodSpec.methodBuilder("serviceClients")
+                .addModifiers(PUBLIC, ABSTRACT)
+                .addAnnotation(AnnotationSpec.builder(ConfigDocMapKey.class).addMember("value", "$S", "client-name").build())
+                .addAnnotation(WithParentName.class)
+                .addAnnotation(WithDefaults.class)
+                .addAnnotation(AnnotationSpec.builder(WithUnnamedKey.class)
+                        .addMember("value", "$T.DEFAULT_CLIENT_NAME", CLIENT_UTIL).build())
+                // Shares the client path with sdk(): the doc generator merges both into the same section.
+                .addAnnotation(ConfigDocSection.class)
+                .addJavadoc("AWS SDK client configurations")
+                .returns(ParameterizedTypeName.get(ClassName.get(Map.class), ClassName.get(String.class), serviceConfig))
+                .build();
+    }
+
+    // In ServiceClientConfig:
+    // /**
+    //  * Sets the behavior when account ID based endpoints are created. See {@link AccountIdEndpointMode} for values
+    //  * <p>
+    //  * If not set, the AWS SDK default is used.
+    //  */
+    // Optional<AccountIdEndpointMode> accountIdEndpointMode();
+    private static MethodSpec serviceClientParameterMethod(LocalParameter parameter, ParameterizedTypeName type) {
+        return MethodSpec.methodBuilder(parameter.name())
+                .addModifiers(PUBLIC, ABSTRACT)
+                .addJavadoc(parameter.documentation().isEmpty() ? CodeBlock.of("Configure $L.", parameter.name())
+                        : parameter.documentation())
+                .addJavadoc("\n<p>\nIf not set, the AWS SDK default is used.")
+                .returns(type)
+                .build();
+    }
+
+    // default Optional<AccountIdEndpointMode> accountIdEndpointMode() {
+    //     return accountIdEndpointMode(ClientUtil.DEFAULT_CLIENT_NAME);
+    // }
+    private static MethodSpec defaultClientAccessorMethod(String name, ParameterizedTypeName type) {
+        return MethodSpec.methodBuilder(name)
+                .addModifiers(PUBLIC, DEFAULT)
+                .returns(type)
+                .addStatement("return $L($T.DEFAULT_CLIENT_NAME)", name, CLIENT_UTIL)
+                .build();
+    }
+
+    // Service-specific settings: a named client inherits each absent setting from the service's default client
+    // (quarkus.<service>.*); there is no quarkus.aws level for them.
+    // default Optional<AccountIdEndpointMode> accountIdEndpointMode(String clientName) {
+    //     var defaults = serviceClients().get(ClientUtil.DEFAULT_CLIENT_NAME);
+    //     var client = serviceClients().getOrDefault(clientName, defaults);
+    //     return client.accountIdEndpointMode().or(defaults::accountIdEndpointMode);
+    // }
+    private static MethodSpec namedClientAccessorMethod(String name, ParameterizedTypeName type) {
+        return MethodSpec.methodBuilder(name)
+                .addModifiers(PUBLIC, DEFAULT)
+                .addParameter(String.class, "clientName")
+                .returns(type)
+                .addStatement("var defaults = serviceClients().get($T.DEFAULT_CLIENT_NAME)", CLIENT_UTIL)
+                .addStatement("var client = serviceClients().getOrDefault(clientName, defaults)")
+                .addStatement("return client.$L().or(defaults::$L)", name, name)
+                .build();
     }
 
     // /**
@@ -129,10 +208,11 @@ public class ConfigClass implements ClassSpec {
                 .build();
     }
 
+    // In ServiceClientConfig:
     // /**
     //  * Enable service endpoint discovery.
     //  */
-    // @ConfigDocSection("true for services that requires endpoint discovery.")
+    // @ConfigDocDefault("true for services that requires endpoint discovery.")
     // Optional<Boolean> enableEndpointDiscovery();
     private MethodSpec enableEndpointDiscoveryMethod() {
         return MethodSpec.methodBuilder("enableEndpointDiscovery")

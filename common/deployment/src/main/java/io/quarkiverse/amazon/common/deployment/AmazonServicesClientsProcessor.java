@@ -83,7 +83,7 @@ public class AmazonServicesClientsProcessor {
                     if (!knownInterceptorImpls.contains(interceptorClassName)) {
                         throw new ConfigurationException(
                                 String.format(
-                                        "quarkus.%s.interceptors (%s) - must list only existing implementations of software.amazon.awssdk.core.interceptor.ExecutionInterceptor",
+                                        "quarkus.%s.interceptors or quarkus.aws.interceptors (%s) - must list only existing implementations of software.amazon.awssdk.core.interceptor.ExecutionInterceptor",
                                         configurationPrefix(client.getAwsClientName(), extensions),
                                         clientSdkConfig.interceptors().toString()));
                     }

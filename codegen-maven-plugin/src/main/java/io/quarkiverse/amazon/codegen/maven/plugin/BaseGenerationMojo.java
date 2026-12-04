@@ -28,6 +28,7 @@ import io.quarkiverse.amazon.codegen.QuarkusCustomizationConfig;
 import software.amazon.awssdk.codegen.C2jModels;
 import software.amazon.awssdk.codegen.internal.Utils;
 import software.amazon.awssdk.codegen.model.config.customization.CustomizationConfig;
+import software.amazon.awssdk.codegen.model.service.EndpointBddModel;
 import software.amazon.awssdk.codegen.model.service.ServiceModel;
 import software.amazon.awssdk.codegen.utils.ModelLoaderUtils;
 
@@ -35,6 +36,7 @@ public abstract class BaseGenerationMojo extends AbstractMojo {
 
     private static final String MODEL_FILE = "service-2.json";
     private static final String CUSTOMIZATION_CONFIG_FILE = "customization.config";
+    private static final String ENDPOINT_BDD_FILE = "endpoint-bdd-1.json";
     private static final String QUARKUS_CUSTOMIZATION_CONFIG_FILE = "quarkus-customization.config";
 
     @Parameter(property = "remoteCodegenResourcesRelativePath", defaultValue = "")
@@ -91,6 +93,7 @@ public abstract class BaseGenerationMojo extends AbstractMojo {
             generateCode(C2jModels.builder()
                     .customizationConfig(p.customizationConfig)
                     .serviceModel(loadServiceModel(modelRootPath))
+                    .endpointBddModel(loadRequiredModel(EndpointBddModel.class, modelRootPath.resolve(ENDPOINT_BDD_FILE)))
                     .build());
         });
         project.addCompileSourceRoot(generatedSourcesDirectory.toFile().getAbsolutePath());
@@ -111,7 +114,7 @@ public abstract class BaseGenerationMojo extends AbstractMojo {
 
     /**
      * Download the model if it does not exist.
-     * Both MODEL_FILE and CUSTOMIZATION_CONFIG_FILE are required.
+     * MODEL_FILE, CUSTOMIZATION_CONFIG_FILE and ENDPOINT_BDD_FILE (published for every SDK service) are required.
      * The url to fetch the model from is defined as follow:
      * https://raw.githubusercontent.com/aws/aws-sdk-java-v2/refs/tags/<version>/services/<service>/src/main/resources/codegen-resources/<file>
      * where:
@@ -144,6 +147,7 @@ public abstract class BaseGenerationMojo extends AbstractMojo {
 
         downloadFileIfNotExists(modelFileUrl, codeGenResourcesPath.resolve(MODEL_FILE).toFile());
         downloadFileIfNotExists(customizationConfigFileUrl, codeGenResourcesPath.resolve(CUSTOMIZATION_CONFIG_FILE).toFile());
+        downloadFileIfNotExists(baseUrl + ENDPOINT_BDD_FILE, codeGenResourcesPath.resolve(ENDPOINT_BDD_FILE).toFile());
     }
 
     private void downloadFileIfNotExists(String url, File destination) throws MojoExecutionException {

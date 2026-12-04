@@ -1,6 +1,7 @@
 package io.quarkiverse.amazon.sdk.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -37,6 +38,14 @@ class GenericClientsTest {
             .overrideConfigKey("quarkus.aws.credentials.static-provider.access-key-id", "global-key")
             .overrideConfigKey("quarkus.aws.credentials.static-provider.secret-access-key", "global-secret")
             .overrideConfigKey("quarkus.aws.api-call-timeout", "12s")
+            .overrideConfigKey("quarkus.aws.defaults-mode", "standard")
+            .overrideConfigKey("quarkus.aws.app-id", "global-app")
+            .overrideConfigKey("quarkus.aws.retry.max-attempts", "3")
+            .overrideConfigKey("quarkus.aws.compression.enabled", "true")
+            .overrideConfigKey("quarkus.aws.\"backup\".app-id", "backup-app")
+            .overrideConfigKey("quarkus.aws.\"backup\".retry.mode", "standard")
+            .overrideConfigKey("quarkus.aws.\"backup\".retry.max-attempts", "5")
+            .overrideConfigKey("quarkus.aws.\"backup\".compression.enabled", "false")
             .overrideConfigKey("quarkus.aws.\"backup\".region", "us-west-2")
             .overrideConfigKey("quarkus.aws.\"backup\".credentials.type", "anonymous")
             .overrideConfigKey("quarkus.aws.\"backup\".endpoint-override", "http://localhost:4566")
@@ -118,6 +127,21 @@ class GenericClientsTest {
         assertEquals(Region.EU_CENTRAL_1, async.serviceClientConfiguration().region());
         assertEquals("mail-key", ((AwsCredentialsProvider) async.serviceClientConfiguration().credentialsProvider())
                 .resolveCredentials().accessKeyId());
+    }
+
+    @Test
+    void appliesSdkSettingsAndRetryTuningToEveryGenericClient() {
+        for (var client : java.util.List.of(ecr, ses, async)) {
+            var overrides = client.serviceClientConfiguration().overrideConfiguration();
+            assertEquals("global-app", overrides.appId().orElseThrow());
+            assertEquals(3, overrides.retryStrategy().orElseThrow().maxAttempts());
+        }
+        for (var client : java.util.List.of(ecrBackup, sesBackup)) {
+            var overrides = client.serviceClientConfiguration().overrideConfiguration();
+            assertEquals("backup-app", overrides.appId().orElseThrow());
+            assertEquals(5, overrides.retryStrategy().orElseThrow().maxAttempts());
+            assertFalse(overrides.compressionConfiguration().orElseThrow().requestCompressionEnabled());
+        }
     }
 
     @Test

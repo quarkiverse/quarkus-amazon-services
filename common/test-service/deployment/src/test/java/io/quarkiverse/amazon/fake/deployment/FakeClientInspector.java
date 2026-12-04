@@ -65,20 +65,33 @@ public final class FakeClientInspector {
     }
 
     /**
-     * The options of the SDK HTTP client builders are kept in a private {@code standardOptions} field.
+     * @return the configured transport builder, including its transport-specific fields
      */
-    private static AttributeMap.Builder standardOptions(Object httpClientBuilder) {
-        for (Class<?> type = httpClientBuilder.getClass(); type != null; type = type.getSuperclass()) {
+    public static Object httpClientBuilder(SdkClient client) {
+        return client instanceof FakeAsyncClient
+                ? configuration(client).option(SdkClientOption.CONFIGURED_ASYNC_HTTP_CLIENT_BUILDER)
+                : configuration(client).option(SdkClientOption.CONFIGURED_SYNC_HTTP_CLIENT_BUILDER);
+    }
+
+    public static Object field(Object target, String name) {
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
             try {
-                Field field = type.getDeclaredField("standardOptions");
+                Field field = type.getDeclaredField(name);
                 field.setAccessible(true);
-                return (AttributeMap.Builder) field.get(httpClientBuilder);
+                return field.get(target);
             } catch (NoSuchFieldException e) {
                 // look in the parent class
             } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("Unable to read the options of " + httpClientBuilder.getClass(), e);
+                throw new IllegalStateException("Unable to read field " + name, e);
             }
         }
-        throw new IllegalStateException("No options found in " + httpClientBuilder.getClass());
+        throw new IllegalStateException("No field " + name + " in " + target.getClass());
+    }
+
+    /**
+     * The options of the SDK HTTP client builders are kept in a private {@code standardOptions} field.
+     */
+    private static AttributeMap.Builder standardOptions(Object httpClientBuilder) {
+        return (AttributeMap.Builder) field(httpClientBuilder, "standardOptions");
     }
 }

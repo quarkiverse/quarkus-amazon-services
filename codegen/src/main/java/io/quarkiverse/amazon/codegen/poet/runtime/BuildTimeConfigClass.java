@@ -11,6 +11,7 @@ import com.squareup.javapoet.TypeSpec;
 
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import io.quarkiverse.amazon.codegen.poet.PoetUtils;
+import io.quarkus.runtime.annotations.ConfigDocSection;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
@@ -64,14 +65,15 @@ public class BuildTimeConfigClass implements ClassSpec {
     }
 
     // /**
-    // * Config for dev services
+    // * Dev Services configurations
     // */
+    // @ConfigDocSection
     // DevServicesBuildTimeConfig devservices();
     private MethodSpec devservicesMethod() {
-
         return MethodSpec.methodBuilder("devservices")
                 .addModifiers(ABSTRACT, PUBLIC)
-                .addJavadoc("Config for dev services")
+                .addAnnotation(ConfigDocSection.class)
+                .addJavadoc("Dev Services configurations")
                 .returns(devServicesBuildTimeConfigClassName)
                 .build();
     }

@@ -133,12 +133,15 @@ class S3ConfigSourceFactoryTest {
         verifyNoInteractions(client);
     }
 
-    @Test
-    void realBootstrapClientUsesServiceSettingsIncludingPathStyle() {
+    @ParameterizedTest
+    @ValueSource(booleans = { true, false })
+    void realBootstrapClientUsesServiceOrGlobalSettingsIncludingPathStyle(boolean global) {
+        String aws = global ? "quarkus.aws" : "quarkus.s3.aws";
+        String sdk = global ? "quarkus.aws" : "quarkus.s3";
         var properties = new MapBackedConfigSource("test", Map.of(
-                "quarkus.s3.aws.region", "us-east-1", "quarkus.s3.aws.credentials.type", "anonymous",
-                "quarkus.s3.endpoint-override", "http://localhost:9000", "quarkus.s3.path-style-access", "true",
-                "quarkus.s3.api-call-timeout", "3S", "quarkus.s3.api-call-attempt-timeout", "1S",
+                aws + ".region", "us-east-1", aws + ".credentials.type", "anonymous",
+                sdk + ".endpoint-override", "http://localhost:9000", "quarkus.s3.path-style-access", "true",
+                sdk + ".api-call-timeout", "3S", sdk + ".api-call-attempt-timeout", "1S",
                 "quarkus.s3.sync-client.type", "url")) {
         };
         var config = new SmallRyeConfigBuilder().withSources(properties).build();

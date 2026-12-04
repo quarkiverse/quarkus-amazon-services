@@ -22,6 +22,8 @@ public interface SdkBuildTimeConfig {
      *
      * Classes will be attempted to be loaded via CDI first, and if no CDI beans are available, then the constructor with no
      * parameters will be invoked to instantiate each class.
+     * <p>
+     * Interceptors listed in {@code quarkus.aws.interceptors} apply to every service, before the service's own.
      *
      * @see software.amazon.awssdk.core.interceptor.ExecutionInterceptor
      */
@@ -29,6 +31,7 @@ public interface SdkBuildTimeConfig {
 
     /**
      * OpenTelemetry AWS SDK instrumentation will be enabled if the OpenTelemetry extension is present and this value is true.
+     * A service setting overrides {@code quarkus.aws.telemetry.enabled}.
      */
     @WithName("telemetry.enabled")
     @ConfigDocDefault("true when quarkus-opentelemetry is present, false otherwise")

@@ -1,8 +1,20 @@
 = Common features
 
-== Named clients
+== Generic and dedicated extensions
 
-NOTE: This feature is new and was initially designed to allow overriding credentials per named client. Feel free to open an issue to propose enhancements.
+Each dedicated extension, such as `quarkus-amazon-s3` or `quarkus-amazon-dynamodb`, provides the clients of one AWS service.
+It is configured under `quarkus.<service>` and adds the service's own features: presigners, enhanced clients,
+transfer managers, config sources, or advanced Dev Services support such as creating resources (queues, topics, buckets…)
+from configuration.
+
+The xref:amazon-sdk.adoc[generic AWS SDK extension], `quarkus-amazon-sdk`, provides standard synchronous and asynchronous clients
+for any AWS SDK service on the classpath that has no dedicated extension. It is configured under `quarkus.aws`.
+
+Both kinds of extension share the settings under `quarkus.aws`, as described in <<configuration-precedence>>.
+When a dedicated extension is added for a service, it takes over that service's clients: they are configured under
+`quarkus.<service>`, and the `quarkus.aws` settings remain fallbacks.
+
+== Named clients
 
 You can inject named clients with different configurations. To do this, annotate your injection point with `@AmazonClient`.
 
@@ -18,7 +30,7 @@ public class DynamoDbEnhancedClientTest {
 
 ----
 
-With a dedicated extension, named clients inherit the configuration of the unnamed client, and you can override it:
+With named clients, each client of a dedicated extension can have its own settings, for example its credentials:
 
 [source,properties]
 ----
@@ -31,19 +43,68 @@ For clients managed by the xref:amazon-sdk.adoc[generic AWS SDK extension], use 
 
 [source,properties]
 ----
-quarkus.aws.region=eu-west-1
-quarkus.aws.api-call-timeout=10s
-quarkus.aws."custom".region=us-west-2
-quarkus.aws."custom".credentials.type=static
-quarkus.aws."custom".credentials.static-provider.access-key-id=xxx
-quarkus.aws."custom".credentials.static-provider.secret-access-key=yyy
+quarkus.aws.region=eu-west-1 <1>
+quarkus.aws.api-call-timeout=10s <2>
+quarkus.aws."custom".region=us-west-2 <3>
+quarkus.aws."custom".credentials.type=static <4>
+quarkus.aws."custom".credentials.static-provider.access-key-id=xxx <4>
+quarkus.aws."custom".credentials.static-provider.secret-access-key=yyy <4>
 ----
+<1> Region of every client that does not set its own.
+<2> API call timeout of every client that does not set its own.
+<3> Region of the clients named `custom`.
+<4> Credentials of the clients named `custom`.
 
-Here, the `custom` client uses `us-west-2` and inherits the shared 10-second timeout from `quarkus.aws`.
+Here, the `custom` client uses the region (3) and the credentials (4), and inherits the shared timeout (2) from `quarkus.aws`.
 A generic client name applies across services: clients injected with the same name use the same configuration.
 Use different names when they need different settings.
 Named generic clients also support xref:dev-services.adoc#generic-aws-sdk[different Dev Services providers]
 through `quarkus.aws."client-name".devservices.provider`, inheriting the global provider when unset.
+
+Named clients can share an AWS context (region, credentials, endpoint and SDK timeouts) across services:
+see <<configuration-precedence>>.
+
+[[configuration-precedence]]
+== Configuration precedence
+
+For a client named `client-name`, the first configured value of a common client setting wins, in this order:
+`+quarkus.<service>."client-name".*+` > `+quarkus.aws."client-name".*+` > `+quarkus.<service>.*+` > `+quarkus.aws.*+` > AWS SDK default.
+The default client uses `+quarkus.<service>.*+` > `+quarkus.aws.*+` > AWS SDK default.
+For a dedicated service, AWS settings such as the region and credentials are under an extra `aws` segment,
+for example `quarkus.s3.aws.region` or `quarkus.s3."client-name".aws.region`.
+
+Credentials are selected as a complete group from the first level that configures any of them:
+credentials from different levels are never combined.
+If the value selected at a level is invalid, for example an endpoint override without a scheme or static credentials without
+a secret access key, the application fails to start instead of falling back to the next level.
+
+Service-specific settings, i.e. those that apply only to a given service like S3 or DynamoDB (for example
+`quarkus.s3.accelerate-mode` or `quarkus.dynamodb.account-id-endpoint-mode`), have no `quarkus.aws` level:
+`+quarkus.<service>."client-name".*+` > `+quarkus.<service>.*+` > AWS SDK default.
+
+Build-time settings (`interceptors`, `telemetry.enabled`, `sync-client.type`, `async-client.type`) and HTTP transport settings
+(`+sync-client.*+`, `+async-client.*+`) have no named-client level: `+quarkus.<service>.*+` > `+quarkus.aws.*+` > default.
+Interceptors listed in `quarkus.aws.interceptors` are applied before the service's own interceptors instead of being replaced.
+Proxy and TLS key or trust manager groups are selected as a whole, like credentials.
+
+[source,properties]
+----
+quarkus.aws.region=eu-west-1 <1>
+quarkus.aws."region-eu".region=eu-central-1 <2>
+quarkus.aws."region-eu".credentials.type=profile <3>
+quarkus.aws."region-eu".credentials.profile-provider.profile-name=production-eu <3>
+quarkus.s3."region-eu".aws.region=eu-west-3 <4>
+----
+<1> Region of the default clients of every service.
+<2> Region shared by the clients named `region-eu` of every service.
+<3> Credentials shared by the clients named `region-eu` of every service.
+<4> Region of the S3 client named `region-eu` only: it wins over (2), while this client still uses the credentials (3).
+
+Here, the S3 and DynamoDB clients named `region-eu` share the credentials (3); the DynamoDB one uses the region (2) and the S3 one
+the region (4). The other clients use the region (1).
+The global settings do not require the generic SDK extension. Presigners and S3 CRT clients use the same precedence
+for the common options their SDK builders support. ConfigSource bootstrap clients use `+quarkus.<service>.*+` > `+quarkus.aws.*+`,
+without CDI credentials providers or the Quarkus executor.
 
 == Synthetic bean injection
 
@@ -261,8 +322,8 @@ See the https://quarkus.io/guides/hibernate-reactive-panache#transactions[Hibern
 The behavior is controlled with `quarkus.<service>.async-client.advanced.vertx-context-propagation`.
 
 For clients managed by the generic `quarkus-amazon-sdk` extension, use
-`quarkus.aws.async-client.advanced.vertx-context-propagation`. This setting applies to all generic services and named clients.
-Dedicated service extensions keep their own service-specific setting, even when both extension types are installed.
+`quarkus.aws.async-client.advanced.vertx-context-propagation`. This setting applies to all generic services and named clients,
+and to dedicated service extensions that do not set their own value.
 
 The setting is a boolean:
 
@@ -426,3 +487,10 @@ Since AWS CRT version 0.31.0, native library must be embedded in the docker imag
 # Shared objects to be dynamically loaded at runtime as needed,
 COPY --chown=1001:root target/*.properties target/*.so /work/
 ----
+
+[[global-configuration-reference]]
+== Global configuration reference
+
+Shared `quarkus.aws` settings apply to dedicated and generic clients with the precedence described in <<configuration-precedence>>.
+
+include::./includes/quarkus-amazon-clients.adoc[]

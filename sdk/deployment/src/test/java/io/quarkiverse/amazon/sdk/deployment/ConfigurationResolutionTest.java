@@ -2,9 +2,10 @@ package io.quarkiverse.amazon.sdk.deployment;
 
 import java.util.Map;
 
+import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.test.AbstractConfigurationResolutionTest;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
 import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.SmallRyeConfigBuilder;
@@ -18,6 +19,11 @@ class ConfigurationResolutionTest extends AbstractConfigurationResolutionTest {
                 .withSources(new MapBackedConfigSource("test", properties) {
                 }).build().getConfigMapping(AmazonSdkConfig.class);
         return new AmazonSdkRecorder(new RuntimeValue<>(config)).configuration().getValue();
+    }
+
+    @Override
+    protected AmazonClientConfig client(Map<String, String> properties, String clientName) {
+        return configuration(properties).clients().get(clientName);
     }
 
     @Override

@@ -602,13 +602,13 @@ ifdef::aws-docs-url[]
 * {aws-docs-url}[The {service-name-uppercase} documentation].
 endif::[]
 
-include::../_extras/{docname}-extras.adoc[opts=optional]
-
 ifdef::generic-extension[]
 == Using a dedicated extension
 
-If you add the dedicated extension for a service, *its configuration replaces the generic configuration for that service*, including all named clients.
-For example, after adding `quarkus-amazon-sesv2`, configure SESv2 clients under `quarkus.sesv2`, not `quarkus.aws`.
+If you add the dedicated extension for a service, *it takes over that service's clients*, including all named clients.
+For example, after adding `quarkus-amazon-sesv2`, configure SESv2 clients under `quarkus.sesv2`:
+`quarkus.aws` settings remain fallbacks, as described in xref:common-features.adoc#configuration-precedence[configuration precedence],
+but a named client's Dev Services provider is set with `quarkus.sesv2.devservices.provider` instead of `+quarkus.aws."client-name".devservices.provider+`.
 The generic extension continues to manage other services without a dedicated extension.
 
 The generic extension supports standard synchronous and asynchronous SDK clients.
@@ -619,8 +619,10 @@ endif::[]
 
 == Configuration Reference
 
+ifdef::generic-extension[]
+Client settings shared under `quarkus.aws` are listed in the xref:common-features.adoc#global-configuration-reference[global configuration reference].
+
+endif::[]
 include::../includes/quarkus-amazon-{extension-name}.adoc[]
 
-ifdef::extra-config-reference[]
-include::../includes/quarkus-amazon-{extra-config-reference}.adoc[]
-endif::[]
+include::../_extras/{docname}-extras.adoc[opts=optional]

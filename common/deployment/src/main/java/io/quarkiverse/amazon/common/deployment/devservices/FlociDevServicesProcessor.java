@@ -93,7 +93,8 @@ public class FlociDevServicesProcessor extends AbstractDevServicesAwsStackProces
 
     @Override
     protected Startable createContainer(DevServicesComposeProjectBuildItem composeProjectBuildItem,
-            AwsStackDevServicesBuildTimeConfig config, boolean useSharedNetwork,
+            GlobalDevServicesBuildTimeConfig globalConfig, AwsStackDevServicesBuildTimeConfig config,
+            boolean useSharedNetwork,
             LaunchModeBuildItem launchMode, List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         FlociContainer floci = new FlociContainer(DockerImageName.parse(config.resolvedImageName()));
 
@@ -113,6 +114,7 @@ public class FlociDevServicesProcessor extends AbstractDevServicesAwsStackProces
 
         ConfigureUtil.configureNetwork(floci, composeProjectBuildItem.getDefaultNetworkId(), useSharedNetwork, "floci");
 
+        floci.withEnv(globalConfig.containerProperties());
         floci.withEnv(config.containerProperties());
         requestedServices.stream().map(r -> r.getConfig().containerProperties()).forEach(floci::withEnv);
 
