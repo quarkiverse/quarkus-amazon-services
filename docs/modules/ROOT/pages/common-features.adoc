@@ -124,13 +124,11 @@ is to place it in the `<package name>.deployment` package.
 ----
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
-import io.quarkiverse.amazon.ecr.EcrTestRecorder;
+import io.quarkiverse.amazon.ecr.EcrTestBeanCreator;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import jakarta.inject.Singleton;
 import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
@@ -138,42 +136,38 @@ import org.jboss.jandex.ParameterizedType;
 import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 
 public class ExampleProcessor {
-    @Record(ExecutionTime.STATIC_INIT) // <1>
     @BuildStep
     public void registerExampleBean(
-            EcrTestRecorder recorder,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeanProducer,
             BuildProducer<RequireAmazonClientInjectionBuildItem> requireAmazonClientInjectionProducer) {
 
-        var clientClassName = DotName.createSimple(EcrAsyncClient.class); // <2>
+        var clientClassName = DotName.createSimple(EcrAsyncClient.class); // <1>
         syntheticBeanProducer.produce(
-                SyntheticBeanBuildItem.configure(SyntheticBean.class) // <3>
-                        .scope(Singleton.class) // <4>
+                SyntheticBeanBuildItem.configure(SyntheticBean.class) // <2>
+                        .scope(Singleton.class) // <3>
                         .addInjectionPoint(ParameterizedType.create(
                                 DotNames.INSTANCE,
                                 ClassType.create(clientClassName)
                         ))
-                        .createWith(recorder.createBean()) // <5>
+                        .creator(EcrTestBeanCreator.class) // <4>
                         .done()
         );
 
-        requireAmazonClientInjectionProducer.produce( // <6>
-                new RequireAmazonClientInjectionBuildItem(clientClassName, ClientUtil.DEFAULT_CLIENT_NAME) // <7>
+        requireAmazonClientInjectionProducer.produce( // <5>
+                new RequireAmazonClientInjectionBuildItem(clientClassName, ClientUtil.DEFAULT_CLIENT_NAME) // <6>
         );
     }
 }
 ----
-<1> Can also be RUNTIME_INIT if required.
-<2> The client class required
-<3> The Synthetic bean you being created
-<4> Or a different scope that is required (ApplicationScoped etc)
-<5> The recorder function. If using `SyntheticBeanBuildItem#createWith(Function)`, the bytecode produced by the
-    function will be recorded, allowing for injection. This will not work with
-    `SyntheticBeanBuildItem#runtimeValue(RuntimeValue)`. However, if using
-    `SyntheticBeanBuildItem#runtimeValue(RuntimeValue)`, this approach can still be used to force the client inclusion
+<1> The client class required
+<2> The Synthetic bean you being created
+<3> Or a different scope that is required (ApplicationScoped etc)
+<4> The class creating the bean at runtime. A `BeanCreator` can use the injection points declared with
+    `addInjectionPoint`. A bean backed by a service value (`SyntheticBeanBuildItem#serviceValue(Class)`) cannot,
+    however, this approach can still be used to force the client inclusion
     and then use dynamic bean lookups to obtain the actual client.
-<6> Force the inclusion of the client into the build. Without this line, the client bean will be unresolved.
-<7> If a different `@Named` annotation is required, set the name at this point.
+<5> Force the inclusion of the client into the build. Without this line, the client bean will be unresolved.
+<6> If a different `@Named` annotation is required, set the name at this point.
 
 As a side note, if creating a processor in the test sources, do not rely on the processor being found
 in the `META-INF/quarkus-build-steps.list` from the `QuarkusExtensionTest`. The Quarkus bootstrap does not
@@ -181,34 +175,30 @@ examine the test (generated) sources for this file. Do not adjust the classpath 
 create a race-condition where one test loads the processor list for a different test. Always manually create
 the `META-INF/quarkus-build-steps.list` manually using `ShrinkWrap#addAsResource`.
 
-=== Create the recorder class
+=== Create the bean creator class
 
-If developing an extension, the processor class is placed into the runtime module. General practice
+If developing an extension, the bean creator class is placed into the runtime module. General practice
 is to place it in the `<package name>` package.
 
 [source,java]
 ----
+import io.quarkus.arc.BeanCreator;
 import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.annotations.Recorder;
 import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.util.TypeLiteral;
-import java.util.function.Function;
 import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 
-@Recorder
-public class EcrTestRecorder {
-    public EcrTestRecorder() {}
+public class EcrTestBeanCreator implements BeanCreator<SyntheticBean> {
 
-    public Function<SyntheticCreationalContext<SyntheticBean>, SyntheticBean> createBean() {
-        return context -> { // <1>
-            var ref = context.getInjectedReference(new TypeLiteral<Instance<EcrAsyncClient>>() {}); // <2>
-            return new SyntheticBean(ref);
-        };
+    @Override
+    public SyntheticBean create(SyntheticCreationalContext<SyntheticBean> context) { // <1>
+        var ref = context.getInjectedReference(new TypeLiteral<Instance<EcrAsyncClient>>() {}); // <2>
+        return new SyntheticBean(ref);
     }
 }
 ----
-<1> The `Function` return. The result of this call, i.e. the `Function` lambda is recorded at build time
-    and replayed at runtime to create the bean. The lambda itself is *not* evaluated at build time.
+<1> Called at runtime, when the bean is created. The class is only referenced at build time, it is *not*
+    instantiated.
 <2> Get a reference to the injected bean, which is then passed to the constructor. Do not use the actual
     bean, or resolve it through `Instance#get()` at this point as the client bean may not have been created.
 

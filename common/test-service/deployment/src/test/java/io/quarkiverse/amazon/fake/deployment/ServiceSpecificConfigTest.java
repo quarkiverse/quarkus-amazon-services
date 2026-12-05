@@ -9,9 +9,8 @@ import java.util.function.Function;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.fake.runtime.FakeClientFactory;
 import io.quarkiverse.amazon.fake.runtime.FakeConfig;
-import io.quarkiverse.amazon.fake.runtime.FakeRecorder;
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
 import software.amazon.awssdk.awscore.client.config.AwsClientOption;
@@ -64,10 +63,10 @@ class ServiceSpecificConfigTest {
 
     private void assertBuilders(FakeConfig config, String name, boolean discovery, String serviceType, Boolean checksums,
             AccountIdEndpointMode accountMode, Set<String> regions) throws Exception {
-        FakeRecorder recorder = new FakeRecorder(new RuntimeValue<>(config), null);
+        FakeClientFactory factory = new FakeClientFactory(config, null);
         Object[] builders = ClientUtil.isDefaultClient(name)
-                ? new Object[] { recorder.getSyncClientBuilder(), recorder.getAsyncClientBuilder() }
-                : new Object[] { recorder.getSyncBuilder(name).getValue(), recorder.getAsyncBuilder(name).getValue() };
+                ? new Object[] { factory.getSyncClientBuilder(), factory.getAsyncClientBuilder() }
+                : new Object[] { factory.getSyncBuilder(name), factory.getAsyncBuilder(name) };
         for (Object builder : builders) {
             // The SDK exposes no getters for these settings on its client builders.
             assertEquals(discovery, FakeClientInspector.field(builder, "endpointDiscoveryEnabled"), name);

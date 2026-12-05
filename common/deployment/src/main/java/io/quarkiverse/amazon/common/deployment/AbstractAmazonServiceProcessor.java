@@ -1,14 +1,12 @@
 package io.quarkiverse.amazon.common.deployment;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.jboss.jandex.DotName;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig.AsyncClientType;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
@@ -56,46 +54,11 @@ abstract public class AbstractAmazonServiceProcessor {
     /** Build-time settings under quarkus.aws, shared by every service. */
     abstract protected GlobalClientBuildTimeConfig globalBuildTimeConfig();
 
-    protected void createExtensionBuilders(AmazonClientRecorder recorder,
-            List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builderIstances) {
-        // requiring named clients can originate from multiple sources and we may have duplicates
-        Collection<String> syncClientNames = amazonClientInjections.stream()
-                .filter(c -> syncClientName().equals(c.getClassName()))
-                .map(c -> c.getName())
-                .distinct()
-                .collect(Collectors.toSet());
-
-        Collection<String> asyncClientNames = amazonClientInjections.stream()
-                .filter(c -> asyncClientName().equals(c.getClassName()))
-                .map(c -> c.getName())
-                .distinct()
-                .collect(Collectors.toSet());
-
-        Collection<String> presignerClientNames = amazonClientInjections.stream()
-                .filter(c -> presignerClientName() != null && presignerClientName().equals(c.getClassName()))
-                .map(c -> c.getName())
-                .distinct()
-                .collect(Collectors.toSet());
-
-        for (String clientName : syncClientNames) {
-            builderIstances.produce(new AmazonClientExtensionBuilderInstanceBuildItem(clientName,
-                    syncClientBuilderClass(), recorder.getSyncBuilder(clientName)));
-        }
-
-        for (String clientName : asyncClientNames) {
-            builderIstances.produce(new AmazonClientExtensionBuilderInstanceBuildItem(clientName,
-                    asyncClientBuilderClass(), recorder.getAsyncBuilder(clientName)));
-        }
-
-        for (String clientName : presignerClientNames) {
-            builderIstances.produce(new AmazonClientExtensionBuilderInstanceBuildItem(clientName,
-                    presignerBuilderClass(), recorder.createPresignerBuilder(clientName)));
-        }
-    }
-
+    /**
+     * Declares the extension. The caller registers its {@link AmazonClientFactory} as a service named
+     * {@link #configName()}.
+     */
     protected void setupExtension(
-            AmazonClientRecorder recorder,
             BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
         amazonExtensions.produce(
                 new AmazonClientExtensionBuildItem(
@@ -108,7 +71,6 @@ abstract public class AbstractAmazonServiceProcessor {
                         asyncClientBuilderClass(),
                         presignerClientName(),
                         presignerBuilderClass(),
-                        recorder,
                         resolveTransport(transportBuildTimeConfig(), globalBuildTimeConfig()),
                         resolveSdk(sdkBuildTimeConfig(), globalBuildTimeConfig())));
     }

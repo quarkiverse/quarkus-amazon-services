@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.function.Function;
 
 import jakarta.enterprise.inject.UnsatisfiedResolutionException;
 import jakarta.enterprise.inject.spi.CDI;
@@ -15,12 +14,8 @@ import jakarta.enterprise.inject.spi.CDI;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
-import software.amazon.awssdk.awscore.AwsClient;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.awscore.presigner.SdkPresigner;
 import software.amazon.awssdk.awscore.retry.AwsRetryStrategy;
@@ -35,31 +30,25 @@ import software.amazon.awssdk.retries.StandardRetryStrategy;
 import software.amazon.awssdk.retries.api.BackoffStrategy;
 import software.amazon.awssdk.retries.api.RetryStrategy;
 import software.amazon.awssdk.utils.StringUtils;
-import software.amazon.awssdk.utils.builder.SdkBuilder;
 
-@Recorder
-public class AmazonClientCommonRecorder {
-    private static final Log LOG = LogFactory.getLog(AmazonClientCommonRecorder.class);
-    private final RuntimeValue<AmazonSdkConfig> globalConfig;
+public class AmazonClientConfigurator {
+    private static final Log LOG = LogFactory.getLog(AmazonClientConfigurator.class);
 
-    public AmazonClientCommonRecorder(RuntimeValue<AmazonSdkConfig> globalConfig) {
-        this.globalConfig = globalConfig;
+    private AmazonClientConfigurator() {
     }
 
-    public RuntimeValue<AwsClientBuilder> configure(RuntimeValue<? extends AwsClientBuilder> clientBuilder,
-            RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientConfigRuntime,
+    public static AwsClientBuilder configure(AwsClientBuilder builder,
+            HasAmazonClientRuntimeConfig amazonClientConfig, AmazonSdkConfig globalConfig,
             List<String> interceptors,
             ScheduledExecutorService scheduledExecutorService, String awsServiceName, String clientName) {
-        AwsClientBuilder builder = clientBuilder.getValue();
-
-        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfigRuntime.getValue(),
-                globalConfig.getValue(), awsServiceName, clientName);
-        String clientPrefix = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
+        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfig,
+                globalConfig, awsServiceName, clientName);
+        String clientPrefix = amazonClientConfig.configPrefix(awsServiceName, clientName);
         initAwsClient(builder, clientPrefix, priorityResolvedConfig.aws());
         resolveEndpointOverride(clientPrefix, priorityResolvedConfig.sdk()).ifPresent(builder::endpointOverride);
         initSdkClient(builder, priorityResolvedConfig.sdk(), interceptors, scheduledExecutorService);
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     /** Applies AWS settings already resolved in priority order, see {@link ResolvedClientConfig}. */
@@ -98,7 +87,7 @@ public class AmazonClientCommonRecorder {
 
         interceptors.stream()
                 .map(String::trim)
-                .map(AmazonClientCommonRecorder::createInterceptor)
+                .map(AmazonClientConfigurator::createInterceptor)
                 .filter(Objects::nonNull)
                 .forEach(overrides::addExecutionInterceptor);
         builder.overrideConfiguration(overrides.build());
@@ -221,15 +210,12 @@ public class AmazonClientCommonRecorder {
         }
     }
 
-    public RuntimeValue<SdkPresigner.Builder> configurePresigner(
-            RuntimeValue<? extends SdkPresigner.Builder> clientBuilder,
-            RuntimeValue<? extends HasAmazonClientRuntimeConfig> amazonClientConfigRuntime,
+    public static SdkPresigner.Builder configurePresigner(SdkPresigner.Builder builder,
+            HasAmazonClientRuntimeConfig amazonClientConfig, AmazonSdkConfig globalConfig,
             String awsServiceName, String clientName) {
-        SdkPresigner.Builder builder = clientBuilder.getValue();
-
-        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfigRuntime.getValue(),
-                globalConfig.getValue(), awsServiceName, clientName);
-        String clientPrefix = amazonClientConfigRuntime.getValue().configPrefix(awsServiceName, clientName);
+        AmazonClientConfig priorityResolvedConfig = ResolvedClientConfig.dedicated(amazonClientConfig,
+                globalConfig, awsServiceName, clientName);
+        String clientPrefix = amazonClientConfig.configPrefix(awsServiceName, clientName);
         AwsConfig aws = priorityResolvedConfig.aws();
         aws.region().ifPresent(builder::region);
         aws.dualstackEnabled().ifPresent(builder::dualstackEnabled);
@@ -237,7 +223,7 @@ public class AmazonClientCommonRecorder {
         builder.credentialsProvider(resolveCredentialsProvider(clientPrefix, aws));
         resolveEndpointOverride(clientPrefix, priorityResolvedConfig.sdk()).ifPresent(builder::endpointOverride);
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     private static ExecutionInterceptor createInterceptor(String interceptorClassName) {
@@ -256,39 +242,5 @@ public class AmazonClientCommonRecorder {
             LOG.error("Unable to create interceptor " + interceptorClassName, e);
             return null;
         }
-    }
-
-    public Function<SyntheticCreationalContext<AwsClient>, AwsClient> build(Class<?> clazz, String clientName) {
-        return new Function<SyntheticCreationalContext<AwsClient>, AwsClient>() {
-
-            @Override
-            public AwsClient apply(SyntheticCreationalContext<AwsClient> context) {
-                SdkBuilder builder;
-                if (ClientUtil.isDefaultClient(clientName))
-                    builder = (SdkBuilder) context.getInjectedReference(clazz);
-                else
-                    builder = (SdkBuilder) context.getInjectedReference(clazz,
-                            new io.quarkiverse.amazon.common.AmazonClientBuilder.AmazonClientBuilderLiteral(clientName));
-
-                return (AwsClient) builder.build();
-            }
-        };
-    }
-
-    public Function<SyntheticCreationalContext<SdkPresigner>, SdkPresigner> buildPresigner(Class<?> clazz, String clientName) {
-        return new Function<SyntheticCreationalContext<SdkPresigner>, SdkPresigner>() {
-
-            @Override
-            public SdkPresigner apply(SyntheticCreationalContext<SdkPresigner> context) {
-                SdkPresigner.Builder builder;
-                if (ClientUtil.isDefaultClient(clientName))
-                    builder = (SdkPresigner.Builder) context.getInjectedReference(clazz);
-                else
-                    builder = (SdkPresigner.Builder) context.getInjectedReference(clazz,
-                            new io.quarkiverse.amazon.common.AmazonClientBuilder.AmazonClientBuilderLiteral(clientName));
-
-                return (SdkPresigner) builder.build();
-            }
-        };
     }
 }

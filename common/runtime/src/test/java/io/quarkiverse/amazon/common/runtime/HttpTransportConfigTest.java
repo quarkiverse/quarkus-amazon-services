@@ -12,7 +12,6 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.ConfigValidationException;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -28,8 +27,8 @@ class HttpTransportConfigTest {
                 "test.url-connection.proxy.scheme", "https",
                 "test.url-connection.proxy.use-system-property-values", "false",
                 "test.url-connection.proxy.use-environment-variable-values", "false"));
-        Object builder = new AmazonClientUrlConnectionTransportRecorder()
-                .configureSync("test", new RuntimeValue<>(config)).getValue();
+        Object builder = new AmazonClientUrlConnectionTransportConfigurator()
+                .configureSync("test", config);
         Field field = builder.getClass().getDeclaredField("proxyConfiguration");
         field.setAccessible(true);
         ProxyConfiguration proxy = (ProxyConfiguration) field.get(builder);
@@ -61,9 +60,9 @@ class HttpTransportConfigTest {
 
     @Test
     void proxyValidationDoesNotExposeCredentials() {
-        var recorder = new AmazonClientUrlConnectionTransportRecorder();
+        var configurator = new AmazonClientUrlConnectionTransportConfigurator();
         RuntimeConfigurationError error = assertThrows(RuntimeConfigurationError.class,
-                () -> recorder.validateProxyEndpoint("test", URI.create("http://user:secret@localhost"), "sync"));
+                () -> configurator.validateProxyEndpoint("test", URI.create("http://user:secret@localhost"), "sync"));
         assertTrue(error.getMessage().contains("user info is not supported"));
         assertFalse(error.getMessage().contains("secret"));
     }

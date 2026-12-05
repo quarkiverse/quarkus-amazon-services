@@ -8,63 +8,58 @@ import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientSyncTransportBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonHttpClientsCheckedBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientAsyncTransport;
+import io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
+import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.Consume;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import io.quarkus.runtime.RuntimeValue;
 
 public class AwsCrtTransportBuilderProcessor {
 
     @BuildStep()
-    @Record(ExecutionTime.RUNTIME_INIT)
     @Consume(AmazonHttpClientsCheckedBuildItem.class)
     void setupAwsCrtSyncTransport(
             List<AmazonClientExtensionBuildItem> extensions,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientAwsCrtTransportRecorder transportRecorder,
+            ServiceRegistrar registrar,
             BuildProducer<AmazonClientSyncTransportBuildItem> syncTransports) {
 
         extensions.forEach(extension -> createAwsCrtSyncTransportBuilder(
                 extension.getConfigName(),
                 extension.getConfigPrefix(),
                 amazonClients,
-                transportRecorder,
+                registrar,
                 extension.getBuildSyncConfig(),
-                extension.getSyncConfig(),
                 syncTransports));
     }
 
     @BuildStep()
-    @Record(ExecutionTime.RUNTIME_INIT)
     @Consume(AmazonHttpClientsCheckedBuildItem.class)
     void setupAwsCrtAsyncTransport(
             List<AmazonClientExtensionBuildItem> extensions,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientAwsCrtTransportRecorder transportRecorder,
+            ServiceRegistrar registrar,
             BuildProducer<AmazonClientAsyncTransportBuildItem> asyncTransports) {
 
         extensions.forEach(extension -> createAwsCrtAsyncTransportBuilder(
                 extension.getConfigName(),
                 extension.getConfigPrefix(),
                 amazonClients,
-                transportRecorder,
+                registrar,
                 extension.getBuildAsyncConfig(),
-                extension.getAsyncConfig(),
                 asyncTransports));
     }
 
     void createAwsCrtSyncTransportBuilder(String configName, String configPrefix,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientAwsCrtTransportRecorder recorder,
+            ServiceRegistrar registrar,
             SyncHttpClientBuildTimeConfig buildSyncConfig,
-            RuntimeValue<SyncHttpClientConfig> syncConfig,
             BuildProducer<AmazonClientSyncTransportBuildItem> clientSyncTransports) {
 
         Optional<RequireAmazonClientTransportBuilderBuildItem> matchingClientBuildItem = amazonClients.stream()
@@ -79,11 +74,16 @@ public class AwsCrtTransportBuilderProcessor {
                 return;
             }
 
+            registrar.forService(AmazonClientSyncTransport.class, configName)
+                    .atPhase(Phase.DATA)
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientAwsCrtTransportConfigurator()
+                            .configureSync(configPrefix, factory.getSyncClientConfig())));
+
             clientSyncTransports.produce(
                     new AmazonClientSyncTransportBuildItem(
                             client.getAwsClientName(),
-                            client.getSyncClassName().get(),
-                            recorder.configureSync(configPrefix, syncConfig)));
+                            client.getSyncClassName().get()));
         });
     }
 
@@ -91,9 +91,8 @@ public class AwsCrtTransportBuilderProcessor {
             String configName,
             String configPrefix,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientAwsCrtTransportRecorder recorder,
+            ServiceRegistrar registrar,
             AsyncHttpClientBuildTimeConfig buildAsyncConfig,
-            RuntimeValue<AsyncHttpClientConfig> asyncConfig,
             BuildProducer<AmazonClientAsyncTransportBuildItem> clientAsyncTransports) {
 
         Optional<RequireAmazonClientTransportBuilderBuildItem> matchingClientBuildItem = amazonClients.stream()
@@ -108,11 +107,16 @@ public class AwsCrtTransportBuilderProcessor {
                 return;
             }
 
+            registrar.forService(AmazonClientAsyncTransport.class, configName)
+                    .atPhase(Phase.DATA)
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart((ctx, factory) -> new AmazonClientAsyncTransport(new AmazonClientAwsCrtTransportConfigurator()
+                            .configureAsync(configPrefix, factory.getAsyncClientConfig())));
+
             clientAsyncTransports.produce(
                     new AmazonClientAsyncTransportBuildItem(
                             client.getAwsClientName(),
-                            client.getAsyncClassName().get(),
-                            recorder.configureAsync(configPrefix, asyncConfig)));
+                            client.getAsyncClassName().get()));
         });
     }
 }

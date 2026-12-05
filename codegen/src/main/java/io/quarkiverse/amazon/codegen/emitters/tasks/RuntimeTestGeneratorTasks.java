@@ -5,7 +5,7 @@ import java.util.List;
 
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import io.quarkiverse.amazon.codegen.poet.runtime.TestBeanClass;
-import io.quarkiverse.amazon.codegen.poet.runtime.TestRecorderClass;
+import io.quarkiverse.amazon.codegen.poet.runtime.TestBeanCreatorClass;
 import io.quarkiverse.amazon.codegen.poet.runtime.TestSyntheticBeanClass;
 import software.amazon.awssdk.codegen.emitters.GeneratorTask;
 import software.amazon.awssdk.codegen.emitters.GeneratorTaskParams;
@@ -19,7 +19,7 @@ public class RuntimeTestGeneratorTasks extends BaseGeneratorTasks {
     @Override
     protected List<GeneratorTask> createTasks() throws Exception {
         List<GeneratorTask> generatorTasks = new ArrayList<>();
-        addPoetGeneratorTask(generatorTasks, new TestRecorderClass(quarkusModel));
+        addPoetGeneratorTask(generatorTasks, new TestBeanCreatorClass(quarkusModel));
         addPoetGeneratorTask(generatorTasks, new TestBeanClass(quarkusModel));
         addPoetGeneratorTask(generatorTasks, new TestSyntheticBeanClass(quarkusModel));
 

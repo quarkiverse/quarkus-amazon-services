@@ -2,18 +2,18 @@ package io.quarkiverse.amazon.myecr.deployment;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
-import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
 import io.quarkiverse.amazon.myecr.runtime.MyEcrBuildTimeConfig;
-import io.quarkiverse.amazon.myecr.runtime.MyEcrRecorder;
+import io.quarkiverse.amazon.myecr.runtime.MyEcrClientFactory;
+import io.quarkiverse.amazon.myecr.runtime.MyEcrConfig;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import java.util.List;
 import org.jboss.jandex.DotName;
 import software.amazon.awssdk.annotations.Generated;
 import software.amazon.awssdk.services.ecr.EcrAsyncClient;
@@ -80,15 +80,10 @@ public class MyEcrProcessor extends AbstractAmazonServiceProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void createBuilders(MyEcrRecorder recorder, List<RequireAmazonClientInjectionBuildItem> amazonClientInjections,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builderInstances) {
-        createExtensionBuilders(recorder, amazonClientInjections, builderInstances);
-    }
-
-    @BuildStep
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void setup(MyEcrRecorder recorder, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-        setupExtension(recorder, amazonExtensions);
+    void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
+        registrar.forService(AmazonClientFactory.class, configName()).atPhase(Phase.DATA).require(MyEcrConfig.class)
+                .require(AmazonSdkConfig.class)
+                .onStart((ctx, config, globalConfig) -> new MyEcrClientFactory(config, globalConfig));
+        setupExtension(amazonExtensions);
     }
 }

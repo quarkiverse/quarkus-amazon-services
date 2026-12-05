@@ -12,21 +12,21 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 import software.amazon.awssdk.services.sqs.SqsClient;
 
-class SqsOpenTelemetryRecorderTest {
+class SqsTelemetryBuilderCreatorTest {
 
-    private final SqsOpenTelemetryRecorder recorder = new SqsOpenTelemetryRecorder();
+    private final SqsTelemetryBuilderCreator factory = new SqsTelemetryBuilderCreator();
     private final AwsSdkTelemetry telemetry = AwsSdkTelemetry.create(OpenTelemetry.noop());
 
     @Test
     void syncWrapperSettersReturnWrapper() {
-        AwsClientBuilder<?, ?> wrapper = recorder.wrapSyncClientBuilder(SqsClient.builder(), telemetry);
+        AwsClientBuilder<?, ?> wrapper = factory.wrapSyncClientBuilder(SqsClient.builder(), telemetry);
         assertSame(wrapper, wrapper.region(Region.US_EAST_1));
         assertSame(wrapper, wrapper.credentialsProvider(AnonymousCredentialsProvider.create()));
     }
 
     @Test
     void asyncWrapperSettersReturnWrapper() {
-        AwsClientBuilder<?, ?> wrapper = recorder.wrapAsyncClientBuilder(SqsAsyncClient.builder(), telemetry);
+        AwsClientBuilder<?, ?> wrapper = factory.wrapAsyncClientBuilder(SqsAsyncClient.builder(), telemetry);
         assertSame(wrapper, wrapper.region(Region.US_EAST_1));
         assertSame(wrapper, wrapper.credentialsProvider(AnonymousCredentialsProvider.create()));
     }

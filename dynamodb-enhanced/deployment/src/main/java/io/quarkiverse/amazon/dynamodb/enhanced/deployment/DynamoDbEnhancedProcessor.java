@@ -6,14 +6,14 @@ import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.named
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Singleton;
 
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.ClassInfo;
@@ -32,22 +32,22 @@ import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuild
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.BeanTableSchemaSubstitutionImplementation;
 import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedBuildTimeConfig;
-import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedClientRecorder;
+import io.quarkiverse.amazon.dynamodb.enhanced.runtime.DynamoDbEnhancedClientCreator;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.InjectionPointInfo;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassBuildItem;
 import io.quarkus.deployment.pkg.steps.NativeBuild;
 import io.quarkus.gizmo.Gizmo;
-import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.runtime.configuration.ConfigurationException;
+import io.smallrye.common.annotation.Identifier;
 import software.amazon.awssdk.enhanced.dynamodb.DefaultAttributeConverterProvider;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedAsyncClient;
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbEnhancedClient;
@@ -118,9 +118,9 @@ public class DynamoDbEnhancedProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
     void createClientBuilders(
-            DynamoDbEnhancedClientRecorder recorder,
+            DynamoDbEnhancedBuildTimeConfig buildTimeConfig,
+            ServiceRegistrar registrar,
             BuildProducer<SyntheticBeanBuildItem> syntheticBean,
             List<AmazonClientSyncResultBuildItem> syncBuilder,
             List<AmazonClientAsyncResultBuildItem> asyncBuilder) {
@@ -128,51 +128,59 @@ public class DynamoDbEnhancedProcessor {
         String configName = "dynamodb";
 
         // we cannot filter by requirement origin, so we may create enhanced builder for standard client requirements
-        List<AmazonClientSyncResultBuildItem> syncClientRuntime = syncBuilder.stream()
+        List<String> syncClientNames = syncBuilder.stream()
                 .filter(c -> configName.equals(c.getAwsClientName()))
+                .map(AmazonClientSyncResultBuildItem::getClientName)
                 .collect(Collectors.toList());
-        List<AmazonClientAsyncResultBuildItem> asyncClientRuntime = asyncBuilder.stream()
+        List<String> asyncClientNames = asyncBuilder.stream()
                 .filter(c -> configName.equals(c.getAwsClientName()))
+                .map(AmazonClientAsyncResultBuildItem::getClientName)
                 .collect(Collectors.toList());
 
-        if (!syncClientRuntime.isEmpty() || !asyncClientRuntime.isEmpty()) {
-            Map<String, RuntimeValue<DynamoDbEnhancedClientExtension>> extensions = new HashMap<>();
+        // The sync and async enhanced clients of the same name share their extensions, created during static init
+        for (String clientName : Stream.concat(syncClientNames.stream(), asyncClientNames.stream()).distinct().toList()) {
+            List<String> extensions = List.copyOf(buildTimeConfig.clientExtensions(clientName).orElse(List.of()));
+            registrar.forService(DynamoDbEnhancedClientExtension.class, clientName)
+                    .atPhase(Phase.STATIC_INIT)
+                    .onStart(ctx -> DynamoDbEnhancedClientCreator.createExtensionList(extensions));
 
-            for (AmazonClientSyncResultBuildItem amazonClientSyncResultBuildItem : syncClientRuntime) {
-
-                syntheticBean.produce(namedClient(SyntheticBeanBuildItem
-                        .configure(DynamoDbEnhancedClient.class), amazonClientSyncResultBuildItem.getClientName())
-                        .unremovable()
-                        .reserve(true)
-                        .priority(0)
-                        .scope(ApplicationScoped.class)
-                        .setRuntimeInit()
-                        .createWith(recorder.createDynamoDbEnhancedClient(
-                                extensions.computeIfAbsent(amazonClientSyncResultBuildItem.getClientName(),
-                                        recorder::createExtensionList),
-                                amazonClientSyncResultBuildItem.getClientName()))
-                        .addInjectionPoint(ClassType.create(DynamoDbClient.class),
-                                injectionPointAnnotationsClient(amazonClientSyncResultBuildItem.getClientName()))
-                        .done());
-            }
-
-            for (AmazonClientAsyncResultBuildItem amazonClientAsyncResultBuildItem : asyncClientRuntime) {
-                syntheticBean.produce(namedClient(SyntheticBeanBuildItem
-                        .configure(DynamoDbEnhancedAsyncClient.class), amazonClientAsyncResultBuildItem.getClientName())
-                        .unremovable()
-                        .reserve(true)
-                        .priority(0)
-                        .scope(ApplicationScoped.class)
-                        .setRuntimeInit()
-                        .createWith(recorder.createDynamoDbEnhancedAsyncClient(
-                                extensions.computeIfAbsent(amazonClientAsyncResultBuildItem.getClientName(),
-                                        recorder::createExtensionList),
-                                amazonClientAsyncResultBuildItem.getClientName()))
-                        .addInjectionPoint(ClassType.create(DynamoDbAsyncClient.class),
-                                injectionPointAnnotationsClient(amazonClientAsyncResultBuildItem.getClientName()))
-                        .done());
-            }
+            syntheticBean.produce(SyntheticBeanBuildItem.configure(DynamoDbEnhancedClientExtension.class)
+                    .addQualifier(extensions(clientName))
+                    .unremovable()
+                    .setRuntimeInit()
+                    .scope(Singleton.class)
+                    .serviceValue(DynamoDbEnhancedClientExtension.class, clientName)
+                    .done());
         }
+
+        for (String clientName : syncClientNames) {
+            syntheticBean.produce(enhancedClient(DynamoDbEnhancedClient.class, DynamoDbClient.class, clientName, false));
+        }
+
+        for (String clientName : asyncClientNames) {
+            syntheticBean.produce(
+                    enhancedClient(DynamoDbEnhancedAsyncClient.class, DynamoDbAsyncClient.class, clientName, true));
+        }
+    }
+
+    private static AnnotationInstance extensions(String clientName) {
+        return AnnotationInstance.builder(Identifier.class)
+                .value(DynamoDbEnhancedClientCreator.extensionsIdentifier(clientName)).build();
+    }
+
+    private static SyntheticBeanBuildItem enhancedClient(Class<?> enhancedClientClass, Class<?> clientClass,
+            String clientName, boolean async) {
+        return namedClient(SyntheticBeanBuildItem.configure(enhancedClientClass), clientName)
+                .unremovable()
+                .reserve(true)
+                .priority(0)
+                .scope(ApplicationScoped.class)
+                .creator(DynamoDbEnhancedClientCreator.class)
+                .param(DynamoDbEnhancedClientCreator.CLIENT_NAME, clientName)
+                .param(DynamoDbEnhancedClientCreator.ASYNC, async)
+                .addInjectionPoint(ClassType.create(clientClass), injectionPointAnnotationsClient(clientName))
+                .addInjectionPoint(ClassType.create(DynamoDbEnhancedClientExtension.class), extensions(clientName))
+                .done();
     }
 
     @BuildStep
@@ -194,10 +202,9 @@ public class DynamoDbEnhancedProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
     public void recordTableSchema(
             DynamoDbEnhancedBuildTimeConfig config,
-            DynamoDbEnhancedClientRecorder recorder,
+            ServiceRegistrar registrar,
             List<DynamoDbEnhancedBeanBuildItem> dynamodbEnhancedBeanBuildItems,
             BuildProducer<ReflectiveClassBuildItem> reflectiveClass) {
 
@@ -213,7 +220,11 @@ public class DynamoDbEnhancedProcessor {
             }
         }
 
-        recorder.createTableSchema(tableSchemaClasses);
+        // captured by the service, hence immutable
+        List<Class<?>> classes = List.copyOf(tableSchemaClasses);
+        registrar.forService("io.quarkiverse.amazon.dynamodb.enhanced.table-schemas")
+                .atPhase(Phase.STATIC_INIT)
+                .onStart(ctx -> DynamoDbEnhancedClientCreator.createTableSchema(classes));
     }
 
     @BuildStep(onlyIf = NativeBuild.class)

@@ -2,24 +2,21 @@ package io.quarkiverse.amazon.common.runtime;
 
 import java.net.URI;
 
-import io.quarkus.runtime.RuntimeValue;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.TlsKeyManagersProvider;
 import software.amazon.awssdk.http.TlsTrustManagersProvider;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.utils.StringUtils;
 
-public abstract class AbstractAmazonClientTransportRecorder {
+public abstract class AbstractAmazonClientTransportConfigurator {
 
     @SuppressWarnings("rawtypes")
-    public RuntimeValue<SdkHttpClient.Builder> configureSync(String clientName,
-            RuntimeValue<SyncHttpClientConfig> syncConfigRuntime) {
+    public SdkHttpClient.Builder configureSync(String clientName, SyncHttpClientConfig syncConfig) {
         throw new IllegalStateException("Configuring a sync client is not supported by " + this.getClass().getName());
     }
 
     @SuppressWarnings("rawtypes")
-    public RuntimeValue<SdkAsyncHttpClient.Builder> configureAsync(String clientName,
-            RuntimeValue<AsyncHttpClientConfig> asyncConfigRuntime) {
+    public SdkAsyncHttpClient.Builder configureAsync(String clientName, AsyncHttpClientConfig asyncConfig) {
         throw new IllegalStateException("Configuring an async client is not supported by " + this.getClass().getName());
     }
 

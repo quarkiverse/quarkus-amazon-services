@@ -1,43 +1,25 @@
 package io.quarkiverse.amazon.common.runtime;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.Supplier;
 
 import org.jboss.logging.Logger;
 
-import io.netty.channel.EventLoopGroup;
 import io.netty.handler.ssl.SslProvider;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.ShutdownContext;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.http.TlsTrustManagersProvider;
 import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 import software.amazon.awssdk.http.nio.netty.Http2Configuration;
 import software.amazon.awssdk.http.nio.netty.NettyNioAsyncHttpClient;
-import software.amazon.awssdk.http.nio.netty.SdkEventLoopGroup;
-import software.amazon.awssdk.utils.ThreadFactoryBuilder;
 
-@Recorder
-public class AmazonClientNettyTransportRecorder extends AbstractAmazonClientTransportRecorder {
+public class AmazonClientNettyTransportConfigurator extends AbstractAmazonClientTransportConfigurator {
 
-    private static final Logger log = Logger.getLogger(AmazonClientNettyTransportRecorder.class);
-
-    // one recorder instance per application start, so dev-mode restarts never see groups closed at the previous shutdown
-    private final Map<EventLoopKey, SdkEventLoopGroup> sharedEventLoopGroups = new HashMap<>();
-
-    private record EventLoopKey(OptionalInt numberOfThreads, Optional<String> threadNamePrefix) {
-    }
+    private static final Logger log = Logger.getLogger(AmazonClientNettyTransportConfigurator.class);
 
     @SuppressWarnings("rawtypes")
     @Override
-    public RuntimeValue<SdkAsyncHttpClient.Builder> configureAsync(String clientName,
-            RuntimeValue<AsyncHttpClientConfig> asyncConfigRuntime) {
+    public SdkAsyncHttpClient.Builder configureAsync(String clientName, AsyncHttpClientConfig asyncConfig) {
         NettyNioAsyncHttpClient.Builder builder = NettyNioAsyncHttpClient.builder();
-        AsyncHttpClientConfig asyncConfig = asyncConfigRuntime.getValue();
         validateNettyClientConfig(clientName, asyncConfig);
 
         builder.connectionAcquisitionTimeout(asyncConfig.connectionAcquisitionTimeout());
@@ -91,49 +73,31 @@ public class AmazonClientNettyTransportRecorder extends AbstractAmazonClientTran
             builder.tlsTrustManagersProvider(tlsTrustManagerProvider);
         }
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
-    public RuntimeValue<SdkAsyncHttpClient.Builder> configureNettyAsync(RuntimeValue<SdkAsyncHttpClient.Builder> builderRuntime,
-            String configName,
-            Supplier<EventLoopGroup> eventLoopSupplier, RuntimeValue<AsyncHttpClientConfig> asyncConfigRuntime,
-            boolean isNetty42, ShutdownContext shutdownContext) {
-        AsyncHttpClientConfig asyncConfig = asyncConfigRuntime.getValue();
-        NettyNioAsyncHttpClient.Builder builder = (NettyNioAsyncHttpClient.Builder) builderRuntime.getValue();
+    /**
+     * Configures the Netty transport of an extension, taking its event loop group from the groups shared by all clients.
+     */
+    @SuppressWarnings("rawtypes")
+    public SdkAsyncHttpClient.Builder configureNettyAsync(String configName, AsyncHttpClientConfig asyncConfig,
+            AmazonClientNettyEventLoopGroups eventLoopGroups) {
+        NettyNioAsyncHttpClient.Builder builder = (NettyNioAsyncHttpClient.Builder) configureAsync(configName, asyncConfig);
         Optional<Boolean> override = asyncConfig.eventLoop().override();
-        if (override.orElse(false) || isNetty42) {
-            if (override.isPresent() && !override.get()) {
-                log.warnf(
-                        "The AWS SDK Client cannot reuse the Quarkus Netty Event Loops when using Quarkus 4/Netty 4.2 - Ignoring `quarkus.%s.async-client.event-loop.override`",
-                        configName);
-            }
-            OptionalInt numberOfThreads = asyncConfig.eventLoop().numberOfThreads();
-            if (numberOfThreads.isPresent() && numberOfThreads.getAsInt() <= 0) {
-                throw new RuntimeConfigurationError(
-                        String.format("quarkus.%s.async-client.event-loop.number-of-threads may not be negative or zero.",
-                                configName));
-            }
-            Optional<String> threadNamePrefix = asyncConfig.eventLoop().threadNamePrefix();
-            // Clients with the same event loop settings share one group instead of each spawning its own pool.
-            // The SDK does not close a group passed via eventLoopGroup(), so we close it at shutdown.
-            SdkEventLoopGroup eventLoopGroup = sharedEventLoopGroups.computeIfAbsent(
-                    new EventLoopKey(numberOfThreads, threadNamePrefix), key -> {
-                        SdkEventLoopGroup.Builder eventLoopBuilder = SdkEventLoopGroup.builder();
-                        numberOfThreads.ifPresent(eventLoopBuilder::numberOfThreads);
-                        threadNamePrefix.ifPresent(prefix -> eventLoopBuilder.threadFactory(
-                                new ThreadFactoryBuilder().threadNamePrefix(prefix).build()));
-                        SdkEventLoopGroup group = eventLoopBuilder.build();
-                        // last task: runs after the clients have been closed
-                        shutdownContext.addLastShutdownTask(() -> group.eventLoopGroup().shutdownGracefully());
-                        return group;
-                    });
-            builder.eventLoopGroup(eventLoopGroup);
-        } else {
-            var eventLoopGroup = SdkEventLoopGroup.create(eventLoopSupplier.get());
-            builder.eventLoopGroup(eventLoopGroup);
+        if (override.isPresent() && !override.get()) {
+            log.warnf(
+                    "The AWS SDK Client cannot reuse the Quarkus Netty Event Loops when using Quarkus 4/Netty 4.2 - Ignoring `quarkus.%s.async-client.event-loop.override`",
+                    configName);
         }
+        OptionalInt numberOfThreads = asyncConfig.eventLoop().numberOfThreads();
+        if (numberOfThreads.isPresent() && numberOfThreads.getAsInt() <= 0) {
+            throw new RuntimeConfigurationError(
+                    String.format("quarkus.%s.async-client.event-loop.number-of-threads may not be negative or zero.",
+                            configName));
+        }
+        builder.eventLoopGroup(eventLoopGroups.get(numberOfThreads, asyncConfig.eventLoop().threadNamePrefix()));
 
-        return new RuntimeValue<>(builder);
+        return builder;
     }
 
     private void validateNettyClientConfig(String extension, AsyncHttpClientConfig config) {

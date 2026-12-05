@@ -33,7 +33,7 @@ class GlobalClientConfigTest {
     @Test
     void unconfiguredCredentialsKeepProviderReuseEnabled() throws Exception {
         var resolved = resolved(Map.of(), ClientUtil.DEFAULT_CLIENT_NAME);
-        try (var provider = (DefaultCredentialsProvider) AmazonClientCommonRecorder.resolveCredentialsProvider(
+        try (var provider = (DefaultCredentialsProvider) AmazonClientConfigurator.resolveCredentialsProvider(
                 "test-service", resolved.aws())) {
             var reuse = DefaultCredentialsProvider.class.getDeclaredField("reuseLastProviderEnabled");
             reuse.setAccessible(true);
@@ -84,7 +84,7 @@ class GlobalClientConfigTest {
             assertEquals(Duration.ofMillis(i + 1), resolved.sdk().apiCallAttemptTimeout().orElseThrow());
             assertFalse(resolved.sdk().advanced().useQuarkusScheduledExecutorService().orElseThrow());
             var overrides = ClientOverrideConfiguration.builder();
-            AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved.sdk());
+            AmazonClientConfigurator.initSdkOverrides(overrides, resolved.sdk());
             var actual = overrides.build();
             assertEquals("app-" + i, actual.appId().orElseThrow());
             assertEquals("profile-" + i, actual.defaultProfileName().orElseThrow());
@@ -119,7 +119,7 @@ class GlobalClientConfigTest {
     @Test
     void absentSdkSettingsLeaveRetryAndCompressionToTheSdk() {
         var overrides = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved(Map.of(), "eu").sdk());
+        AmazonClientConfigurator.initSdkOverrides(overrides, resolved(Map.of(), "eu").sdk());
         assertTrue(overrides.build().retryStrategy().isEmpty());
         assertTrue(overrides.build().compressionConfiguration().isEmpty());
         assertEquals(null, overrides.retryStrategyConfigurator());
@@ -134,7 +134,7 @@ class GlobalClientConfigTest {
                 Map.of("quarkus.aws.retry.backoff.type", "immediate", "quarkus.aws.retry.backoff.base-delay", "1s"),
                 Map.of("quarkus.aws.retry.backoff.type", "fixed", "quarkus.aws.retry.backoff.max-delay", "1s"),
                 Map.of("quarkus.aws.compression.minimum-threshold-in-bytes", "-1"))) {
-            assertThrows(RuntimeException.class, () -> AmazonClientCommonRecorder.initSdkOverrides(
+            assertThrows(RuntimeException.class, () -> AmazonClientConfigurator.initSdkOverrides(
                     ClientOverrideConfiguration.builder(), resolved(properties, "eu").sdk()));
         }
     }
@@ -143,7 +143,7 @@ class GlobalClientConfigTest {
     @EnumSource(RetryConfig.Type.class)
     void allBuiltInBackoffsProduceAnEffectiveRetryStrategy(RetryConfig.Type type) throws Exception {
         var overrides = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved(Map.of(
+        AmazonClientConfigurator.initSdkOverrides(overrides, resolved(Map.of(
                 "quarkus.aws.retry.mode", "standard", "quarkus.aws.retry.backoff.type", type.name()), "eu").sdk());
         assertTrue(overrides.build().retryStrategy().isPresent());
         assertFalse(effectiveBackoff(overrides).computeDelay(2).isNegative());
@@ -154,17 +154,17 @@ class GlobalClientConfigTest {
     void jitteredBackoffsRejectSubMillisecondDelaysBeforeRetries(RetryConfig.Type type) throws Exception {
         var properties = new HashMap<>(Map.of("quarkus.aws.retry.mode", "standard",
                 "quarkus.aws.retry.backoff.type", type.name(), "quarkus.aws.retry.backoff.base-delay", "PT0.0001S"));
-        assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.initSdkOverrides(
+        assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.initSdkOverrides(
                 ClientOverrideConfiguration.builder(), resolved(properties, "eu").sdk()));
         properties.put("quarkus.aws.retry.backoff.base-delay", "1ms");
         var overrides = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved(properties, "eu").sdk());
+        AmazonClientConfigurator.initSdkOverrides(overrides, resolved(properties, "eu").sdk());
         assertFalse(effectiveBackoff(overrides).computeDelay(2).isNegative());
     }
 
     @Test
     void exponentialMaximumRequiresAtLeastAMillisecond() {
-        assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.initSdkOverrides(
+        assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.initSdkOverrides(
                 ClientOverrideConfiguration.builder(), resolved(Map.of(
                         "quarkus.aws.retry.backoff.type", "exponential-without-jitter",
                         "quarkus.aws.retry.backoff.base-delay", "PT0.0001S",
@@ -174,15 +174,15 @@ class GlobalClientConfigTest {
     @Test
     void legacyAdaptiveSupportsModeOnlyAndRejectsTuningWithAnActionableError() {
         var overrides = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(overrides,
+        AmazonClientConfigurator.initSdkOverrides(overrides,
                 resolved(Map.of("quarkus.aws.retry.mode", "adaptive"), "eu").sdk());
         assertEquals(RetryMode.ADAPTIVE, overrides.retryMode());
-        var explicit = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.initSdkOverrides(
+        var explicit = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.initSdkOverrides(
                 ClientOverrideConfiguration.builder(), resolved(Map.of("quarkus.aws.retry.mode", "adaptive",
                         "quarkus.aws.retry.max-attempts", "5"), "eu").sdk()));
         assertTrue(explicit.getMessage().contains("adaptive-v2"));
         var implicit = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(implicit,
+        AmazonClientConfigurator.initSdkOverrides(implicit,
                 resolved(Map.of("quarkus.aws.retry.max-attempts", "5"), "eu").sdk());
         var selectedBySdk = assertThrows(RuntimeConfigurationError.class, () -> implicit.retryStrategyConfigurator()
                 .accept(AwsRetryStrategy.forRetryMode(RetryMode.ADAPTIVE).toBuilder()));
@@ -199,7 +199,7 @@ class GlobalClientConfigTest {
     @Test
     void fixedBackoffDoesNotApplyTheDefaultExponentialMaximum() {
         var overrides = ClientOverrideConfiguration.builder();
-        AmazonClientCommonRecorder.initSdkOverrides(overrides, resolved(Map.of(
+        AmazonClientConfigurator.initSdkOverrides(overrides, resolved(Map.of(
                 "quarkus.aws.retry.mode", "standard", "quarkus.aws.retry.backoff.type", "fixed-without-jitter",
                 "quarkus.aws.retry.backoff.base-delay", "30s"), "eu").sdk());
         assertTrue(overrides.build().retryStrategy().isPresent());
@@ -216,7 +216,7 @@ class GlobalClientConfigTest {
         var resolved = resolved(properties, "eu");
         assertTrue(resolved.aws().credentials().orElseThrow().staticProvider().secretAccessKey().isEmpty());
         var error = assertThrows(RuntimeConfigurationError.class,
-                () -> AmazonClientCommonRecorder.resolveCredentialsProvider("test-service.\"eu\"", resolved.aws()));
+                () -> AmazonClientConfigurator.resolveCredentialsProvider("test-service.\"eu\"", resolved.aws()));
         assertTrue(error.getMessage().startsWith("quarkus.aws.\"eu\".credentials."));
         properties.put("quarkus.test-service.\"eu\".aws.credentials.type", "anonymous");
         assertEquals(AwsCredentialsProviderType.ANONYMOUS, resolved(properties, "eu").aws().credentials().orElseThrow().type());
@@ -227,7 +227,7 @@ class GlobalClientConfigTest {
         var resolved = resolved(Map.of("quarkus.aws.\"eu\".endpoint-override", "localhost",
                 "quarkus.test-service.endpoint-override", "https://valid"), "eu");
         var error = assertThrows(RuntimeConfigurationError.class,
-                () -> AmazonClientCommonRecorder.resolveEndpointOverride("test-service.\"eu\"", resolved.sdk()));
+                () -> AmazonClientConfigurator.resolveEndpointOverride("test-service.\"eu\"", resolved.sdk()));
         assertEquals("quarkus.aws.\"eu\".endpoint-override (localhost) - scheme must be specified", error.getMessage());
     }
 

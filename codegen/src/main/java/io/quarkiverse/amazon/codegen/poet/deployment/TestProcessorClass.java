@@ -2,7 +2,6 @@ package io.quarkiverse.amazon.codegen.poet.deployment;
 
 import static javax.lang.model.element.Modifier.PUBLIC;
 
-import com.squareup.javapoet.AnnotationSpec;
 import com.squareup.javapoet.ClassName;
 import com.squareup.javapoet.CodeBlock;
 import com.squareup.javapoet.MethodSpec;
@@ -19,7 +18,7 @@ public class TestProcessorClass implements ClassSpec {
     private final ClassName asyncClientClassName;
     private final ClassName syncClientClassName;
     private final ClassName processorClassName;
-    private final ClassName recorderClassName;
+    private final ClassName beanCreatorClassName;
     private final ClassName syntheticBeanClassName;
     private final String basePackage;
 
@@ -27,8 +26,6 @@ public class TestProcessorClass implements ClassSpec {
     private final ClassName buildStepClassName = ClassName.get("io.quarkus.deployment.annotations", "BuildStep");
     private final ClassName clientUtilClassName = ClassName.get("io.quarkiverse.amazon.common.runtime", "ClientUtil");
     private final ClassName dotNameClassName = ClassName.get("org.jboss.jandex", "DotName");
-    private final ClassName executionTimeClassName = ClassName.get("io.quarkus.deployment.annotations", "ExecutionTime");
-    private final ClassName recordClassName = ClassName.get("io.quarkus.deployment.annotations", "Record");
     private final ClassName requireAmazonClientInjectionBuildItemClassName = ClassName
             .get("io.quarkiverse.amazon.common.deployment", "RequireAmazonClientInjectionBuildItem");
     private final ClassName syntheticBeanBuildItemClassName = ClassName.get("io.quarkus.arc.deployment",
@@ -40,7 +37,7 @@ public class TestProcessorClass implements ClassSpec {
         this.asyncClientClassName = ClassName.get(basePackage, model.getMetadata().getAsyncInterface());
         this.syncClientClassName = ClassName.get(basePackage, model.getMetadata().getSyncInterface());
         this.processorClassName = quarkusModel.deploymentClass("TestProcessor");
-        this.recorderClassName = quarkusModel.baseClass("TestRecorder");
+        this.beanCreatorClassName = quarkusModel.baseClass("TestBeanCreator");
         this.syntheticBeanClassName = quarkusModel.runtimeClass("SyntheticBean");
     }
 
@@ -55,7 +52,6 @@ public class TestProcessorClass implements ClassSpec {
     }
 
     private MethodSpec addSyntheticBeanBuildStep() {
-        String recorderName = "recorder";
         String syntheticBeanProducerName = "syntheticBeanProducer";
         String requireAmazonClientInjectionProducerName = "requireAmazonClientInjectionProducer";
         String builderName = "builder";
@@ -82,12 +78,7 @@ public class TestProcessorClass implements ClassSpec {
 
         return MethodSpec.methodBuilder("registerSyntheticBean")
                 .addModifiers(PUBLIC)
-                .addAnnotation(
-                        AnnotationSpec.builder(recordClassName)
-                                .addMember("value", "$T.STATIC_INIT", executionTimeClassName)
-                                .build())
                 .addAnnotation(buildStepClassName)
-                .addParameter(recorderClassName, recorderName)
                 .addParameter(ParameterizedTypeName.get(buildProducerClassName, syntheticBeanBuildItemClassName),
                         syntheticBeanProducerName)
                 .addParameter(ParameterizedTypeName.get(buildProducerClassName, requireAmazonClientInjectionBuildItemClassName),
@@ -102,7 +93,7 @@ public class TestProcessorClass implements ClassSpec {
                 .addStatement("$N.unremovable()", builderName)
                 .addCode("$N.addInjectionPoint($L)", builderName, asyncIp).addStatement("")
                 .addCode("$N.addInjectionPoint($L)", builderName, syncIp).addStatement("")
-                .addStatement("$N.createWith($N.createSyntheticBean())", builderName, recorderName)
+                .addStatement("$N.creator($T.class)", builderName, beanCreatorClassName)
                 .addStatement("$N.produce($N.done())", syntheticBeanProducerName, builderName)
                 .addStatement(
                         "$N.produce(new $T($N, $T.DEFAULT_CLIENT_NAME))",

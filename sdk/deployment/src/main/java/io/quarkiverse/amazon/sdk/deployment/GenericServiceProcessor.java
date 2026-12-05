@@ -1,28 +1,31 @@
 package io.quarkiverse.amazon.sdk.deployment;
 
+import java.lang.constant.ClassDesc;
 import java.util.List;
-import java.util.function.Supplier;
 
+import jakarta.enterprise.context.Dependent;
+
+import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
-import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuilderInstanceBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
-import io.quarkiverse.amazon.common.runtime.AmazonClientRecorder;
-import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasSdkBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.HasTransportBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkiverse.amazon.sdk.runtime.AmazonSdkRecorder;
+import io.quarkiverse.amazon.sdk.runtime.AmazonSdkClientFactory;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
+import io.quarkus.arc.runtime.BeanContainer;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
-import io.quarkus.deployment.builditem.GeneratedClassBuildItem;
-import io.quarkus.deployment.recording.RecorderContext;
-import io.quarkus.runtime.RuntimeValue;
-import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
-import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
+import io.quarkus.gizmo2.creator.BlockCreator;
+import io.quarkus.gizmo2.desc.InterfaceMethodDesc;
+import io.quarkus.gizmo2.desc.MethodDesc;
+import io.smallrye.common.annotation.Identifier;
 
 final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     private final AmazonSdkServiceBuildItem service;
@@ -47,35 +50,43 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
         }
     }
 
-    void setup(AmazonSdkRecorder recorder, BuildProducer<AmazonClientExtensionBuildItem> extensions) {
-        setupExtension(new RecorderAdapter(recorder), extensions);
+    void setup(ServiceRegistrar registrar, BuildProducer<AmazonClientExtensionBuildItem> extensions) {
+        Class<?> syncBuilder = this.syncBuilder;
+        Class<?> asyncBuilder = this.asyncBuilder;
+        registrar.forService(AmazonClientFactory.class, configName())
+                .atPhase(Phase.DATA)
+                .require(AmazonSdkConfig.class)
+                .require(BeanContainer.class)
+                .onStart((ctx, config, container) -> new AmazonSdkClientFactory(config, container, syncBuilder,
+                        asyncBuilder));
+        setupExtension(extensions);
     }
 
-    void builders(AmazonSdkRecorder recorder, List<RequireAmazonClientInjectionBuildItem> injections,
-            RecorderContext context, BuildProducer<GeneratedClassBuildItem> classes,
-            BuildProducer<AmazonClientExtensionBuilderInstanceBuildItem> builders) {
-        createExtensionBuilders(new RecorderAdapter(recorder) {
-            private RuntimeValue<Supplier<AwsSyncClientBuilder<?, ?>>> syncFactory;
-            private RuntimeValue<Supplier<AwsAsyncClientBuilder<?, ?>>> asyncFactory;
+    /**
+     * Generates, for the requested client types only, a dependent bean calling the static builder() factory of the
+     * client, so that AmazonSdkClientFactory creates builders without reflection.
+     */
+    void builders(List<RequireAmazonClientInjectionBuildItem> injections, BuildProducer<SyntheticBeanBuildItem> beans) {
+        builder(service.syncClient, syncBuilder, injections, beans);
+        builder(service.asyncClient, asyncBuilder, injections, beans);
+    }
 
-            @Override
-            public RuntimeValue<AwsSyncClientBuilder<?, ?>> getSyncBuilder() {
-                if (syncFactory == null) {
-                    syncFactory = context.newInstance(ClientBuilderFactoryGenerator.generate(service.syncClient,
-                            service.syncBuilder, classes));
-                }
-                return recorder.syncBuilder(syncFactory);
-            }
-
-            @Override
-            public RuntimeValue<AwsAsyncClientBuilder<?, ?>> getAsyncBuilder() {
-                if (asyncFactory == null) {
-                    asyncFactory = context.newInstance(ClientBuilderFactoryGenerator.generate(service.asyncClient,
-                            service.asyncBuilder, classes));
-                }
-                return recorder.asyncBuilder(asyncFactory);
-            }
-        }, injections, builders);
+    private static void builder(DotName client, Class<?> builder, List<RequireAmazonClientInjectionBuildItem> injections,
+            BuildProducer<SyntheticBeanBuildItem> beans) {
+        if (injections.stream().noneMatch(injection -> client.equals(injection.getClassName()))) {
+            return;
+        }
+        MethodDesc factory = InterfaceMethodDesc.of(ClassDesc.of(client.toString()), "builder",
+                ClassDesc.of(builder.getName()));
+        beans.produce(SyntheticBeanBuildItem.configure(builder)
+                .addQualifier(AnnotationInstance.builder(Identifier.class).value(AmazonSdkClientFactory.NEW_BUILDER).build())
+                .unremovable()
+                .scope(Dependent.class)
+                .creator(generation -> {
+                    BlockCreator create = generation.createMethod();
+                    create.return_(create.invokeStatic(factory));
+                })
+                .done());
     }
 
     @Override
@@ -126,49 +137,5 @@ final class GenericServiceProcessor extends AbstractAmazonServiceProcessor {
     @Override
     protected GlobalClientBuildTimeConfig globalBuildTimeConfig() {
         return globalBuildTimeConfig;
-    }
-
-    private static class RecorderAdapter extends AmazonClientRecorder {
-        // Build-time adapter only: every runtime value is produced by the recorded generic recorder.
-        private final AmazonSdkRecorder recorder;
-
-        RecorderAdapter(AmazonSdkRecorder recorder) {
-            this.recorder = recorder;
-        }
-
-        @Override
-        public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
-            return recorder.configuration();
-        }
-
-        @Override
-        public RuntimeValue<SyncHttpClientConfig> getSyncConfig() {
-            return recorder.syncConfig();
-        }
-
-        @Override
-        public RuntimeValue<AsyncHttpClientConfig> getAsyncConfig() {
-            return recorder.asyncConfig();
-        }
-
-        @Override
-        public SyncHttpClientConfig getSyncClientConfig() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AsyncHttpClientConfig getAsyncClientConfig() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AwsSyncClientBuilder<?, ?> getSyncClientBuilder() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
-
-        @Override
-        public AwsAsyncClientBuilder<?, ?> getAsyncClientBuilder() {
-            throw new UnsupportedOperationException("Use recorded runtime values");
-        }
     }
 }

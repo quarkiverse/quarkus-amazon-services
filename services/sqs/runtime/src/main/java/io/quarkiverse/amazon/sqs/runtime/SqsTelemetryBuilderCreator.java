@@ -1,12 +1,9 @@
 package io.quarkiverse.amazon.sqs.runtime;
 
 import java.net.URI;
-import java.util.function.Function;
 
 import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
-import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientTelemetryBuilderCreator;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.core.client.config.ClientAsyncConfiguration;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
@@ -21,8 +18,7 @@ import software.amazon.awssdk.services.sqs.SqsAsyncClientBuilder;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.SqsClientBuilder;
 
-@Recorder
-public class SqsOpenTelemetryRecorder {
+public class SqsTelemetryBuilderCreator extends AmazonClientTelemetryBuilderCreator {
 
     private final class TelemetryEnabledSqsSyncClientBuilder
             implements SqsClientBuilder {
@@ -186,40 +182,10 @@ public class SqsOpenTelemetryRecorder {
         }
     }
 
-    public Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder> configureSync(
-            RuntimeValue<AwsClientBuilder> clientBuilder) {
-        return new Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder>() {
-            @Override
-            public AwsClientBuilder apply(SyntheticCreationalContext<AwsClientBuilder> context) {
-                AwsClientBuilder builder = clientBuilder.getValue();
-                AwsSdkTelemetry awsSdkTelemetry = context.getInjectedReference(AwsSdkTelemetry.class);
-
-                builder.overrideConfiguration(
-                        builder.overrideConfiguration().toBuilder()
-                                .addExecutionInterceptor(awsSdkTelemetry.createExecutionInterceptor())
-                                .build());
-
-                return wrapSyncClientBuilder(builder, awsSdkTelemetry);
-            }
-        };
-    }
-
-    public Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder> configureAsync(
-            RuntimeValue<AwsClientBuilder> clientBuilder) {
-        return new Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder>() {
-            @Override
-            public AwsClientBuilder apply(SyntheticCreationalContext<AwsClientBuilder> context) {
-                AwsClientBuilder builder = clientBuilder.getValue();
-                AwsSdkTelemetry awsSdkTelemetry = context.getInjectedReference(AwsSdkTelemetry.class);
-
-                builder.overrideConfiguration(
-                        builder.overrideConfiguration().toBuilder()
-                                .addExecutionInterceptor(awsSdkTelemetry.createExecutionInterceptor())
-                                .build());
-
-                return wrapAsyncClientBuilder(builder, awsSdkTelemetry);
-            }
-        };
+    @Override
+    protected AwsClientBuilder wrap(AwsClientBuilder builder, AwsSdkTelemetry awsSdkTelemetry) {
+        return builder instanceof SqsClientBuilder ? wrapSyncClientBuilder(builder, awsSdkTelemetry)
+                : wrapAsyncClientBuilder(builder, awsSdkTelemetry);
     }
 
     protected AwsClientBuilder wrapSyncClientBuilder(AwsClientBuilder clientBuilder,

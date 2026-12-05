@@ -10,9 +10,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.s3.runtime.S3ClientFactory;
 import io.quarkiverse.amazon.s3.runtime.S3Config;
-import io.quarkiverse.amazon.s3.runtime.S3Recorder;
-import io.quarkus.runtime.RuntimeValue;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
 
@@ -23,12 +22,12 @@ class S3MultipartConfigTest {
         assertFalse(config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().enabled().orElse(false));
         assertTrue(config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().thresholdInBytes().isEmpty());
         assertTrue(config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().minimumPartSizeInBytes().isEmpty());
-        new S3Recorder(new RuntimeValue<>(config), null).getAsyncClientBuilder();
+        new S3ClientFactory(config, null).getAsyncClientBuilder();
     }
 
     @Test
     void multipartCanBeEnabledWithoutExplicitSizes() {
-        new S3Recorder(new RuntimeValue<>(config(Map.of("quarkus.s3.multipart.enabled", "true"))), null)
+        new S3ClientFactory(config(Map.of("quarkus.s3.multipart.enabled", "true")), null)
                 .getAsyncClientBuilder();
     }
 
@@ -42,15 +41,15 @@ class S3MultipartConfigTest {
                 config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().thresholdInBytes().orElseThrow().asLongValue());
         assertEquals(8388608L, config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().minimumPartSizeInBytes()
                 .orElseThrow().asLongValue());
-        new S3Recorder(new RuntimeValue<>(config), null).getAsyncClientBuilder();
+        new S3ClientFactory(config, null).getAsyncClientBuilder();
     }
 
     @Test
     void sizesOutsideTheSdkLongRangeAreRejected() {
         for (String property : new String[] { "threshold-in-bytes", "minimum-part-size-in-bytes" }) {
-            S3Recorder recorder = new S3Recorder(new RuntimeValue<>(config(Map.of(
-                    "quarkus.s3.multipart.enabled", "true", "quarkus.s3.multipart." + property, "8E"))), null);
-            assertThrows(ArithmeticException.class, recorder::getAsyncClientBuilder);
+            S3ClientFactory factory = new S3ClientFactory(config(Map.of(
+                    "quarkus.s3.multipart.enabled", "true", "quarkus.s3.multipart." + property, "8E")), null);
+            assertThrows(ArithmeticException.class, factory::getAsyncClientBuilder);
         }
     }
 
@@ -59,10 +58,10 @@ class S3MultipartConfigTest {
         for (String property : new String[] { "threshold-in-bytes", "minimum-part-size-in-bytes" }) {
             String key = "quarkus.s3.multipart." + property;
             for (String value : new String[] { "0", "-1" }) {
-                S3Recorder recorder = new S3Recorder(new RuntimeValue<>(config(Map.of(
-                        "quarkus.s3.multipart.enabled", "true", key, value))), null);
+                S3ClientFactory factory = new S3ClientFactory(config(Map.of(
+                        "quarkus.s3.multipart.enabled", "true", key, value)), null);
                 IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,
-                        recorder::getAsyncClientBuilder);
+                        factory::getAsyncClientBuilder);
                 assertTrue(failure.getMessage().contains(key));
             }
         }
@@ -72,7 +71,7 @@ class S3MultipartConfigTest {
     void sizesAloneDoNotEnableMultipart() {
         S3Config config = config(Map.of("quarkus.s3.multipart.threshold-in-bytes", "100000000"));
         assertFalse(config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME).multipart().enabled().orElse(false));
-        new S3Recorder(new RuntimeValue<>(config), null).getAsyncClientBuilder();
+        new S3ClientFactory(config, null).getAsyncClientBuilder();
     }
 
     private S3Config config(Map<String, String> properties) {

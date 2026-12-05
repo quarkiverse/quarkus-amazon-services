@@ -3,21 +3,20 @@ package io.quarkiverse.amazon.common.deployment;
 import org.jboss.jandex.DotName;
 
 import io.quarkus.builder.item.MultiBuildItem;
-import io.quarkus.runtime.RuntimeValue;
-import software.amazon.awssdk.http.async.SdkAsyncHttpClient;
 
+/**
+ * Signals that the async transport builder of an extension is registered as an {@code AmazonClientAsyncTransport} service named
+ * after
+ * its config name.
+ */
 public final class AmazonClientAsyncTransportBuildItem extends MultiBuildItem {
 
     private final String awsClientName;
     private final DotName className;
-    private final RuntimeValue<SdkAsyncHttpClient.Builder> clientBuilder;
 
-    public AmazonClientAsyncTransportBuildItem(String awsClientName,
-            DotName className,
-            RuntimeValue<SdkAsyncHttpClient.Builder> clientBuilder) {
+    public AmazonClientAsyncTransportBuildItem(String awsClientName, DotName className) {
         this.awsClientName = awsClientName;
         this.className = className;
-        this.clientBuilder = clientBuilder;
     }
 
     public String getAwsClientName() {
@@ -26,9 +25,5 @@ public final class AmazonClientAsyncTransportBuildItem extends MultiBuildItem {
 
     public DotName getClassName() {
         return className;
-    }
-
-    public RuntimeValue<SdkAsyncHttpClient.Builder> getClientBuilder() {
-        return clientBuilder;
     }
 }

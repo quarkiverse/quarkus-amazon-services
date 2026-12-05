@@ -8,8 +8,8 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientCommonRecorder;
 import io.quarkiverse.amazon.common.runtime.AmazonClientConfig;
+import io.quarkiverse.amazon.common.runtime.AmazonClientConfigurator;
 import io.quarkiverse.amazon.common.runtime.AwsCredentialsProviderType;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.RuntimeConfigurationError;
@@ -18,7 +18,7 @@ import io.quarkiverse.amazon.common.runtime.RuntimeConfigurationError;
 public abstract class AbstractConfigurationResolutionTest {
     protected abstract HasAmazonClientRuntimeConfig configuration(Map<String, String> properties);
 
-    /** The client configuration resolved in priority order, as the recorders use it. */
+    /** The client configuration resolved in priority order, as the client builders use it. */
     protected abstract AmazonClientConfig client(Map<String, String> properties, String clientName);
 
     protected abstract String prefix();
@@ -47,7 +47,7 @@ public abstract class AbstractConfigurationResolutionTest {
         String source = prefix() + awsSuffix();
         var client = client(Map.of(source + ".credentials.type", "static",
                 source + ".credentials.static-provider.access-key-id", "partial-key"), "archive");
-        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.resolveCredentialsProvider(
+        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.resolveCredentialsProvider(
                 prefix().substring("quarkus.".length()) + ".\"archive\"", client.aws()));
         assertEquals(source + ".credentials.static-provider.access-key-id and " + source
                 + ".credentials.static-provider.secret-access-key cannot be empty if STATIC credentials provider used.",
@@ -57,7 +57,7 @@ public abstract class AbstractConfigurationResolutionTest {
     @Test
     public void reportsTheGlobalSourceOfInheritedInvalidEndpoints() {
         var client = client(Map.of(prefix() + ".endpoint-override", "localhost"), "archive");
-        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.resolveEndpointOverride(
+        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.resolveEndpointOverride(
                 prefix().substring("quarkus.".length()) + ".\"archive\"", client.sdk()));
         assertEquals(prefix() + ".endpoint-override (localhost) - scheme must be specified", error.getMessage());
     }
@@ -71,7 +71,7 @@ public abstract class AbstractConfigurationResolutionTest {
                 root + ".credentials.static-provider.secret-access-key", "global-secret",
                 named + ".credentials.type", "static", named + ".credentials.static-provider.access-key-id", "other-key"),
                 "partial");
-        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientCommonRecorder.resolveCredentialsProvider(
+        var error = assertThrows(RuntimeConfigurationError.class, () -> AmazonClientConfigurator.resolveCredentialsProvider(
                 prefix().substring("quarkus.".length()) + ".\"partial\"", client.aws()));
         assertEquals(named + ".credentials.static-provider.access-key-id and " + named
                 + ".credentials.static-provider.secret-access-key cannot be empty if STATIC credentials provider used.",

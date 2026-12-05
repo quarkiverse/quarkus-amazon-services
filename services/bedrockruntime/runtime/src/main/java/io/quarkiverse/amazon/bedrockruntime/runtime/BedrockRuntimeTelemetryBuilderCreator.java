@@ -1,12 +1,9 @@
 package io.quarkiverse.amazon.bedrockruntime.runtime;
 
 import java.net.URI;
-import java.util.function.Function;
 
 import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
-import io.quarkus.arc.SyntheticCreationalContext;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientTelemetryBuilderCreator;
 import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
 import software.amazon.awssdk.core.client.config.ClientAsyncConfiguration;
 import software.amazon.awssdk.core.client.config.ClientOverrideConfiguration;
@@ -17,8 +14,7 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient;
 import software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClientBuilder;
 
-@Recorder
-public class BedrockRuntimeOpenTelemetryRecorder {
+public class BedrockRuntimeTelemetryBuilderCreator extends AmazonClientTelemetryBuilderCreator {
 
     private final class TelemetryEnabledBedrockRuntimeAsyncClientBuilder
             implements BedrockRuntimeAsyncClientBuilder {
@@ -99,22 +95,9 @@ public class BedrockRuntimeOpenTelemetryRecorder {
         }
     }
 
-    public Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder> configureAsync(
-            RuntimeValue<AwsClientBuilder> clientBuilder) {
-        return new Function<SyntheticCreationalContext<AwsClientBuilder>, AwsClientBuilder>() {
-            @Override
-            public AwsClientBuilder apply(SyntheticCreationalContext<AwsClientBuilder> context) {
-                AwsClientBuilder builder = clientBuilder.getValue();
-                AwsSdkTelemetry awsSdkTelemetry = context.getInjectedReference(AwsSdkTelemetry.class);
-
-                builder.overrideConfiguration(
-                        builder.overrideConfiguration().toBuilder()
-                                .addExecutionInterceptor(awsSdkTelemetry.createExecutionInterceptor())
-                                .build());
-
-                return wrapAsyncClientBuilder(builder, awsSdkTelemetry);
-            }
-        };
+    @Override
+    protected AwsClientBuilder wrap(AwsClientBuilder builder, AwsSdkTelemetry awsSdkTelemetry) {
+        return wrapAsyncClientBuilder(builder, awsSdkTelemetry);
     }
 
     protected AwsClientBuilder wrapAsyncClientBuilder(AwsClientBuilder clientBuilder,

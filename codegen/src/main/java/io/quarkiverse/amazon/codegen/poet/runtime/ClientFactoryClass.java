@@ -15,8 +15,6 @@ import com.squareup.javapoet.WildcardTypeName;
 
 import io.quarkiverse.amazon.codegen.model.QuarkusServiceModel;
 import io.quarkiverse.amazon.codegen.poet.PoetUtils;
-import io.quarkus.runtime.RuntimeValue;
-import io.quarkus.runtime.annotations.Recorder;
 import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 import software.amazon.awssdk.codegen.model.intermediate.IntermediateModel;
@@ -24,11 +22,11 @@ import software.amazon.awssdk.codegen.model.internal.LocalParameter;
 import software.amazon.awssdk.codegen.poet.ClassSpec;
 import software.amazon.awssdk.http.auth.aws.signer.RegionSet;
 
-public class RecorderClass implements ClassSpec {
+public class ClientFactoryClass implements ClassSpec {
     private final IntermediateModel model;
     private final ClassName syncClientClassName;
     private final ClassName asyncClientClassName;
-    private final ClassName recorderClassName;
+    private final ClassName clientFactoryClassName;
     private final ClassName configClassName;
     private final String basePackage;
     private final List<LocalParameter> serviceClientParameters;
@@ -39,31 +37,30 @@ public class RecorderClass implements ClassSpec {
             "AmazonSdkConfig");
     private final static ClassName RESOLVED_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "ResolvedHttpClientConfig");
-    private final static ClassName AMAZON_CLIENT_RECORDER = ClassName.get("io.quarkiverse.amazon.common.runtime",
-            "AmazonClientRecorder");
+    private final static ClassName AMAZON_CLIENT_FACTORY = ClassName.get("io.quarkiverse.amazon.common.runtime",
+            "AmazonClientFactory");
     private final static ClassName ASYNC_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "AsyncHttpClientConfig");
     private final static ClassName SYNC_HTTP_CLIENT_CONFIG = ClassName.get("io.quarkiverse.amazon.common.runtime",
             "SyncHttpClientConfig");
 
-    public RecorderClass(QuarkusServiceModel quarkusModel) {
+    public ClientFactoryClass(QuarkusServiceModel quarkusModel) {
         this.model = quarkusModel.intermediateModel();
         this.basePackage = model.getMetadata().getFullClientPackageName();
         this.syncClientClassName = ClassName.get(basePackage, model.getMetadata().getSyncInterface());
         this.asyncClientClassName = ClassName.get(basePackage, model.getMetadata().getAsyncInterface());
-        this.recorderClassName = quarkusModel.runtimeClass("Recorder");
+        this.clientFactoryClassName = quarkusModel.runtimeClass("ClientFactory");
         this.configClassName = quarkusModel.runtimeClass("Config");
         this.serviceClientParameters = ServiceClientParameters.forModel(model);
     }
 
     @Override
     public TypeSpec poetSpec() {
-        ParameterizedTypeName runtimeConfig = ParameterizedTypeName.get(ClassName.get(RuntimeValue.class), configClassName);
-        ParameterizedTypeName globalConfig = ParameterizedTypeName.get(ClassName.get(RuntimeValue.class), AMAZON_SDK_CONFIG);
-        TypeSpec.Builder builder = PoetUtils.createClassBuilder(recorderClassName)
+        ClassName runtimeConfig = configClassName;
+        ClassName globalConfig = AMAZON_SDK_CONFIG;
+        TypeSpec.Builder builder = PoetUtils.createClassBuilder(clientFactoryClassName)
                 .addModifiers(PUBLIC)
-                .addAnnotation(Recorder.class)
-                .superclass(AMAZON_CLIENT_RECORDER)
+                .superclass(AMAZON_CLIENT_FACTORY)
                 .addField(FieldSpec
                         .builder(runtimeConfig, "config")
                         .addModifiers(FINAL).build())
@@ -91,43 +88,42 @@ public class RecorderClass implements ClassSpec {
     }
 
     // @Override
-    // public RuntimeValue<? extends HasAmazonClientRuntimeConfig> getAmazonClientsConfig() {
+    // public HasAmazonClientRuntimeConfig getAmazonClientsConfig() {
     //     return config;
     // }
     private MethodSpec getAmazonClientsConfigMethod() {
         return MethodSpec.methodBuilder("getAmazonClientsConfig")
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
-                .returns(ParameterizedTypeName.get(ClassName.get(RuntimeValue.class),
-                        WildcardTypeName.subtypeOf(AMAZON_CLIENT_RUNTIME_CONFIG)))
+                .returns(AMAZON_CLIENT_RUNTIME_CONFIG)
                 .addStatement("return config")
                 .build();
     }
 
     // @Override
     // public AsyncHttpClientConfig getAsyncClientConfig() {
-    //     return ResolvedHttpClientConfig.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient());
+    //     return ResolvedHttpClientConfig.async(config.asyncClient(), globalConfig.asyncClient());
     // }
     private MethodSpec getAsyncClientConfigMethod() {
         return MethodSpec.methodBuilder("getAsyncClientConfig")
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
                 .returns(ASYNC_HTTP_CLIENT_CONFIG)
-                .addStatement("return $T.async(config.getValue().asyncClient(), globalConfig.getValue().asyncClient())",
+                .addStatement("return $T.async(config.asyncClient(), globalConfig.asyncClient())",
                         RESOLVED_HTTP_CLIENT_CONFIG)
                 .build();
     }
 
     // @Override
     // public SyncHttpClientConfig getSyncClientConfig() {
-    //     return ResolvedHttpClientConfig.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient());
+    //     return ResolvedHttpClientConfig.sync(config.syncClient(), globalConfig.syncClient());
     // }
     private MethodSpec getSyncClientConfigMethod() {
         return MethodSpec.methodBuilder("getSyncClientConfig")
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
                 .returns(SYNC_HTTP_CLIENT_CONFIG)
-                .addStatement("return $T.sync(config.getValue().syncClient(), globalConfig.getValue().syncClient())",
+                .addStatement("return $T.sync(config.syncClient(), globalConfig.syncClient())",
                         RESOLVED_HTTP_CLIENT_CONFIG)
                 .build();
     }
@@ -135,9 +131,9 @@ public class RecorderClass implements ClassSpec {
     // @Override
     // public AwsSyncClientBuilder<?, ?> getSyncClientBuilder() {
     //     var builder = DynamoDbClient.builder();
-    //     config.getValue().enableEndpointDiscovery()
+    //     config.enableEndpointDiscovery()
     //             .ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery));
-    //     config.getValue().accountIdEndpointMode().ifPresent(builder::accountIdEndpointMode);
+    //     config.accountIdEndpointMode().ifPresent(builder::accountIdEndpointMode);
     //     return builder;
     // }
     private MethodSpec getSyncClientBuilderMethod() {
@@ -150,7 +146,7 @@ public class RecorderClass implements ClassSpec {
 
         if (model.getEndpointOperation().isPresent()) {
             builder.addStatement(
-                    "config.getValue().enableEndpointDiscovery().ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery))");
+                    "config.enableEndpointDiscovery().ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery))");
         }
         addBuilderSettersFromConfig(builder, "");
 
@@ -162,9 +158,9 @@ public class RecorderClass implements ClassSpec {
     // @Override
     // public AwsAsyncClientBuilder<?, ?> getAsyncClientBuilder() {
     //     var builder = DynamoDbAsyncClient.builder();
-    //     config.getValue().enableEndpointDiscovery()
+    //     config.enableEndpointDiscovery()
     //             .ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery));
-    //     config.getValue().accountIdEndpointMode().ifPresent(builder::accountIdEndpointMode);
+    //     config.accountIdEndpointMode().ifPresent(builder::accountIdEndpointMode);
     //     return builder;
     // }
     private MethodSpec getAsyncClientBuilderMethod() {
@@ -177,7 +173,7 @@ public class RecorderClass implements ClassSpec {
 
         if (model.getEndpointOperation().isPresent()) {
             builder.addStatement(
-                    "config.getValue().enableEndpointDiscovery().ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery))");
+                    "config.enableEndpointDiscovery().ifPresent(enableEndpointDiscovery -> builder.endpointDiscoveryEnabled(enableEndpointDiscovery))");
         }
         addBuilderSettersFromConfig(builder, "");
 
@@ -187,11 +183,11 @@ public class RecorderClass implements ClassSpec {
     }
 
     // @Override
-    // public RuntimeValue<AwsSyncClientBuilder<?, ?>> getSyncBuilder(String clientName) {
+    // public AwsSyncClientBuilder<?, ?> getSyncBuilder(String clientName) {
     //     var builder = DynamoDbClient.builder();
-    //     config.getValue().enableEndpointDiscovery(clientName).ifPresent(builder::endpointDiscoveryEnabled);
-    //     config.getValue().accountIdEndpointMode(clientName).ifPresent(builder::accountIdEndpointMode);
-    //     return new RuntimeValue<>(builder);
+    //     config.enableEndpointDiscovery(clientName).ifPresent(builder::endpointDiscoveryEnabled);
+    //     config.accountIdEndpointMode(clientName).ifPresent(builder::accountIdEndpointMode);
+    //     return builder;
     // }
     // getAsyncBuilder is the same with DynamoDbAsyncClient.
     private MethodSpec getNamedClientBuilderMethod(boolean async) {
@@ -202,26 +198,26 @@ public class RecorderClass implements ClassSpec {
                 .addAnnotation(Override.class)
                 .addModifiers(PUBLIC)
                 .addParameter(String.class, "clientName")
-                .returns(ParameterizedTypeName.get(ClassName.get(RuntimeValue.class), builderType))
+                .returns(builderType)
                 .addStatement("var builder = $T.builder()", async ? asyncClientClassName : syncClientClassName);
         if (model.getEndpointOperation().isPresent()) {
             builder.addStatement(
-                    "config.getValue().enableEndpointDiscovery(clientName).ifPresent(builder::endpointDiscoveryEnabled)");
+                    "config.enableEndpointDiscovery(clientName).ifPresent(builder::endpointDiscoveryEnabled)");
         }
         addBuilderSettersFromConfig(builder, "clientName");
-        return builder.addStatement("return new $T<>(builder)", RuntimeValue.class)
+        return builder.addStatement("return builder")
                 .build();
     }
 
-    // config.getValue().accountIdEndpointMode(clientName).ifPresent(builder::accountIdEndpointMode);
-    // config.getValue().sigv4aSigningRegionSet(clientName).map(RegionSet::create).ifPresent(builder::sigv4aSigningRegionSet);
+    // config.accountIdEndpointMode(clientName).ifPresent(builder::accountIdEndpointMode);
+    // config.sigv4aSigningRegionSet(clientName).map(RegionSet::create).ifPresent(builder::sigv4aSigningRegionSet);
     private void addBuilderSettersFromConfig(Builder builder, String clientName) {
         for (LocalParameter parameter : serviceClientParameters) {
             if (parameter.type() == RegionSet.class) {
-                builder.addStatement("config.getValue().$L($L).map($T::create).ifPresent(builder::$L)",
+                builder.addStatement("config.$L($L).map($T::create).ifPresent(builder::$L)",
                         parameter.name(), clientName, RegionSet.class, parameter.name());
             } else {
-                builder.addStatement("config.getValue().$L($L).ifPresent(builder::$L)",
+                builder.addStatement("config.$L($L).ifPresent(builder::$L)",
                         parameter.name(), clientName, parameter.name());
             }
         }
@@ -229,6 +225,6 @@ public class RecorderClass implements ClassSpec {
 
     @Override
     public ClassName className() {
-        return recorderClassName;
+        return clientFactoryClassName;
     }
 }

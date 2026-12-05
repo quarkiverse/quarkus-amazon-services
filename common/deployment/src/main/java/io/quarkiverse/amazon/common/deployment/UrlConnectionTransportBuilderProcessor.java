@@ -3,42 +3,39 @@ package io.quarkiverse.amazon.common.deployment;
 import java.util.List;
 import java.util.Optional;
 
-import io.quarkiverse.amazon.common.runtime.AmazonClientUrlConnectionTransportRecorder;
+import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
+import io.quarkiverse.amazon.common.runtime.AmazonClientSyncTransport;
+import io.quarkiverse.amazon.common.runtime.AmazonClientUrlConnectionTransportConfigurator;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientBuildTimeConfig;
-import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.Consume;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import io.quarkus.runtime.RuntimeValue;
 
 public class UrlConnectionTransportBuilderProcessor {
 
     @BuildStep()
-    @Record(ExecutionTime.RUNTIME_INIT)
     @Consume(AmazonHttpClientsCheckedBuildItem.class)
     void setupUrlConnectionSyncTransport(
             List<AmazonClientExtensionBuildItem> extensions,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientUrlConnectionTransportRecorder transportRecorder,
+            ServiceRegistrar registrar,
             BuildProducer<AmazonClientSyncTransportBuildItem> syncTransports) {
 
         extensions.forEach(extension -> createUrlConnectionSyncTransportBuilder(
                 extension.getConfigName(),
                 extension.getConfigPrefix(),
                 amazonClients,
-                transportRecorder,
+                registrar,
                 extension.getBuildSyncConfig(),
-                extension.getSyncConfig(),
                 syncTransports));
     }
 
     void createUrlConnectionSyncTransportBuilder(String configName, String configPrefix,
             List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            AmazonClientUrlConnectionTransportRecorder recorder,
+            ServiceRegistrar registrar,
             SyncHttpClientBuildTimeConfig buildSyncConfig,
-            RuntimeValue<SyncHttpClientConfig> syncConfig,
             BuildProducer<AmazonClientSyncTransportBuildItem> clientSyncTransports) {
 
         Optional<RequireAmazonClientTransportBuilderBuildItem> matchingClientBuildItem = amazonClients.stream()
@@ -53,11 +50,17 @@ public class UrlConnectionTransportBuilderProcessor {
                 return;
             }
 
+            registrar.forService(AmazonClientSyncTransport.class, configName)
+                    .atPhase(Phase.DATA)
+                    .require(AmazonClientFactory.class, configName)
+                    .onStart(
+                            (ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientUrlConnectionTransportConfigurator()
+                                    .configureSync(configPrefix, factory.getSyncClientConfig())));
+
             clientSyncTransports.produce(
                     new AmazonClientSyncTransportBuildItem(
                             client.getAwsClientName(),
-                            client.getSyncClassName().get(),
-                            recorder.configureSync(configPrefix, syncConfig)));
+                            client.getSyncClassName().get()));
         });
     }
 }

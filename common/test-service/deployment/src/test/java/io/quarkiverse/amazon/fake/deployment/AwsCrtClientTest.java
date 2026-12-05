@@ -18,11 +18,10 @@ import jakarta.inject.Inject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import io.quarkiverse.amazon.common.runtime.AbstractAmazonClientTransportRecorder;
+import io.quarkiverse.amazon.common.runtime.AbstractAmazonClientTransportConfigurator;
 import io.quarkiverse.amazon.common.runtime.AsyncHttpClientConfig;
 import io.quarkiverse.amazon.common.runtime.RuntimeConfigurationError;
 import io.quarkiverse.amazon.common.runtime.SyncHttpClientConfig;
-import io.quarkus.runtime.RuntimeValue;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.smallrye.config.SmallRyeConfigBuilder;
 import io.smallrye.config.common.MapBackedConfigSource;
@@ -79,30 +78,30 @@ public class AwsCrtClientTest {
 
     @Test
     void connectionHealthTimeoutMatchesNativeBoundary() throws Exception {
-        // The conditional CRT recorder is available at runtime, not on this test module's compile classpath.
-        var recorder = Class.forName("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportRecorder")
-                .asSubclass(AbstractAmazonClientTransportRecorder.class).getConstructor().newInstance();
+        // The conditional CRT configurator is available at runtime, not on this test module's compile classpath.
+        var configurator = Class.forName("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator")
+                .asSubclass(AbstractAmazonClientTransportConfigurator.class).getConstructor().newInstance();
         for (String timeout : new String[] { "1ms", "1s", "1999ms" }) {
             var syncError = assertThrows(RuntimeConfigurationError.class,
-                    () -> recorder.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout)));
+                    () -> configurator.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout)));
             var asyncError = assertThrows(RuntimeConfigurationError.class,
-                    () -> recorder.configureAsync("test", healthConfig(AsyncHttpClientConfig.class, timeout)));
+                    () -> configurator.configureAsync("test", healthConfig(AsyncHttpClientConfig.class, timeout)));
             assertTrue(syncError.getMessage().contains("minimum-throughput-timeout of at least 2 seconds"));
             assertTrue(asyncError.getMessage().contains("minimum-throughput-timeout of at least 2 seconds"));
         }
         for (String timeout : new String[] { "2s", "2500ms" }) {
-            try (var syncHttp = recorder.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout))
-                    .getValue().build();
-                    var asyncHttp = recorder.configureAsync("test", healthConfig(AsyncHttpClientConfig.class, timeout))
-                            .getValue().build()) {
+            try (var syncHttp = configurator.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout))
+                    .build();
+                    var asyncHttp = configurator.configureAsync("test", healthConfig(AsyncHttpClientConfig.class, timeout))
+                            .build()) {
                 assertEquals("AwsCommonRuntime", syncHttp.clientName());
                 assertEquals("AwsCommonRuntime", asyncHttp.clientName());
             }
         }
     }
 
-    private <T> RuntimeValue<T> healthConfig(Class<T> type, String timeout) {
-        return new RuntimeValue<>(new SmallRyeConfigBuilder().withMapping(type, "test")
+    private <T> T healthConfig(Class<T> type, String timeout) {
+        return (new SmallRyeConfigBuilder().withMapping(type, "test")
                 .withSources(new MapBackedConfigSource("test", Map.of(
                         "test.crt.num-event-loop-threads", "2",
                         "test.crt.connection-health-configuration.minimum-throughput-in-bps", "128",

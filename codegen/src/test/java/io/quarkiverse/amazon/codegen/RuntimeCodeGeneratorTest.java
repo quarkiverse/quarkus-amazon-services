@@ -24,7 +24,7 @@ public class RuntimeCodeGeneratorTest {
 
         Path runtimePackage = generated.resolve("io/quarkiverse/amazon/ecr/runtime");
         assertThat(runtimePackage.resolve("EcrConfig.java")).exists();
-        assertThat(runtimePackage.resolve("EcrRecorder.java")).exists();
+        assertThat(runtimePackage.resolve("EcrClientFactory.java")).exists();
         assertThat(runtimePackage.resolve("EcrBuildTimeConfig.java")).exists();
     }
 
@@ -39,7 +39,7 @@ public class RuntimeCodeGeneratorTest {
 
         Path runtimePackage = generated.resolve("io/quarkiverse/amazon/ecr/runtime");
         assertThat(runtimePackage.resolve("EcrConfig.java")).doesNotExist();
-        assertThat(runtimePackage.resolve("EcrRecorder.java")).exists();
+        assertThat(runtimePackage.resolve("EcrClientFactory.java")).exists();
         assertThat(runtimePackage.resolve("EcrBuildTimeConfig.java")).exists();
     }
 

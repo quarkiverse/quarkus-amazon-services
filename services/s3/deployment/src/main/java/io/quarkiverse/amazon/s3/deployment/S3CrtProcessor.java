@@ -7,6 +7,7 @@ import static io.quarkiverse.amazon.common.deployment.ClientDeploymentUtil.named
 
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.BooleanSupplier;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -20,26 +21,27 @@ import org.jboss.jandex.Type;
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
+import io.quarkiverse.amazon.common.runtime.AmazonClientCreator;
+import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkiverse.amazon.common.runtime.SdkAutoCloseableDestroyer;
 import io.quarkiverse.amazon.s3.runtime.S3BuildTimeConfig;
+import io.quarkiverse.amazon.s3.runtime.S3Config;
 import io.quarkiverse.amazon.s3.runtime.S3Crt;
-import io.quarkiverse.amazon.s3.runtime.S3CrtRecorder;
+import io.quarkiverse.amazon.s3.runtime.S3CrtClientFactory;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.BeanRegistrationPhaseBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.arc.processor.InjectionPointInfo;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
-import io.quarkus.deployment.builditem.ExecutorBuildItem;
-import io.quarkus.runtime.RuntimeValue;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3CrtAsyncClientBuilder;
@@ -116,15 +118,15 @@ public class S3CrtProcessor {
     }
 
     @BuildStep(onlyIf = IsAmazonCrtS3ClientPresent.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
     void createS3CrtAsyncClient(List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
             List<RequireAmazonClientInjectionBuildItem> requirements,
-            S3CrtRecorder recorder,
+            ServiceRegistrar registrar,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
-            ExecutorBuildItem executorBuildItem,
             Capabilities capabilities) {
+        String configName = configName();
+        boolean vertxPresent = capabilities.isPresent(Capability.VERTX);
         Optional<RequireAmazonClientTransportBuilderBuildItem> matchingClientBuildItem = amazonClients.stream()
-                .filter(c -> c.getAwsClientName().equals(configName()))
+                .filter(c -> c.getAwsClientName().equals(configName))
                 .findAny();
 
         matchingClientBuildItem.ifPresent(client -> {
@@ -134,12 +136,25 @@ public class S3CrtProcessor {
 
             for (String clientName : requirements.stream().filter(r -> r.getClassName().equals(asyncClientName()))
                     .map(RequireAmazonClientInjectionBuildItem::getName).distinct().toList()) {
-                RuntimeValue<S3CrtAsyncClientBuilder> asyncClientBuilder = recorder.getCrtAsyncClientBuilder(configName(),
-                        clientName);
-
-                asyncClientBuilder = recorder.setExecutor(asyncClientBuilder, executorBuildItem.getExecutorProxy());
-                if (capabilities.isPresent(Capability.VERTX)) {
-                    recorder.propagateVertxContext(asyncClientBuilder);
+                var asyncClientBuilder = registrar.forService(S3CrtAsyncClientBuilder.class, clientName)
+                        .atPhase(Phase.DATA)
+                        .require(S3Config.class)
+                        .require(AmazonSdkConfig.class)
+                        .require(ScheduledExecutorService.class);
+                // Two services rather than a captured flag: without Vert.x, its classes must stay unreachable
+                if (vertxPresent) {
+                    asyncClientBuilder.onStart((ctx, config, globalConfig, executor) -> {
+                        S3CrtClientFactory factory = new S3CrtClientFactory(config, globalConfig);
+                        S3CrtAsyncClientBuilder builder = factory.setExecutor(
+                                factory.getCrtAsyncClientBuilder(configName, clientName), executor);
+                        factory.propagateVertxContext(builder);
+                        return builder;
+                    });
+                } else {
+                    asyncClientBuilder.onStart((ctx, config, globalConfig, executor) -> {
+                        S3CrtClientFactory factory = new S3CrtClientFactory(config, globalConfig);
+                        return factory.setExecutor(factory.getCrtAsyncClientBuilder(configName, clientName), executor);
+                    });
                 }
 
                 syntheticBeans.produce(namedBuilder(SyntheticBeanBuildItem.configure(S3CrtAsyncClientBuilder.class), clientName)
@@ -148,19 +163,20 @@ public class S3CrtProcessor {
                         .reserve(true)
                         .priority(0)
                         .scope(ApplicationScoped.class)
-                        .runtimeValue(asyncClientBuilder)
+                        .serviceValue(S3CrtAsyncClientBuilder.class, clientName)
                         .done());
 
                 syntheticBeans.produce(namedClient(SyntheticBeanBuildItem.configure(S3AsyncClient.class), clientName)
                         .unremovable()
-                        .setRuntimeInit()
                         .scope(ApplicationScoped.class)
                         .reserve(true)
                         // Keep legacy programmatic lookups working; injection uses the exact route qualifier.
                         .priority(ClientUtil.isDefaultClient(clientName) ? -1 : -2)
                         .addQualifier(S3ClientRoutingProcessor.route(clientName, true))
                         .addQualifier(S3Crt.class)
-                        .createWith(recorder.getS3CrtAsyncClient(clientName))
+                        .creator(AmazonClientCreator.class)
+                        .param(AmazonClientCreator.BUILDER_CLASS, S3CrtAsyncClientBuilder.class)
+                        .param(AmazonClientCreator.CLIENT_NAME, clientName)
                         .destroyer(SdkAutoCloseableDestroyer.class)
                         .addInjectionPoint(ClassType.create(S3CrtAsyncClientBuilder.class),
                                 injectionPointAnnotationsBuilder(clientName))
