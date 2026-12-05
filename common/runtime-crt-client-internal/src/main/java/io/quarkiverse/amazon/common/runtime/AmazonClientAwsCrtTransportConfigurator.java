@@ -82,9 +82,16 @@ public class AmazonClientAwsCrtTransportConfigurator extends AbstractAmazonClien
         }
     }
 
-    @SuppressWarnings("rawtypes")
     @Override
-    public SdkHttpClient.Builder configureSync(String clientName, SyncHttpClientConfig syncConfig) {
+    public SdkHttpClient.Builder<?> configureSync(String clientName, SyncHttpClientConfig syncConfig) {
+        return syncBuilder(clientName, syncConfig);
+    }
+
+    public SdkHttpClient.Builder<?> configureSyncWithDedicatedEventLoop(String clientName, SyncHttpClientConfig syncConfig) {
+        return syncBuilder(clientName, syncConfig).numEventLoopThreads(syncConfig.crt().numEventLoopThreads().orElse(2));
+    }
+
+    private AwsCrtHttpClient.Builder syncBuilder(String clientName, SyncHttpClientConfig syncConfig) {
 
         AwsCrtHttpClient.Builder builder = AwsCrtHttpClient.builder();
         validateAwsCrtClientConfig(clientName, syncConfig);

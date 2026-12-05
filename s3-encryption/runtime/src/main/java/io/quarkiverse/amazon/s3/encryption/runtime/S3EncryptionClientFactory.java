@@ -197,7 +197,8 @@ public class S3EncryptionClientFactory implements SdkAutoCloseable {
         }
         KmsClient kms = borrowed;
         if (kms == null) {
-            var builder = KmsClient.builder().httpClientBuilder(syncTransport.builder());
+            // Decryption calls KMS from an S3 response callback, so CRT must use a separate event loop for KMS.
+            var builder = KmsClient.builder().httpClientBuilder(syncTransport.isolatedBuilder().get());
             var resolved = ResolvedClientConfig.dedicated(config, global, "s3-encryption", name);
             AmazonClientConfigurator.initAwsClient(builder, config.configPrefix("s3-encryption", name), resolved.aws());
             AmazonClientConfigurator.initSdkClient(builder, resolved.sdk(), interceptors, executor);
