@@ -13,28 +13,15 @@ import java.util.function.Function;
 public interface DevServicesAwsStackExtensionProvider {
 
     /**
-     * Prepare a new stack container owned by this application.
+     * Provision resources in a new or discovered stack container.
      * <p>
-     * This method is called before the container is started, allowing service-specific
-     * initialization (e.g., creating S3 buckets, DynamoDB tables, etc.).
+     * This method runs after startup or discovery, allowing service-specific
+     * initialization such as creating S3 buckets or DynamoDB tables.
      * </p>
      *
-     * @param awsStack The new stack container
-     * @return properties to configure the AWS SDK client to consume the container
+     * @param awsStack The stack container
      */
     void prepareAwsStackContainer(AwsStackContainer awsStack);
-
-    /**
-     * Reuse an existing stack container not owned by this application.
-     * <p>
-     * This method is called when a stack container is being reused across multiple
-     * applications or tests.
-     * </p>
-     *
-     * @param awsStack The borrowed stack container
-     * @return properties to configure the AWS SDK client to consume the container
-     */
-    void reuseAwsStackContainer(AwsStackContainer awsStack);
 
     /**
      * Get client configuration properties for a stack container.

@@ -1,15 +1,15 @@
 package io.quarkiverse.amazon.common.deployment.spi;
 
+import java.util.Map;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+
 import io.quarkiverse.amazon.common.runtime.DevServicesBuildTimeConfig;
 import io.quarkus.builder.item.MultiBuildItem;
 
 /**
- * BuildItem to request a MiniStack dev service container.
- * <p>
- * Service processors emit this BuildItem when MiniStack stack is selected.
- * A central DevServicesMiniStackProcessor consumes all instances of this BuildItem
- * and manages the MiniStack containers using the new Quarkus Dev Services API.
- * </p>
+ * Contributes an AWS service to a shared Dev Services stack. The selected backend (Floci, MiniStack, LocalStack or Moto)
+ * consumes matching contributions, starts or reuses the container, and applies their provisioning and client configuration.
  */
 public final class DevServicesAwsStackProviderBuildItem extends MultiBuildItem {
     private final String serviceName;
@@ -33,6 +33,25 @@ public final class DevServicesAwsStackProviderBuildItem extends MultiBuildItem {
 
     public String getServiceName() {
         return serviceName;
+    }
+
+    /** Service-owned provisioning shared by both new and reused containers. */
+    public DevServicesAwsStackProviderBuildItem(String serviceName, DevServicesBuildTimeConfig config,
+            BiConsumer<DevServicesBuildTimeConfig, AwsStackContainer> prepare,
+            Function<AwsStackContainer, Map<String, String>> clientConfig) {
+        this.serviceName = serviceName;
+        this.config = config;
+        this.devProvider = new DevServicesAwsStackExtensionProvider() {
+            @Override
+            public void prepareAwsStackContainer(AwsStackContainer stack) {
+                prepare.accept(DevServicesAwsStackProviderBuildItem.this.config, stack);
+            }
+
+            @Override
+            public Function<AwsStackContainer, Map<String, String>> getClientConfig() {
+                return clientConfig;
+            }
+        };
     }
 
     public DevServicesAwsStackExtensionProvider getDevProvider() {

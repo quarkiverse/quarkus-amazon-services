@@ -19,6 +19,7 @@ import org.jboss.jandex.ParameterizedType;
 import org.jboss.jandex.Type;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
+import io.quarkiverse.amazon.common.deployment.AmazonClientRequirementBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
 import io.quarkiverse.amazon.common.deployment.RequireAmazonClientTransportBuilderBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientCreator;
@@ -66,7 +67,7 @@ public class S3CrtProcessor {
         return DotName.createSimple(S3CrtAsyncClient.class.getName());
     }
 
-    @BuildStep(onlyIf = IsAmazonCrtS3ClientPresent.class)
+    @BuildStep
     AdditionalBeanBuildItem qualifiers() {
         return new AdditionalBeanBuildItem(S3Crt.class);
     }
@@ -97,11 +98,11 @@ public class S3CrtProcessor {
     }
 
     @BuildStep(onlyIf = IsAmazonCrtS3ClientPresent.class)
-    void setupClient(List<RequireAmazonClientInjectionBuildItem> clientRequirements,
+    void setupClient(List<AmazonClientRequirementBuildItem> clientRequirements,
             BuildProducer<RequireAmazonClientTransportBuilderBuildItem> clientProducer) {
         Optional<DotName> asyncClassName = Optional.empty();
 
-        for (RequireAmazonClientInjectionBuildItem clientRequirement : clientRequirements) {
+        for (var clientRequirement : clientRequirements) {
 
             if (clientRequirement.getClassName().equals(asyncClientName())) {
                 asyncClassName = Optional.of(clientRequirement.getClassName());
@@ -119,7 +120,7 @@ public class S3CrtProcessor {
 
     @BuildStep(onlyIf = IsAmazonCrtS3ClientPresent.class)
     void createS3CrtAsyncClient(List<RequireAmazonClientTransportBuilderBuildItem> amazonClients,
-            List<RequireAmazonClientInjectionBuildItem> requirements,
+            List<AmazonClientRequirementBuildItem> requirements,
             ServiceRegistrar registrar,
             BuildProducer<SyntheticBeanBuildItem> syntheticBeans,
             Capabilities capabilities) {
@@ -135,7 +136,7 @@ public class S3CrtProcessor {
             }
 
             for (String clientName : requirements.stream().filter(r -> r.getClassName().equals(asyncClientName()))
-                    .map(RequireAmazonClientInjectionBuildItem::getName).distinct().toList()) {
+                    .map(AmazonClientRequirementBuildItem::getName).distinct().toList()) {
                 var asyncClientBuilder = registrar.forService(S3CrtAsyncClientBuilder.class, clientName)
                         .atPhase(Phase.DATA)
                         .require(S3Config.class)

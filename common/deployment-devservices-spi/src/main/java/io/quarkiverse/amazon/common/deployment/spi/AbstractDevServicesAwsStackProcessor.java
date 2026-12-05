@@ -13,9 +13,7 @@ import io.quarkus.runtime.configuration.ConfigUtils;
 /**
  * Abstract base processor for dev services.
  * <p>
- * Service processors extend this class to provide dev services support and emit
- * {@link DevServicesAwsStackProviderBuildItem} instances, which are consumed by
- * a central implementation of {@link AbstractDevServicesAwsStackProcessor}.
+ * Service processors extend this class to emit {@link DevServicesAwsStackProviderBuildItem} instances for the shared stack.
  * </p>
  */
 public abstract class AbstractDevServicesAwsStackProcessor {
@@ -63,38 +61,16 @@ public abstract class AbstractDevServicesAwsStackProcessor {
         return new DevServicesAwsStackProviderBuildItem(
                 serviceName,
                 devServicesBuildTimeConfig,
-                new DevServicesAwsStackExtensionProvider() {
-                    @Override
-                    public void prepareAwsStackContainer(AwsStackContainer awsStack) {
-                        AbstractDevServicesAwsStackProcessor.this.prepareAwsStackContainer(
-                                devServicesBuildTimeConfig,
-                                awsStack);
-                    }
-
-                    @Override
-                    public void reuseAwsStackContainer(AwsStackContainer awsStack) {
-                        // resources requested by this application may not exist yet in the shared container
-                        prepareAwsStackContainer(awsStack);
-                    }
-
-                    @Override
-                    public Function<AwsStackContainer, Map<String, String>> getClientConfig() {
-
-                        return awsStackContainer -> {
-                            Map<String, String> clientConfig = getAwsStackClientConfig(serviceName).apply(awsStackContainer);
-
-                            overrideAwsStackClientConfig(awsStackContainer, clientConfig);
-                            return clientConfig;
-                        };
-                    }
+                this::prepareAwsStackContainer,
+                stack -> {
+                    Map<String, String> clientConfig = getAwsStackClientConfig(serviceName).apply(stack);
+                    overrideAwsStackClientConfig(stack, clientConfig);
+                    return clientConfig;
                 });
     }
 
     /**
-     * Prepare the stack container before it is started.
-     * <p>
-     * This method is called before the container starts and allows service-specific
-     * initialization (e.g., creating S3 buckets, DynamoDB tables).
+     * Provision service resources after startup or when reusing a running container.
      * Default implementation does nothing.
      * </p>
      *
@@ -109,7 +85,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
     /**
      * Provides the base AWS SDK client configuration properties.
      * <p>
-     * Subclasses can override {@link #overrideAwsStackClientConfig(Map)} to customize
+     * Subclasses can override {@link #overrideAwsStackClientConfig(AwsStackContainer, Map)} to customize
      * these properties.
      * </p>
      *

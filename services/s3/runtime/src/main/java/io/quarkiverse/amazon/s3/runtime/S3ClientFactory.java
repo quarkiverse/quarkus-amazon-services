@@ -130,7 +130,7 @@ public class S3ClientFactory extends AmazonClientFactory {
                 .or(config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME)::dualstack);
     }
 
-    private S3Configuration.Builder s3ConfigurationBuilder(String clientName) {
+    protected S3Configuration.Builder s3ConfigurationBuilder(String clientName) {
         S3Config.S3ClientConfig client = config.s3ConfigFor(clientName);
         S3Config.S3ClientConfig defaults = config.s3ConfigFor(ClientUtil.DEFAULT_CLIENT_NAME);
         S3Configuration.Builder s3ConfigBuilder = S3Configuration.builder()

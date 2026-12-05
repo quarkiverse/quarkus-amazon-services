@@ -4,6 +4,7 @@ import org.jboss.jandex.DotName;
 
 import io.quarkiverse.amazon.common.deployment.AbstractAmazonServiceProcessor;
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
+import io.quarkiverse.amazon.common.deployment.AmazonClientInjectionRouteBuildItem;
 import io.quarkiverse.amazon.common.runtime.AmazonClientFactory;
 import io.quarkiverse.amazon.common.runtime.AmazonSdkConfig;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
@@ -88,6 +89,14 @@ public class S3Processor extends AbstractAmazonServiceProcessor {
     @Override
     protected HasSdkBuildTimeConfig sdkBuildTimeConfig() {
         return buildTimeConfig;
+    }
+
+    @BuildStep
+    void bindings(BuildProducer<AmazonClientInjectionRouteBuildItem> bindings) {
+        bindings.produce(new AmazonClientInjectionRouteBuildItem(syncClientName(), null, syncClientName(),
+                name -> S3ClientRoutingProcessor.route(name, false)));
+        bindings.produce(new AmazonClientInjectionRouteBuildItem(asyncClientName(), null, asyncClientName(),
+                name -> S3ClientRoutingProcessor.route(name, false)));
     }
 
     @BuildStep

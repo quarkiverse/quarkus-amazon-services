@@ -11,6 +11,7 @@ import io.quarkiverse.amazon.common.runtime.AmazonClientTelemetryBuilderCreator;
 import io.quarkiverse.amazon.common.runtime.ClientUtil;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem.ExtendedBeanConfigurator;
+import io.quarkus.arc.deployment.TransformedAnnotationsBuildItem;
 import io.quarkus.arc.processor.DotNames;
 import io.quarkus.arc.processor.InjectionPointInfo;
 import io.smallrye.common.annotation.Identifier;
@@ -27,12 +28,18 @@ public final class ClientDeploymentUtil {
     }
 
     public static String getNamedClientInjection(InjectionPointInfo injectionPoint) {
-        var named = injectionPoint.getRequiredQualifier(AWS_CLIENT_NAME);
-        if (named != null) {
-            return named.value("value").asString();
-        } else {
-            return ClientUtil.DEFAULT_CLIENT_NAME;
+        return getNamedInjection(injectionPoint, false, null);
+    }
+
+    static String getNamedInjection(InjectionPointInfo injectionPoint, boolean builder,
+            TransformedAnnotationsBuildItem annotations) {
+        DotName qualifier = builder ? AWS_CLIENT_BUILDER_NAME : AWS_CLIENT_NAME;
+        var named = injectionPoint.getRequiredQualifier(qualifier);
+        if (named == null && annotations != null && injectionPoint.getAnnotationTarget() != null) {
+            // A route can replace the public qualifier without changing the requested client name.
+            named = annotations.getAnnotation(injectionPoint.getAnnotationTarget(), qualifier);
         }
+        return named == null ? ClientUtil.DEFAULT_CLIENT_NAME : named.value("value").asString();
     }
 
     public static ExtendedBeanConfigurator namedClient(ExtendedBeanConfigurator beanConfigurator, String clientName) {

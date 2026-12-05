@@ -1,0 +1,194 @@
+[[s3-client-side-encryption]]
+== S3 Client-side Encryption
+
+The optional `io.quarkiverse.amazonservices:quarkus-amazon-s3-encryption` extension integrates
+the https://github.com/aws/amazon-s3-encryption-client-java[AWS S3 Encryption Client] (4.0.4).
+It does not change existing S3 clients or enable server-side encryption.
+The AWS SDK S3 and KMS dependencies remain mandatory, including when using custom key material.
+
+=== Configuration and injection
+
+Add the extension and an asynchronous HTTP transport, such as
+`software.amazon.awssdk:netty-nio-client`, when using a standard async S3 client. Both encryption APIs need an underlying
+asynchronous S3 client.
+
+[source,properties]
+----
+quarkus.s3-encryption.aws.region=eu-west-1
+quarkus.s3-encryption.kms-key-id=alias/my-wrapping-key
+# Use the normal AWS credentials provider chain, or configure aws.credentials.*.
+----
+
+[source,java,linenums]
+----
+@Inject S3EncryptionClient encryption; // <1>
+@Inject S3AsyncEncryptionClient asyncEncryption;
+
+@Inject @S3Encryption S3Client encryptedS3; // <2>
+@Inject @S3Encryption S3AsyncClient encryptedAsyncS3;
+
+@Inject S3Client plainS3; // <3>
+----
+<1> Inject either concrete encryption client from `software.amazon.encryption.s3`.
+<2> Alternatively, inject the AWS SDK interfaces from `software.amazon.awssdk.services.s3` with
+    the `io.quarkiverse.amazon.s3.encryption.S3Encryption` qualifier.
+<3> Inject the SDK interface without the qualifier for the standard S3 client.
+
+=== Client configuration
+
+In `application.properties`, use the `quarkus.s3-encryption` prefix for AWS, SDK, HTTP and S3 settings, including
+`endpoint-override`, `path-style-access`, `aws.credentials.*`, timeouts and retry configuration.
+For clients created by the extension, named encryption settings take precedence over named global AWS settings,
+followed by the default encryption settings and the default global AWS settings.
+The configuration of `quarkus.s3` is independent.
+
+Named encryption clients use `@AmazonClient("archive")` and
+`quarkus.s3-encryption."archive".*`. HTTP transport choices are shared by encryption clients.
+Add `io.quarkiverse.amazonservices:quarkus-amazon-crt` to select the dedicated S3 CRT client.
+`@S3Crt` on an encryption injection selects an internal CRT client for its async S3 calls, using
+that wrapper's `quarkus.s3-encryption` settings. `@S3Crt` without `@S3Encryption` on `S3AsyncClient`
+still selects a standalone, unencrypted S3 client. These are different beans, even with the same name:
+
+[source,java]
+----
+@Inject @AmazonClient("archive") @S3Encryption @S3Crt S3AsyncClient encryptedCrt;
+@Inject @AmazonClient("archive") @S3Crt S3AsyncClient plainCrt;
+----
+
+You can also inject `@S3Crt S3AsyncEncryptionClient` directly. This choice is made at build time and
+does not change `async-client.type`, the setting for the AWS SDK's HTTP transport.
+Put the qualifiers for named or CRT SDK interfaces on the injection point. For programmatic CDI
+lookup of a named non-CRT encryption client, select the concrete encryption type with `@AmazonClient`.
+
+=== Borrow existing clients
+
+[source,properties]
+----
+quarkus.s3-encryption.s3-client-name=storage
+quarkus.s3-encryption.s3-async-client-name=storage
+quarkus.s3-encryption.kms-client-name=keys
+quarkus.s3-encryption.kms-key-id=alias/my-wrapping-key
+----
+
+These references select the corresponding `@AmazonClient` beans, including custom producers.
+Use `<default>` to select the default bean. Each reference is optional.
+The asynchronous encryption client uses `S3AsyncClient` for S3 operations. Set `s3-async-client-name` to borrow that client.
+The synchronous encryption client uses an `S3Client` for operations such as creating buckets and an
+`S3AsyncClient` for encrypted uploads and downloads. Configure both to access the same S3 backend.
+Both encryption clients use a synchronous `KmsClient` when configured with a KMS wrapping key.
+`@S3Crt` on the encryption injection and `s3-async-client-name` are mutually exclusive, including inherited values.
+Choosing an internal CRT client does not prevent borrowing the separate sync S3 or KMS clients.
+Top-level encryption settings never overwrite borrowed-client configuration.
+
+Without a reference the extension owns its internally constructed client. For internal KMS,
+`kms-endpoint-override` is separate from the S3 `endpoint-override`; an S3 endpoint must never redirect
+KMS implicitly. Region, credentials and SDK settings are applied explicitly to both services.
+
+Do not close injected encryption clients: upstream `close()` closes their wrapped S3 clients,
+including borrowed ones. Quarkus closes extension-owned underlying S3/KMS clients at shutdown;
+borrowed clients retain their original CDI lifecycle. Clients supplied directly through builder
+customization remain the application's responsibility.
+
+=== Custom key material and builders
+
+Produce an upstream `Keyring` or `CryptographicMaterialsManager` CDI bean instead of setting
+`kms-key-id`. Use `@AmazonClient` for a named provider; a default provider is inherited by named
+encryption clients without their own provider. Multiple material sources are rejected.
+Never put raw AES/RSA keys in application properties; obtain them securely in Java.
+
+For example, if your application supplies an AES wrapping key as a CDI bean, use it to produce a keyring:
+
+[source,java]
+----
+import javax.crypto.SecretKey;
+
+import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Singleton;
+
+import software.amazon.encryption.s3.materials.AesKeyring;
+import software.amazon.encryption.s3.materials.Keyring;
+
+@Singleton
+class EncryptionMaterials {
+    @Produces
+    @Singleton
+    Keyring keyring(SecretKey wrappingKey) {
+        return AesKeyring.builder().wrappingKey(wrappingKey).build();
+    }
+}
+----
+
+Native `S3EncryptionClient.Builder` and `S3AsyncEncryptionClient.Builder` beans are injectable.
+Each injection gets a fresh builder. Use it once to create a long-lived client, not per request:
+Quarkus keeps the underlying clients it creates until shutdown.
+For named builders use `@AmazonClientBuilder("archive")`; add `@S3Crt` to request a builder backed by an internal CRT client.
+A custom CDI client producer can accept
+the configured native builder, customize it, and call `build()`, using the usual extension override
+pattern. A producer returning the concrete encryption type does not need `@S3Encryption`;
+Quarkus exposes the qualified SDK interface separately. If using `@Typed` on the concrete producer,
+do not include the plain SDK interface. This leaves instruction files, custom/partial key pairs,
+ranged requests, re-encryption and other upstream APIs accessible without an additional upload abstraction.
+
+[source,java]
+----
+@Produces
+@Singleton
+S3EncryptionClient encryption(S3EncryptionClient.Builder builder) {
+    // The configured KMS/CDI material source and underlying clients are already installed.
+    return builder.setBufferSize(128L * 1024 * 1024).build();
+}
+----
+
+Authenticated reads default to the upstream 64 MiB buffer; `buffer-size` can raise that limit.
+Legacy unauthenticated content, legacy wrapping and delayed authentication are never enabled
+implicitly. If a use case needs them, opt in explicitly through the upstream Java API and understand
+its authentication/security trade-offs.
+
+=== Multipart uploads
+
+`multipart-put-object=true` enables the encryption library's high-level multipart API.
+For the async encryption API this requires `@S3Crt` on the injection; a CRT HTTP transport
+(`async-client.type=aws-crt`) is not sufficient. Invalid combinations fail at build time.
+Explicit native builder changes remain the application's responsibility.
+
+=== Dev Services
+
+In dev and test modes, Dev Services can provision buckets and KMS aliases for the S3 and KMS clients
+created by the encryption extension. Borrowed clients use the Dev Services settings of their own extensions.
+
+.Use local S3 and KMS
+[source,properties]
+----
+quarkus.s3-encryption.devservices.buckets=my-encrypted-bucket
+# The first alias is the wrapping key when no key is configured.
+quarkus.s3-encryption.devservices.key-aliases=alias/quarkus-s3-encryption
+----
+
+You can also set `kms-key-id` to an `alias/...` to provision that alias when S3 is local.
+If you supply custom materials, leave `kms-key-id` and `devservices.key-aliases` unset.
+
+.Use local S3 with an existing KMS client
+[source,properties]
+----
+quarkus.s3-encryption.devservices.buckets=my-encrypted-bucket
+# Reuse the @AmazonClient("keys") KmsClient and a key it can access.
+quarkus.s3-encryption.kms-client-name=keys
+quarkus.s3-encryption.kms-key-id=alias/my-wrapping-key
+----
+
+For a KMS key ID or ARN, use a borrowed KMS client or set `kms-endpoint-override`.
+For S3 clients that use an explicit endpoint or borrow an existing client, set `devservices.key-aliases`
+to explicitly opt in to local KMS.
+
+.Use application-configured connections
+[source,properties]
+----
+quarkus.s3-encryption.devservices.enabled=false
+----
+
+Clients created by the encryption extension use the configured settings or the usual AWS SDK defaults.
+Borrowed clients keep their existing connection settings, including any Dev Services they use.
+
+=== Configuration reference
+
+include::../includes/quarkus-amazon-s3-encryption.adoc[]

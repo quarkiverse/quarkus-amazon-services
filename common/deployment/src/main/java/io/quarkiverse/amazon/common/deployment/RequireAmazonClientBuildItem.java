@@ -6,13 +6,7 @@ import org.jboss.jandex.DotName;
 
 import io.quarkus.builder.item.MultiBuildItem;
 
-/**
- * Describes what clients are required by a given extension.
- *
- * An extension that would want to wrap a client can request it and listen
- * to ProvideAmazonClientAsyncBuildItem or ProvideAmazonClientSyncBuildItem
- * to be sure the client is correctly configured
- */
+/** Requested SDK client types, from which ordinary clients infer their HTTP transports. */
 public final class RequireAmazonClientBuildItem extends MultiBuildItem {
     private final Optional<DotName> syncClassName;
     private final Optional<DotName> asyncClassName;

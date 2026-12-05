@@ -34,6 +34,11 @@
             </dependency>
             <!-- Common -->
             <dependency>
+                <groupId>software.amazon.encryption.s3</groupId>
+                <artifactId>amazon-s3-encryption-client-java</artifactId>
+                <version>${s3-encryption.version}</version>
+            </dependency>
+            <dependency>
                 <groupId>io.quarkiverse.amazonservices</groupId>
                 <artifactId>quarkus-amazon-common-config</artifactId>
                 <version>${project.version}</version>
@@ -713,6 +718,16 @@
             <dependency>
                 <groupId>io.quarkiverse.amazonservices</groupId>
                 <artifactId>quarkus-amazon-s3-transfer-manager-deployment</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.amazonservices</groupId>
+                <artifactId>quarkus-amazon-s3-encryption</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.amazonservices</groupId>
+                <artifactId>quarkus-amazon-s3-encryption-deployment</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

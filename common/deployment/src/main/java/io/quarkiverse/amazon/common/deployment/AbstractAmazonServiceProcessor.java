@@ -54,25 +54,30 @@ abstract public class AbstractAmazonServiceProcessor {
     /** Build-time settings under quarkus.aws, shared by every service. */
     abstract protected GlobalClientBuildTimeConfig globalBuildTimeConfig();
 
+    /** Whether the extension assembles its own clients and declares their transports. */
+    protected boolean customClientCreation() {
+        return false;
+    }
+
     /**
      * Declares the extension. The caller registers its {@link AmazonClientFactory} as a service named
      * {@link #configName()}.
      */
     protected void setupExtension(
             BuildProducer<AmazonClientExtensionBuildItem> amazonExtensions) {
-        amazonExtensions.produce(
-                new AmazonClientExtensionBuildItem(
-                        configName(),
-                        amazonServiceClientName(),
-                        builtinInterceptorsPath(),
-                        syncClientName(),
-                        syncClientBuilderClass(),
-                        asyncClientName(),
-                        asyncClientBuilderClass(),
-                        presignerClientName(),
-                        presignerBuilderClass(),
-                        resolveTransport(transportBuildTimeConfig(), globalBuildTimeConfig()),
-                        resolveSdk(sdkBuildTimeConfig(), globalBuildTimeConfig())));
+        amazonExtensions.produce(new AmazonClientExtensionBuildItem(
+                configName(),
+                amazonServiceClientName(),
+                builtinInterceptorsPath(),
+                syncClientName(),
+                syncClientBuilderClass(),
+                asyncClientName(),
+                asyncClientBuilderClass(),
+                presignerClientName(),
+                presignerBuilderClass(),
+                resolveTransport(transportBuildTimeConfig(), globalBuildTimeConfig()),
+                resolveSdk(sdkBuildTimeConfig(), globalBuildTimeConfig()),
+                customClientCreation()));
     }
 
     /** The service's transport types, falling back to quarkus.aws.sync-client.type and quarkus.aws.async-client.type. */

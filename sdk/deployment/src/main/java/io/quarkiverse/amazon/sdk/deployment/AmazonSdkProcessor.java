@@ -17,7 +17,7 @@ import org.jboss.jandex.MethodInfo;
 
 import io.quarkiverse.amazon.common.deployment.AmazonClientExtensionBuildItem;
 import io.quarkiverse.amazon.common.deployment.AmazonClientOwnershipBuildItem;
-import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.deployment.AmazonClientRequirementBuildItem;
 import io.quarkiverse.amazon.common.runtime.GlobalClientBuildTimeConfig;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.core.deployment.service.ServiceRegistrar;
@@ -115,10 +115,10 @@ public class AmazonSdkProcessor {
 
     @BuildStep
     void builders(List<AmazonSdkServiceProcessorBuildItem> processors,
-            List<RequireAmazonClientInjectionBuildItem> injections,
+            List<AmazonClientRequirementBuildItem> requirements,
             BuildProducer<SyntheticBeanBuildItem> beans) {
         for (AmazonSdkServiceProcessorBuildItem item : processors) {
-            item.processor.builders(injections, beans);
+            item.processor.builders(requirements, beans);
         }
     }
 }
