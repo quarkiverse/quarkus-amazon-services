@@ -1,0 +1,126 @@
+name: Sync AWS codegen resources
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+    paths: [pom.xml]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'weekly' }}
+
+jobs:
+  sync:
+    if: >-
+      github.repository == 'quarkiverse/quarkus-amazon-services' &&
+      (github.event_name != 'pull_request_target' ||
+      (github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/maven/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Prepare synchronized Git tree
+        id: sync
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          target=HEAD
+          if [[ -n "$PR_NUMBER" ]]; then
+            git fetch --no-tags --depth=1 origin "refs/pull/$PR_NUMBER/head"
+            target=$(git rev-parse FETCH_HEAD)
+            if [[ "$target" != "$PR_HEAD_SHA" ]]; then
+              echo 'The pull request head changed since this run was queued.'
+              exit 0
+            fi
+          fi
+
+          result=$(python3 .github/scripts/sync-aws-codegen.py "$target")
+          read -r version tree <<< "$result"
+          parent=$(git rev-parse "$target")
+          if [[ "$tree" != "$(git rev-parse "$parent^{tree}")" ]]; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "tree=$tree"
+            echo "parent=$parent"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/create-github-app-token@v3
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'pull_request_target'
+        id: app-token
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: ${{ github.event_name != 'pull_request_target' && 'write' || '' }}
+
+      - name: Publish synchronized resources
+        if: steps.app-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PARENT: ${{ steps.sync.outputs.parent }}
+          TREE: ${{ steps.sync.outputs.tree }}
+          VERSION: ${{ steps.sync.outputs.version }}
+          CHANGED: ${{ steps.sync.outputs.changed }}
+        run: |
+          branch=${PR_HEAD_REF:-automation/sync-aws-codegen}
+          ref="refs/heads/$branch"
+          title="build: sync AWS SDK $VERSION codegen resources"
+          expected=$PARENT
+
+          gh auth setup-git
+          if [[ -z "$PR_HEAD_REF" ]]; then
+            pr=$(gh pr list --base main --head "$branch" --json number,isCrossRepository \
+              --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+            if [[ "$CHANGED" != true ]]; then
+              if [[ -n "$pr" ]]; then
+                gh pr close "$pr" --delete-branch
+              fi
+              exit 0
+            fi
+            expected=$(git ls-remote origin "$ref" | cut -f1)
+          fi
+
+          if [[ -n "$PR_HEAD_REF" ]]; then
+            title="$title [skip dependabot]"
+          fi
+          if [[ -n "$expected" && -z "$PR_HEAD_REF" ]]; then
+            git fetch --no-tags --depth=2 origin "$expected"
+            existing=$(git show -s --format='%T %P' "$expected")
+          fi
+          if [[ "${existing:-}" != "$TREE $PARENT" ]]; then
+            bot="$APP_SLUG[bot]"
+            bot_id=$(gh api "users/$bot" --jq .id)
+            commit=$(git -c user.name="$bot" -c user.email="$bot_id+$bot@users.noreply.github.com" \
+              commit-tree "$TREE" -p "$PARENT" -m "$title")
+            git push --force-with-lease="$ref:$expected" origin "$commit:$ref"
+          fi
+
+          if [[ -z "$PR_HEAD_REF" ]]; then
+            if [[ -z "$pr" ]]; then
+              gh pr create --base main --head "$branch" --title "$title" \
+                --body 'Synchronizes the three codegen resources used by the Quarkus plugin with the AWS SDK version pinned in `pom.xml`.'
+            else
+              gh pr edit "$pr" --title "$title"
+            fi
+          fi
