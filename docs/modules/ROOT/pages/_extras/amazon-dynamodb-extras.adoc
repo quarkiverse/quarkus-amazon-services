@@ -186,6 +186,43 @@ public class FruitAsyncService extends AbstractService {
 Resource classes remain unchanged.
 
 Alternatively, if you only need the `DynamoDbTable` instance, inject it directly with the `@NamedDynamoDbTable` annotation and the table name, instead of creating it from the enhanced client.
+
+Omit the annotation value to derive the physical table name from the entity's simple class name:
+
+[source,java]
+----
+@Inject
+@NamedDynamoDbTable
+DynamoDbTable<CustomerOrder> orders; // customer_order
+
+@Inject
+@NamedDynamoDbTable
+DynamoDbAsyncTable<CustomerOrder> asyncOrders; // customer_order
+----
+
+The entity must be a concrete class annotated with `@DynamoDbBean` or `@DynamoDbImmutable`.
+Convention-based injection works on fields and constructor parameters. The entity type and sync/async table type
+distinguish CDI beans; the annotation remains a qualifier with an empty value, not the resolved physical name.
+Only the default enhanced client is used, as with explicitly named tables.
+
+The name is resolved when the table bean is created, using runtime configuration, so the same binary can target different environments:
+
+[source,properties]
+----
+quarkus.dynamodbenhanced.table-name-prefix=prod
+quarkus.dynamodbenhanced.table-name-suffix=v2
+quarkus.dynamodbenhanced.table-name-separator=-
+----
+
+This resolves `CustomerOrder` to `prod-customer-order-v2`. By default, no prefix or suffix is added and the separator is `_`.
+Camel-case words and acronyms are separated (`HTTPOrderItem` becomes `http_order_item`), then lowercased independently of the locale.
+The separator applies both between words and between the nonempty prefix, base name and suffix; an empty separator concatenates them.
+Resolved names must satisfy DynamoDB's table name constraints (3–255 letters, digits, underscores, hyphens or dots).
+Different entity classes with the same simple name resolve to the same physical table; use explicit names when they must be separate.
+
+Explicit values such as `@NamedDynamoDbTable("QuarkusFruits")` remain literal: none of these naming properties apply to them.
+This configuration neither creates nor renames tables, and does not affect calls to the Enhanced SDK's `table(...)` method.
+
 In the synchronous service, replace the `fruitTable` field and the constructor as follows:
 
 [source,diff]
