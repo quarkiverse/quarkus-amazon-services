@@ -80,6 +80,11 @@ Both encryption clients use a synchronous `KmsClient` when configured with a KMS
 Choosing an internal CRT client does not prevent borrowing the separate sync S3 or KMS clients.
 Top-level encryption settings never overwrite borrowed-client configuration.
 
+When both the async S3 and borrowed KMS clients use CRT, give KMS its own event loop with
+`quarkus.kms.sync-client.crt.num-event-loop-threads=2` for extension-managed KMS clients, or
+`AwsCrtHttpClient.builder().numEventLoopThreads(2)` for a custom KMS producer. KMS calls during
+decryption can block the shared CRT event loop. Extension-owned KMS clients use a separate loop automatically.
+
 Without a reference the extension owns its internally constructed client. For internal KMS,
 `kms-endpoint-override` is separate from the S3 `endpoint-override`; an S3 endpoint must never redirect
 KMS implicitly. Region, credentials and SDK settings are applied explicitly to both services.

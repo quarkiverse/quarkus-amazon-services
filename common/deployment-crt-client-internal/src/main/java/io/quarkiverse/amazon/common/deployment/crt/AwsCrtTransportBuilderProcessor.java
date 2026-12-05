@@ -77,8 +77,12 @@ public class AwsCrtTransportBuilderProcessor {
             registrar.forService(AmazonClientSyncTransport.class, configName)
                     .atPhase(Phase.DATA)
                     .require(AmazonClientFactory.class, configName)
-                    .onStart((ctx, factory) -> new AmazonClientSyncTransport(new AmazonClientAwsCrtTransportConfigurator()
-                            .configureSync(configPrefix, factory.getSyncClientConfig())));
+                    .onStart((ctx, factory) -> {
+                        var configurator = new AmazonClientAwsCrtTransportConfigurator();
+                        var config = factory.getSyncClientConfig();
+                        return new AmazonClientSyncTransport(configurator.configureSync(configPrefix, config),
+                                () -> configurator.configureSyncWithDedicatedEventLoop(configPrefix, config));
+                    });
 
             clientSyncTransports.produce(
                     new AmazonClientSyncTransportBuildItem(
