@@ -620,7 +620,7 @@ endif::[]
 == Configuration Reference
 
 ifdef::generic-extension[]
-Client settings shared under `quarkus.aws` are listed in the xref:common-features.adoc#global-configuration-reference[global configuration reference].
+NOTE: Client settings shared under `quarkus.aws` are listed in the xref:common-features.adoc#global-configuration-reference[global configuration reference].
 
 endif::[]
 include::../includes/quarkus-amazon-{extension-name}.adoc[]

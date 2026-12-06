@@ -67,9 +67,20 @@ see <<configuration-precedence>>.
 [[configuration-precedence]]
 == Configuration precedence
 
-For a client named `client-name`, the first configured value of a common client setting wins, in this order:
-`+quarkus.<service>."client-name".*+` > `+quarkus.aws."client-name".*+` > `+quarkus.<service>.*+` > `+quarkus.aws.*+` > AWS SDK default.
-The default client uses `+quarkus.<service>.*+` > `+quarkus.aws.*+` > AWS SDK default.
+For a client named `client-name`, the first configured value of a common client setting wins in the following order.
+
+. `+quarkus.<service>."client-name".*+`
+. `+quarkus.aws."client-name".*+`
+. `+quarkus.<service>.*+`
+. `+quarkus.aws.*+`
+. AWS SDK default
+
+The default client uses this order.
+
+. `+quarkus.<service>.*+`
+. `+quarkus.aws.*+`
+. AWS SDK default
+
 For a dedicated service, AWS settings such as the region and credentials are under an extra `aws` segment,
 for example `quarkus.s3.aws.region` or `quarkus.s3."client-name".aws.region`.
 
@@ -78,12 +89,20 @@ credentials from different levels are never combined.
 If the value selected at a level is invalid, for example an endpoint override without a scheme or static credentials without
 a secret access key, the application fails to start instead of falling back to the next level.
 
-Service-specific settings, i.e. those that apply only to a given service like S3 or DynamoDB (for example
-`quarkus.s3.accelerate-mode` or `quarkus.dynamodb.account-id-endpoint-mode`), have no `quarkus.aws` level:
-`+quarkus.<service>."client-name".*+` > `+quarkus.<service>.*+` > AWS SDK default.
+Service-specific settings such as `quarkus.s3.accelerate-mode` and `quarkus.dynamodb.account-id-endpoint-mode` use this order,
+with no `quarkus.aws` level.
+
+. `+quarkus.<service>."client-name".*+`
+. `+quarkus.<service>.*+`
+. AWS SDK default
 
 Build-time settings (`interceptors`, `telemetry.enabled`, `sync-client.type`, `async-client.type`) and HTTP transport settings
-(`+sync-client.*+`, `+async-client.*+`) have no named-client level: `+quarkus.<service>.*+` > `+quarkus.aws.*+` > default.
+(`+sync-client.*+`, `+async-client.*+`) use this order, with no named-client level.
+
+. `+quarkus.<service>.*+`
+. `+quarkus.aws.*+`
+. Default
+
 Interceptors listed in `quarkus.aws.interceptors` are applied before the service's own interceptors instead of being replaced.
 Proxy and TLS key or trust manager groups are selected as a whole, like credentials.
 
@@ -103,133 +122,64 @@ quarkus.s3."region-eu".aws.region=eu-west-3 <4>
 Here, the S3 and DynamoDB clients named `region-eu` share the credentials (3); the DynamoDB one uses the region (2) and the S3 one
 the region (4). The other clients use the region (1).
 The global settings do not require the generic SDK extension. Presigners and S3 CRT clients use the same precedence
-for the common options their SDK builders support. ConfigSource bootstrap clients use `+quarkus.<service>.*+` > `+quarkus.aws.*+`,
-without CDI credentials providers or the Quarkus executor.
+for the common options their SDK builders support.
 
-== Synthetic bean injection
+ConfigSource bootstrap clients run without CDI credentials providers or the Quarkus executor and use this order.
 
-Synthetic beans require manual registration of the client usage. This is because synthetic beans are only scanned
-for dependencies after standard beans. Due to this, when the bean `BeanRegistrationPhaseBuildItem` is consumed,
-and injection points are scanned, injection points the synthetic beans are not found.
+. `+quarkus.<service>.*+`
+. `+quarkus.aws.*+`
 
-To create a synthetic bean, use to following pattern. This example uses the async ECR client, however, the same
-principle applies to all clients. Refer to the generated test cases for an example of each client.
+== Custom AWS credentials provider
 
-=== Create the processor class
+When configuring credentials type for a given client, you may not find the supported methods fit your context. In such case, you can implement
+and provide your own `AwsCredentialsProvider` as a bean.
 
-If developing an extension, the processor class is placed into the deployment module. General practice
-is to place it in the `<package name>.deployment` package.
+As an example, we will implement a provider for a S3 client application hosted in EKS.
 
-[source,java]
-----
-import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
-import io.quarkiverse.amazon.common.runtime.ClientUtil;
-import io.quarkiverse.amazon.ecr.EcrTestBeanCreator;
-import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
-import io.quarkus.arc.processor.DotNames;
-import io.quarkus.deployment.annotations.BuildProducer;
-import io.quarkus.deployment.annotations.BuildStep;
-import jakarta.inject.Singleton;
-import org.jboss.jandex.ClassType;
-import org.jboss.jandex.DotName;
-import org.jboss.jandex.ParameterizedType;
-import software.amazon.awssdk.services.ecr.EcrAsyncClient;
-
-public class ExampleProcessor {
-    @BuildStep
-    public void registerExampleBean(
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeanProducer,
-            BuildProducer<RequireAmazonClientInjectionBuildItem> requireAmazonClientInjectionProducer) {
-
-        var clientClassName = DotName.createSimple(EcrAsyncClient.class); // <1>
-        syntheticBeanProducer.produce(
-                SyntheticBeanBuildItem.configure(SyntheticBean.class) // <2>
-                        .scope(Singleton.class) // <3>
-                        .addInjectionPoint(ParameterizedType.create(
-                                DotNames.INSTANCE,
-                                ClassType.create(clientClassName)
-                        ))
-                        .creator(EcrTestBeanCreator.class) // <4>
-                        .done()
-        );
-
-        requireAmazonClientInjectionProducer.produce( // <5>
-                new RequireAmazonClientInjectionBuildItem(clientClassName, ClientUtil.DEFAULT_CLIENT_NAME) // <6>
-        );
-    }
-}
-----
-<1> The client class required
-<2> The Synthetic bean you being created
-<3> Or a different scope that is required (ApplicationScoped etc)
-<4> The class creating the bean at runtime. A `BeanCreator` can use the injection points declared with
-    `addInjectionPoint`. A bean backed by a service value (`SyntheticBeanBuildItem#serviceValue(Class)`) cannot,
-    however, this approach can still be used to force the client inclusion
-    and then use dynamic bean lookups to obtain the actual client.
-<5> Force the inclusion of the client into the build. Without this line, the client bean will be unresolved.
-<6> If a different `@Named` annotation is required, set the name at this point.
-
-As a side note, if creating a processor in the test sources, do not rely on the processor being found
-in the `META-INF/quarkus-build-steps.list` from the `QuarkusExtensionTest`. The Quarkus bootstrap does not
-examine the test (generated) sources for this file. Do not adjust the classpath to include the file, it will
-create a race-condition where one test loads the processor list for a different test. Always manually create
-the `META-INF/quarkus-build-steps.list` manually using `ShrinkWrap#addAsResource`.
-
-=== Create the bean creator class
-
-If developing an extension, the bean creator class is placed into the runtime module. General practice
-is to place it in the `<package name>` package.
+The provider named `eks-iam` can be implemented with a `@Produces` method:
 
 [source,java]
 ----
-import io.quarkus.arc.BeanCreator;
-import io.quarkus.arc.SyntheticCreationalContext;
-import jakarta.enterprise.inject.Instance;
-import jakarta.enterprise.util.TypeLiteral;
-import software.amazon.awssdk.services.ecr.EcrAsyncClient;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Produces;
+import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
+import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
+import software.amazon.awssdk.auth.credentials.WebIdentityTokenFileCredentialsProvider;
 
-public class EcrTestBeanCreator implements BeanCreator<SyntheticBean> {
+@Produces
+@ApplicationScoped
+@Named("eks-iam")
+public AwsCredentialsProvider getAwsCredentialProvider() {
 
-    @Override
-    public SyntheticBean create(SyntheticCreationalContext<SyntheticBean> context) { // <1>
-        var ref = context.getInjectedReference(new TypeLiteral<Instance<EcrAsyncClient>>() {}); // <2>
-        return new SyntheticBean(ref);
-    }
+    String tokenFile = System.getenv("AWS_WEB_IDENTITY_TOKEN_FILE");
+    String roleArn = System.getenv("AWS_ROLE_ARN");
+
+    return (tokenFile != null && roleArn != null)
+        ? WebIdentityTokenFileCredentialsProvider.builder()
+            .webIdentityTokenFile(Paths.get(tokenFile))
+            .roleArn(roleArn)
+            .build()
+        : DefaultCredentialsProvider.create();
 }
 ----
-<1> Called at runtime, when the bean is created. The class is only referenced at build time, it is *not*
-    instantiated.
-<2> Get a reference to the injected bean, which is then passed to the constructor. Do not use the actual
-    bean, or resolve it through `Instance#get()` at this point as the client bean may not have been created.
 
-=== Create the bean class
+Configure the default S3 client to use the custom provider for authentication:
 
-If developing an extension, the processor class is placed into the runtime module. General practice
-is to place it in the `<package name>.runtime` package.
-
-[source,java]
+[source,properties]
 ----
-import jakarta.enterprise.inject.Instance;
-import software.amazon.awssdk.services.ecr.EcrAsyncClient;
-
-public class SyntheticBean {
-    private Instance<EcrAsyncClient> client;
-
-    public SyntheticBean(Instance<EcrAsyncClient> bean) { // <1>
-        this.bean = bean;
-    }
-
-    public void invoke() {
-        this.bean.get(); // <2>
-    }
-}
+quarkus.s3.aws.credentials.type=custom
+quarkus.s3.aws.credentials.custom-provider.name=eks-iam
 ----
-<1> The bean instance is injected at this point. Since this is during startup, the actual
-    bean may not be ready for use yet.
-<2> Invoke actions on the bean.
 
-The synthetic bean class can be injected into any other class using the standard `@Inject SyntheticBean bean`
-approach. Be sure to only call methods invoking the bean after full startup of the CDI container.
+As this provider use `WebIdentityTokenFileCredentialsProvider`, add the following dependency to the application `pom.xml`:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.quarkiverse.amazonservices</groupId>
+    <artifactId>quarkus-amazon-sts</artifactId>
+</dependency>
+----
 
 == Overriding the client configuration
 
@@ -388,76 +338,6 @@ request instead, or switch back to its own context.
 WARNING: Never block an event loop thread waiting for an async client future (e.g. with `join()`): its completion is dispatched
 to that same event loop, which leads to a deadlock.
 
-== Custom AWS credentials provider
-
-When configuring credentials type for a given client, you may not find the supported methods fit your context. In such case, you can implement
-and provide your own `AwsCredentialsProvider` as a bean.
-
-As an example, we will implement a provider for a S3 client application hosted in EKS.
-
-The provider named `eks-iam` can be implemented with a `@Produces` method:
-
-[source,java]
-----
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Produces;
-import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
-import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
-import software.amazon.awssdk.auth.credentials.WebIdentityTokenFileCredentialsProvider;
-
-@Produces
-@ApplicationScoped
-@Named("eks-iam")
-public AwsCredentialsProvider getAwsCredentialProvider() {
-
-    String tokenFile = System.getenv("AWS_WEB_IDENTITY_TOKEN_FILE");
-    String roleArn = System.getenv("AWS_ROLE_ARN");
-    
-    return (tokenFile != null && roleArn != null) 
-        ? WebIdentityTokenFileCredentialsProvider.builder()
-            .webIdentityTokenFile(Paths.get(tokenFile))
-            .roleArn(roleArn)
-            .build()
-        : DefaultCredentialsProvider.create();
-}
-----
-
-Configure the default S3 client to use the custom provider for authentication:
-
-[source,properties]
-----
-quarkus.s3.aws.credentials.type=custom
-quarkus.s3.aws.credentials.custom-provider.name=eks-iam
-----
-
-As this provider use `WebIdentityTokenFileCredentialsProvider`, add the following dependency to the application `pom.xml`:
-
-[source,xml]
-----
-<dependency>
-    <groupId>io.quarkiverse.amazonservices</groupId>
-    <artifactId>quarkus-amazon-sts</artifactId>
-</dependency>
-----
-
-
-[[deprecated-apache-http-client]]
-== Deprecated Apache HTTP client
-
-The AWS SDK has deprecated the Apache HTTP client (`apache-client`) in favor of the Apache 5.x HTTP client (`apache5-client`), which is a drop-in replacement.
-To migrate a client, set `quarkus.<client>.sync-client.type=apache5` and replace the `software.amazon.awssdk:apache-client` dependency with `software.amazon.awssdk:apache5-client`.
-The `quarkus.<client>.sync-client.apache.*` properties apply to both clients.
-
-The build logs a warning when the Apache HTTP client is configured for a client, or when no sync client is configured and `apache-client` is on the classpath.
-To disable this warning, set:
-
-[source,properties]
-----
-quarkus.aws.sync-client.apache-deprecation-warning=false
-----
-
-include::./includes/quarkus-amazon-sync-client.adoc[]
-
 == Docker image build with AWS CRT
 
 Since AWS CRT version 0.31.0, native library must be embedded in the docker image. This is not done by default. To do this, you need to :
@@ -478,9 +358,151 @@ Since AWS CRT version 0.31.0, native library must be embedded in the docker imag
 COPY --chown=1001:root target/*.properties target/*.so /work/
 ----
 
+== Synthetic bean injection
+
+Synthetic beans require manual registration of the client usage. This is because synthetic beans are only scanned
+for dependencies after standard beans. Due to this, when the bean `BeanRegistrationPhaseBuildItem` is consumed,
+and injection points are scanned, injection points the synthetic beans are not found.
+
+To create a synthetic bean, use to following pattern. This example uses the async ECR client, however, the same
+principle applies to all clients. Refer to the generated test cases for an example of each client.
+
+=== Create the processor class
+
+If developing an extension, the processor class is placed into the deployment module. General practice
+is to place it in the `<package name>.deployment` package.
+
+[source,java]
+----
+import io.quarkiverse.amazon.common.deployment.RequireAmazonClientInjectionBuildItem;
+import io.quarkiverse.amazon.common.runtime.ClientUtil;
+import io.quarkiverse.amazon.ecr.EcrTestBeanCreator;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
+import io.quarkus.arc.processor.DotNames;
+import io.quarkus.deployment.annotations.BuildProducer;
+import io.quarkus.deployment.annotations.BuildStep;
+import jakarta.inject.Singleton;
+import org.jboss.jandex.ClassType;
+import org.jboss.jandex.DotName;
+import org.jboss.jandex.ParameterizedType;
+import software.amazon.awssdk.services.ecr.EcrAsyncClient;
+
+public class ExampleProcessor {
+    @BuildStep
+    public void registerExampleBean(
+            BuildProducer<SyntheticBeanBuildItem> syntheticBeanProducer,
+            BuildProducer<RequireAmazonClientInjectionBuildItem> requireAmazonClientInjectionProducer) {
+
+        var clientClassName = DotName.createSimple(EcrAsyncClient.class); // <1>
+        syntheticBeanProducer.produce(
+                SyntheticBeanBuildItem.configure(SyntheticBean.class) // <2>
+                        .scope(Singleton.class) // <3>
+                        .addInjectionPoint(ParameterizedType.create(
+                                DotNames.INSTANCE,
+                                ClassType.create(clientClassName)
+                        ))
+                        .creator(EcrTestBeanCreator.class) // <4>
+                        .done()
+        );
+
+        requireAmazonClientInjectionProducer.produce( // <5>
+                new RequireAmazonClientInjectionBuildItem(clientClassName, ClientUtil.DEFAULT_CLIENT_NAME) // <6>
+        );
+    }
+}
+----
+<1> The client class required
+<2> The Synthetic bean you being created
+<3> Or a different scope that is required (ApplicationScoped etc)
+<4> The class creating the bean at runtime. A `BeanCreator` can use the injection points declared with
+    `addInjectionPoint`. A bean backed by a service value (`SyntheticBeanBuildItem#serviceValue(Class)`) cannot,
+    however, this approach can still be used to force the client inclusion
+    and then use dynamic bean lookups to obtain the actual client.
+<5> Force the inclusion of the client into the build. Without this line, the client bean will be unresolved.
+<6> If a different `@Named` annotation is required, set the name at this point.
+
+As a side note, if creating a processor in the test sources, do not rely on the processor being found
+in the `META-INF/quarkus-build-steps.list` from the `QuarkusExtensionTest`. The Quarkus bootstrap does not
+examine the test (generated) sources for this file. Do not adjust the classpath to include the file, it will
+create a race-condition where one test loads the processor list for a different test. Always manually create
+the `META-INF/quarkus-build-steps.list` manually using `ShrinkWrap#addAsResource`.
+
+=== Create the bean creator class
+
+If developing an extension, the bean creator class is placed into the runtime module. General practice
+is to place it in the `<package name>` package.
+
+[source,java]
+----
+import io.quarkus.arc.BeanCreator;
+import io.quarkus.arc.SyntheticCreationalContext;
+import jakarta.enterprise.inject.Instance;
+import jakarta.enterprise.util.TypeLiteral;
+import software.amazon.awssdk.services.ecr.EcrAsyncClient;
+
+public class EcrTestBeanCreator implements BeanCreator<SyntheticBean> {
+
+    @Override
+    public SyntheticBean create(SyntheticCreationalContext<SyntheticBean> context) { // <1>
+        var ref = context.getInjectedReference(new TypeLiteral<Instance<EcrAsyncClient>>() {}); // <2>
+        return new SyntheticBean(ref);
+    }
+}
+----
+<1> Called at runtime, when the bean is created. The class is only referenced at build time, it is *not*
+    instantiated.
+<2> Get a reference to the injected bean, which is then passed to the constructor. Do not use the actual
+    bean, or resolve it through `Instance#get()` at this point as the client bean may not have been created.
+
+=== Create the bean class
+
+If developing an extension, the processor class is placed into the runtime module. General practice
+is to place it in the `<package name>.runtime` package.
+
+[source,java]
+----
+import jakarta.enterprise.inject.Instance;
+import software.amazon.awssdk.services.ecr.EcrAsyncClient;
+
+public class SyntheticBean {
+    private Instance<EcrAsyncClient> client;
+
+    public SyntheticBean(Instance<EcrAsyncClient> bean) { // <1>
+        this.bean = bean;
+    }
+
+    public void invoke() {
+        this.bean.get(); // <2>
+    }
+}
+----
+<1> The bean instance is injected at this point. Since this is during startup, the actual
+    bean may not be ready for use yet.
+<2> Invoke actions on the bean.
+
+The synthetic bean class can be injected into any other class using the standard `@Inject SyntheticBean bean`
+approach. Be sure to only call methods invoking the bean after full startup of the CDI container.
+
+[[deprecated-apache-http-client]]
+== Deprecated Apache HTTP client
+
+The AWS SDK has deprecated the Apache HTTP client (`apache-client`) in favor of the Apache 5.x HTTP client (`apache5-client`), which is a drop-in replacement.
+To migrate a client, set `quarkus.<client>.sync-client.type=apache5` and replace the `software.amazon.awssdk:apache-client` dependency with `software.amazon.awssdk:apache5-client`.
+The `quarkus.<client>.sync-client.apache.*` properties apply to both clients.
+
+The build logs a warning when the Apache HTTP client is configured for a client, or when no sync client is configured and `apache-client` is on the classpath.
+To disable this warning, set:
+
+[source,properties]
+----
+quarkus.aws.sync-client.apache-deprecation-warning=false
+----
+
+include::./includes/quarkus-amazon-sync-client.adoc[]
+
 [[global-configuration-reference]]
 == Global configuration reference
 
-Shared `quarkus.aws` settings apply to dedicated and generic clients with the precedence described in <<configuration-precedence>>.
+NOTE: Shared `quarkus.aws` settings apply to dedicated and generic clients with the precedence described in <<configuration-precedence>>.
 
 include::./includes/quarkus-amazon-clients.adoc[]
