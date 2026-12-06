@@ -20,7 +20,7 @@ import software.amazon.awssdk.core.interceptor.ExecutionInterceptor;
 import software.amazon.awssdk.services.fake.FakeClient;
 
 /**
- * Shared quarkus.aws settings apply to dedicated services: the transport type and transport settings are fallbacks and
+ * Shared quarkus.aws settings apply to service-specific extensions. The transport type and transport settings are fallbacks and
  * the shared interceptors come before the service's own.
  */
 class GlobalBuildTimeSettingsTest {

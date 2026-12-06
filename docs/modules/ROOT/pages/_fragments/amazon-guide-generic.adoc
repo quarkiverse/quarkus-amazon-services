@@ -19,7 +19,7 @@ ifndef::generic-extension[]
 include::../_description/{docname}.adoc[]
 endif::[]
 ifdef::generic-extension[]
-If an AWS service does not yet have a dedicated Quarkus extension, use `quarkus-amazon-sdk` with the corresponding AWS SDK for Java v2 dependency.
+If an AWS service does not yet have a service-specific Quarkus extension, use `quarkus-amazon-sdk` with the corresponding AWS SDK for Java v2 dependency.
 The extension exposes the SDK clients as CDI beans and configures them through `application.properties`.
 
 NOTE: This extension is in preview.
@@ -603,18 +603,18 @@ ifdef::aws-docs-url[]
 endif::[]
 
 ifdef::generic-extension[]
-== Using a dedicated extension
+== Using a service-specific extension
 
-If you add the dedicated extension for a service, *it takes over that service's clients*, including all named clients.
+If you add a service-specific extension, *it takes over that service's clients*, including all named clients.
 For example, after adding `quarkus-amazon-sesv2`, configure SESv2 clients under `quarkus.sesv2`:
 `quarkus.aws` settings remain fallbacks, as described in xref:common-features.adoc#configuration-precedence[configuration precedence],
 but a named client's Dev Services provider is set with `quarkus.sesv2.devservices.provider` instead of `+quarkus.aws."client-name".devservices.provider+`.
-The generic extension continues to manage other services without a dedicated extension.
+The generic extension continues to manage other services without a service-specific extension.
 
 The generic extension supports standard synchronous and asynchronous SDK clients.
-For service-specific features such as presigners, enhanced clients or transfer managers, use the corresponding dedicated extension.
+Use the corresponding service-specific extension for features such as presigners, enhanced clients or transfer managers.
 
-The shared feature guides also cover dedicated extensions; use the `quarkus.aws` prefix for clients managed by the generic extension.
+The shared feature guides also cover service-specific extensions. Use the `quarkus.aws` prefix for clients managed by the generic extension.
 endif::[]
 
 == Configuration Reference

@@ -16,7 +16,7 @@ import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.services.fake.FakeClient;
 
 /**
- * Disabling Dev Services under quarkus.aws applies to dedicated services.
+ * Disabling Dev Services under quarkus.aws applies to service-specific extensions.
  */
 public class GlobalDevServicesDisabledTest {
 

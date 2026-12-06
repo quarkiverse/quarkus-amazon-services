@@ -19,7 +19,7 @@ import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sesv2.SesV2ClientBuilder;
 
 /**
- * Verifies Jandex-based client and builder discovery without SDK class loading, and dedicated extension precedence.
+ * Verifies Jandex-based client and builder discovery without SDK class loading, and service-specific extension precedence.
  */
 class ServiceDiscoveryTest {
     @Test

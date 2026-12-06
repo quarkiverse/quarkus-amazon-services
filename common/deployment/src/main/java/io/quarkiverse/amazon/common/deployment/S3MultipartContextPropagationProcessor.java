@@ -11,8 +11,8 @@ import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
  * Covers the composite futures assembled above the HTTP handler by S3's Java multipart client, see
  * {@link CompositeOperationVisitor}.
  * <p>
- * Registration lives in common deployment so generic SDK clients receive the same transformation without a dedicated S3
- * extension.
+ * Registration lives in common deployment so generic SDK clients receive the same transformation without the
+ * {@code quarkus-amazon-s3} extension.
  */
 public class S3MultipartContextPropagationProcessor {
     static final String CLIENT = "software.amazon.awssdk.services.s3.internal.multipart.MultipartS3AsyncClient";

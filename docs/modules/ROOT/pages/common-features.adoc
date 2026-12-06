@@ -1,18 +1,18 @@
 = Common features
 
-== Generic and dedicated extensions
+== Generic and service-specific extensions
 
-Each dedicated extension, such as `quarkus-amazon-s3` or `quarkus-amazon-dynamodb`, provides the clients of one AWS service.
+Each service-specific extension, such as `quarkus-amazon-s3` or `quarkus-amazon-dynamodb`, provides the clients of one AWS service.
 It is configured under `quarkus.<service>` and adds the service's own features: presigners, enhanced clients,
 transfer managers, config sources, or advanced Dev Services support such as creating resources (queues, topics, buckets…)
 from configuration.
 
 The xref:amazon-sdk.adoc[generic AWS SDK extension], `quarkus-amazon-sdk`, provides standard synchronous and asynchronous clients
-for any AWS SDK service on the classpath that has no dedicated extension. It is configured under `quarkus.aws`.
+for any AWS SDK service on the classpath that has no service-specific extension. It is configured under `quarkus.aws`.
 
 Both kinds of extension share the settings under `quarkus.aws`, as described in <<configuration-precedence>>.
-When a dedicated extension is added for a service, it takes over that service's clients: they are configured under
-`quarkus.<service>`, and the `quarkus.aws` settings remain fallbacks.
+When you add a service-specific extension, it takes over that service's clients. Configure them under
+`quarkus.<service>`. The `quarkus.aws` settings remain fallbacks.
 
 == Named clients
 
@@ -30,7 +30,7 @@ public class DynamoDbEnhancedClientTest {
 
 ----
 
-With named clients, each client of a dedicated extension can have its own settings, for example its credentials:
+With named clients, each client of a service-specific extension can have its own settings, for example its credentials:
 
 [source,properties]
 ----
@@ -81,7 +81,7 @@ The default client uses this order.
 . `+quarkus.aws.*+`
 . AWS SDK default
 
-For a dedicated service, AWS settings such as the region and credentials are under an extra `aws` segment,
+With a service-specific extension, AWS settings such as the region and credentials are under an extra `aws` segment,
 for example `quarkus.s3.aws.region` or `quarkus.s3."client-name".aws.region`.
 
 Credentials are selected as a complete group from the first level that configures any of them:
@@ -263,7 +263,7 @@ The behavior is controlled with `quarkus.<service>.async-client.advanced.vertx-c
 
 For clients managed by the generic `quarkus-amazon-sdk` extension, use
 `quarkus.aws.async-client.advanced.vertx-context-propagation`. This setting applies to all generic services and named clients,
-and to dedicated service extensions that do not set their own value.
+and to service-specific extensions that do not set their own value.
 
 The setting is a boolean:
 
@@ -503,6 +503,6 @@ include::./includes/quarkus-amazon-sync-client.adoc[]
 [[global-configuration-reference]]
 == Global configuration reference
 
-NOTE: Shared `quarkus.aws` settings apply to dedicated and generic clients with the precedence described in <<configuration-precedence>>.
+NOTE: Shared `quarkus.aws` settings apply to clients of service-specific and generic extensions with the precedence described in <<configuration-precedence>>.
 
 include::./includes/quarkus-amazon-clients.adoc[]

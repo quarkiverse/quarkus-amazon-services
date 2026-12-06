@@ -21,7 +21,7 @@ import software.amazon.awssdk.awscore.client.builder.AwsAsyncClientBuilder;
 import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
 
 /**
- * Creates the builders of an AWS SDK service that has no dedicated extension, configured by quarkus.aws alone.
+ * Creates the builders of an AWS SDK service that has no service-specific extension, configured by quarkus.aws alone.
  */
 public class AmazonSdkClientFactory extends AmazonClientFactory {
     /** Identifies the internal beans creating a new, unconfigured builder on each lookup. */

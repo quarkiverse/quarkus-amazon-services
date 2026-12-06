@@ -11,7 +11,7 @@ import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.services.fake.FakeClient;
 
 /**
- * Verifies shared interceptor validation reports the dedicated service's config key.
+ * Verifies shared interceptor validation reports the service-specific config key.
  */
 class InvalidInterceptorsTest {
     @RegisterExtension

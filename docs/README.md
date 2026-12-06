@@ -177,7 +177,7 @@ The generic guide defines these additional attributes before including the skele
 
 | Attribute | Meaning | Default |
 |---|---|---|
-| `generic-extension` | Selects generic integration text and adds the raw SDK dependency step | unset (dedicated extension) |
+| `generic-extension` | Selects generic integration text and adds the raw SDK dependency step | unset (service-specific extension) |
 | `guide-title` | Page title | `{service-name-uppercase} Client` |
 | `aws-config-prefix` | Full region/credentials group prefix | `quarkus.{service-name}.aws`; generic guide uses `quarkus.aws` |
 | `sdk-artifact` | Raw SDK artifact used in the generic guide | explicitly set, e.g. `backup` |

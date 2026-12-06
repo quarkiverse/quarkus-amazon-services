@@ -60,7 +60,7 @@ Without init scripts, the default image remains `floci/floci:latest`.
 
 === Dev Services available for all service extensions
 
-All dedicated service extensions now supply Dev Services, including services without an emulator implementation.
+All service-specific extensions now supply Dev Services, including services without an emulator implementation.
 
 Applications that connect directly to AWS in dev/test mode without an endpoint override must now disable Dev Services
 for newly supported services. For example:
@@ -546,7 +546,7 @@ See xref:amazon-s3.adoc[S3] for client and Transfer Manager examples.
 === Generic AWS SDK extension
 
 The new `quarkus-amazon-sdk` extension can replace hand-written producers for standard AWS SDK clients, including services
-without a dedicated extension. Add it together with the required `software.amazon.awssdk:<service>` dependency and HTTP transport.
+without a service-specific extension. Add it together with the required `software.amazon.awssdk:<service>` dependency and HTTP transport.
 Configure such clients under `quarkus.aws`, not `quarkus.<service>.aws`:
 
 [source,properties]
@@ -556,9 +556,9 @@ quarkus.aws.api-call-timeout=10S
 quarkus.aws."archive".region=us-west-2
 ----
 
-If replacing a dedicated extension, move its configuration to the generic prefixes too.
-Keep dedicated extensions for service-specific features such as enhanced clients, presigners, Transfer Managers or AWS ConfigSources.
-When both extension types are installed, the dedicated extension's configuration takes precedence for its service.
+If replacing a service-specific extension, move its configuration to the generic prefixes too.
+Keep service-specific extensions for features such as enhanced clients, presigners, Transfer Managers or AWS ConfigSources.
+When both extension types are installed, the service-specific extension's configuration takes precedence for its service.
 See xref:amazon-sdk.adoc[Generic AWS SDK] for setup and coexistence.
 
 === Remote expressions and stored credentials

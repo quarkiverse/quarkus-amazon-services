@@ -2,7 +2,7 @@ package io.quarkiverse.amazon.common.test;
 
 import io.quarkus.test.QuarkusExtensionTest;
 
-/** Common application setup for the dedicated and generic extension fixtures. */
+/** Common application setup for the service-specific and generic extension fixtures. */
 public final class AsyncClientContextTestSupport {
     private AsyncClientContextTestSupport() {
     }
