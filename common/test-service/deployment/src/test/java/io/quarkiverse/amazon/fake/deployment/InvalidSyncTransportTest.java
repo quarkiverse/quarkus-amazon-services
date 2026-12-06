@@ -11,7 +11,7 @@ import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.services.fake.FakeClient;
 
 /**
- * Verifies shared TLS file-store validation reports the dedicated service's sync transport config key.
+ * Verifies shared TLS file-store validation reports the service-specific sync transport config key.
  */
 class InvalidSyncTransportTest {
     @RegisterExtension

@@ -11,7 +11,7 @@ import io.quarkus.test.QuarkusExtensionTest;
 import software.amazon.awssdk.services.fake.FakeClient;
 
 /**
- * Verifies shared telemetry validation reports the dedicated service's config key when its required extension is missing.
+ * Verifies shared telemetry validation reports the service-specific config key when its required extension is missing.
  */
 class InvalidTelemetryTest {
     @RegisterExtension

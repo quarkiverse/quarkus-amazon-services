@@ -14,7 +14,7 @@ import io.quarkiverse.amazon.common.runtime.AwsCredentialsProviderType;
 import io.quarkiverse.amazon.common.runtime.HasAmazonClientRuntimeConfig;
 import io.quarkiverse.amazon.common.runtime.RuntimeConfigurationError;
 
-/** Shared inheritance and diagnostic edge cases for dedicated and generic client configuration. */
+/** Shared inheritance and diagnostic edge cases for client configuration in service-specific and generic extensions. */
 public abstract class AbstractConfigurationResolutionTest {
     protected abstract HasAmazonClientRuntimeConfig configuration(Map<String, String> properties);
 

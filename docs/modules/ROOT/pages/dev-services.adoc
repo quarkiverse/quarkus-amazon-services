@@ -63,7 +63,7 @@ If none of the supported stacks does, disable Dev Services for the service with 
 
 == Configuration precedence and credentials
 
-This applies to both dedicated extensions and the generic AWS SDK extension.
+This applies to both service-specific extensions and the generic AWS SDK extension.
 Dev Services supplies connection defaults, not mandatory overrides: explicit properties in `application.properties`,
 environment variables or JVM system properties take precedence over the values supplied by Dev Services.
 
@@ -78,12 +78,12 @@ so that production credentials are not active in dev or test mode:
 
 [source,properties]
 ----
-# Dedicated extension
+# Service-specific extension
 %prod.quarkus.sesv2.aws.region=eu-west-1
 %prod.quarkus.sesv2.aws.credentials.type=profile
 %prod.quarkus.sesv2.aws.credentials.profile-provider.profile-name=production
 
-# Generic extension (alternative to the dedicated configuration above)
+# Generic extension (alternative to the service-specific configuration above)
 %prod.quarkus.aws.region=eu-west-1
 %prod.quarkus.aws.credentials.type=profile
 %prod.quarkus.aws.credentials.profile-provider.profile-name=production
@@ -266,7 +266,7 @@ If a resource is missing, restart dev mode or create it in the local stack.
 == Dev Services Configuration Reference
 
 These settings apply to every extension.
-Each dedicated extension can override `enabled`, `provider` and `container-properties` under `quarkus.<service>.devservices`,
+Each service-specific extension can override `enabled`, `provider` and `container-properties` under `quarkus.<service>.devservices`,
 and some add their own settings, such as SQS queues or S3 buckets.
 They are listed in the Dev Services section of each extension's configuration reference.
 
