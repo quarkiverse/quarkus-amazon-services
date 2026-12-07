@@ -4,10 +4,10 @@ on:
   schedule:
     - cron: '23 6 * * 1'
   workflow_dispatch:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize]
-    paths: [pom.xml]
+  workflow_run:
+    workflows: [Build]
+    types: [requested]
+    branches: ['dependabot/maven/**']
 
 permissions:
   contents: read
@@ -16,17 +16,17 @@ defaults:
   run:
     shell: bash
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || 'weekly' }}
-
 jobs:
   sync:
     if: >-
       github.repository == 'quarkiverse/quarkus-amazon-services' &&
-      (github.event_name != 'pull_request_target' ||
-      (github.event.pull_request.user.login == 'dependabot[bot]' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      startsWith(github.event.pull_request.head.ref, 'dependabot/maven/')))
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].base.ref == 'main'))
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event.workflow_run.pull_requests[0].number || 'weekly' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -38,8 +38,8 @@ jobs:
       - name: Prepare synchronized Git tree
         id: sync
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           target=HEAD
           if [[ -n "$PR_NUMBER" ]]; then
@@ -64,20 +64,20 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/create-github-app-token@v3
-        if: steps.sync.outputs.changed == 'true' || github.event_name != 'pull_request_target'
+        if: steps.sync.outputs.changed == 'true' || github.event_name != 'workflow_run'
         id: app-token
         with:
           client-id: ${{ vars.CI_APP_CLIENT_ID }}
           private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: ${{ github.event_name != 'pull_request_target' && 'write' || '' }}
+          permission-pull-requests: ${{ github.event_name != 'workflow_run' && 'write' || '' }}
 
       - name: Publish synchronized resources
         if: steps.app-token.outcome == 'success'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
-          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REF: ${{ github.event.workflow_run.head_branch }}
           PARENT: ${{ steps.sync.outputs.parent }}
           TREE: ${{ steps.sync.outputs.tree }}
           VERSION: ${{ steps.sync.outputs.version }}
