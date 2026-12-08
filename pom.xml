@@ -51,7 +51,7 @@
     <quarkus.version>4.0.1</quarkus.version>
 
     <!-- https://github.com/aws/aws-sdk-java-v2/releases -->
-    <awssdk.version>2.59.15</awssdk.version>
+    <awssdk.version>2.60.0</awssdk.version>
     <s3-encryption.version>4.0.4</s3-encryption.version>
     
     <!-- https://github.com/awslabs/aws-crt-java/releases -->
