@@ -33,7 +33,7 @@ public class SqsDevServicesAwsStackProcessor extends AbstractDevServicesAwsStack
         configuration.queues().ifPresent(queues -> {
 
             try (SqsClient client = awsStackContainer.configure(SqsClient.builder())
-                    .httpClientBuilder(UrlConnectionHttpClient.builder())
+                    .httpClientBuilder(awsStackContainer.provisioningHttpClient(UrlConnectionHttpClient.builder()))
                     .build()) {
                 for (var queueName : queues) {
                     Map<QueueAttributeName, String> attributes = new HashMap<>();

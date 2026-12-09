@@ -30,7 +30,7 @@ public class SesV2DevServicesAwsStackProcessor extends AbstractDevServicesAwsSta
         configuration.verifiedEmails().ifPresent(emails -> {
 
             try (SesV2Client client = awsStackContainer.configure(SesV2Client.builder())
-                    .httpClientBuilder(UrlConnectionHttpClient.builder())
+                    .httpClientBuilder(awsStackContainer.provisioningHttpClient(UrlConnectionHttpClient.builder()))
                     .build()) {
                 for (var email : emails) {
                     try {

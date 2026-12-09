@@ -29,7 +29,7 @@ ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_AWS__CLIENT_NAME__DEVSERVICES_PROVIDER+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`floci`, `localstack`, `ministack`, `moto`
+a|`floci`, `localstack`, `ministack`, `moto`, `aws-emulator`
 |
 
 

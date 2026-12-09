@@ -32,7 +32,7 @@ public class SnsDevServicesAwsStackProcessor extends AbstractDevServicesAwsStack
         configuration.topics().ifPresent(topics -> {
 
             try (SnsClient client = awsStackContainer.configure(SnsClient.builder())
-                    .httpClientBuilder(UrlConnectionHttpClient.builder())
+                    .httpClientBuilder(awsStackContainer.provisioningHttpClient(UrlConnectionHttpClient.builder()))
                     .build()) {
                 for (var topicName : topics) {
                     Map<String, String> attributes = new HashMap<>();

@@ -3407,7 +3407,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto"
+The dev services stack provider to use for this service. If not specified, the global setting from quarkus.aws.devservices.provider is used. Supported values: "floci", "localstack", "ministack", "moto", "aws-emulator"
 
 This allows per-service override of the global stack selection.
 
@@ -3419,7 +3419,7 @@ ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_ACM_DEVSERVICES_PROVIDER+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`floci`, `localstack`, `ministack`, `moto`
+a|`floci`, `localstack`, `ministack`, `moto`, `aws-emulator`
 |
 
 

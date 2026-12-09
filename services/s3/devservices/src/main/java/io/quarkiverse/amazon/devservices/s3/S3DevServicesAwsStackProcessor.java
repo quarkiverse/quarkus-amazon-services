@@ -65,7 +65,7 @@ public class S3DevServicesAwsStackProcessor extends AbstractDevServicesAwsStackP
 
         try (S3Client client = localstack.configure(S3Client.builder())
                 .forcePathStyle(true)
-                .httpClientBuilder(UrlConnectionHttpClient.builder())
+                .httpClientBuilder(localstack.provisioningHttpClient(UrlConnectionHttpClient.builder()))
                 .build()) {
             for (var bucketName : buckets) {
                 try {
