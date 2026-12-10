@@ -9,6 +9,7 @@ Dev Services for Amazon Services supports multiple stack providers:
 * **Floci**: A lightweight AWS service mock library built with Quarkus. It is the default stack provider. Not all services are supported yet, but it is actively developed and new services are added regularly.
 * **MiniStack**: An alternative stack provider that runs real services in a containerized environment.
 * **Moto**: A lightweight AWS service mock library, using the motoserver container (historically used for Cognito User Pools)
+* **AWS Emulator**: AWS's official local emulator.
 * **LocalStack**: An alternative stack provider, supported up to version 4.13 (latest free community version).
 
 [WARNING]
@@ -105,7 +106,7 @@ quarkus.aws.devservices.moto.shared=false
 quarkus.aws.devservices.localstack.shared=false
 ----
 
-In test mode, sharing is always disabled. Containers are identified by the `quarkus-dev-service-{stack}` label, where `{stack}` is the provider name (`floci`, `ministack`, `moto`, or `localstack`). Each stack provider uses its own name by default. To use multiple shared containers for the same provider, set its `service-name` property (for example, `quarkus.aws.devservices.floci.service-name`).
+In test mode, sharing is always disabled. Containers are identified by the `quarkus-dev-service-{stack}` label, where `{stack}` is the provider name (`floci`, `ministack`, `moto`, `aws-emulator`, or `localstack`). Each stack provider uses its own name by default. To use multiple shared containers for the same provider, set its `service-name` property (for example, `quarkus.aws.devservices.floci.service-name`).
 
 == Configuring the image
 
@@ -132,6 +133,21 @@ quarkus.aws.devservices.moto.image-name=motoserver/moto:latest
 # Global LocalStack configuration
 quarkus.aws.devservices.localstack.image-name=localstack/localstack:4.13
 ----
+
+[[aws-emulator]]
+=== AWS Emulator
+
+When `quarkus.aws.devservices.aws-emulator.image-name` is unset, Dev Services builds and caches
+`localhost/quarkus-aws-emulator:<version>-<arch>-<hash>` from the bundled Dockerfile.
+To use an image you built, set `quarkus.aws.devservices.aws-emulator.image-name` to its image reference.
+
+[WARNING]
+====
+AWS Emulator and HTTPS endpoints that require a different TLS truststore need separate client transports.
+For generic SDK clients, the truststore is set on `quarkus.aws.sync-client` and `quarkus.aws.async-client`,
+which every Amazon client without its own TLS configuration inherits.
+`aws-crt` transports cannot use AWS Emulator.
+====
 
 === LocalStack Auth Token
 
@@ -275,6 +291,10 @@ include::./includes/quarkus-amazon-devservices.adoc[]
 === Floci
 
 include::./includes/quarkus-amazon-devservices-floci.adoc[]
+
+=== AWS Emulator
+
+include::./includes/quarkus-amazon-devservices-aws-emulator.adoc[]
 
 === LocalStack
 

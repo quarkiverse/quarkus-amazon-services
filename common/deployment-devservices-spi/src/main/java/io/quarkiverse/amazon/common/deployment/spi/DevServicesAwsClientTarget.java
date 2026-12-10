@@ -8,7 +8,11 @@ import org.eclipse.microprofile.config.Config;
 import io.smallrye.config.DefaultValuesConfigSource;
 
 /** A consumer's local-service connection namespace, independent of every other service and named client. */
-public record DevServicesAwsClientTarget(String prefix, Map<String, String> defaults) {
+public record DevServicesAwsClientTarget(String prefix, String transportPrefix, Map<String, String> defaults) {
+    public DevServicesAwsClientTarget(String prefix, Map<String, String> defaults) {
+        this(prefix, null, defaults);
+    }
+
     public DevServicesAwsClientTarget {
         defaults = Map.copyOf(defaults);
     }
@@ -37,6 +41,10 @@ public record DevServicesAwsClientTarget(String prefix, Map<String, String> defa
         values.put(prefix + ".region", stack.getRegion());
         values.put(prefix + ".access-key", stack.getAccessKey());
         values.put(prefix + ".secret-key", stack.getSecretKey());
+        if (transportPrefix != null) {
+            stack.addTransportProperties(values, transportPrefix);
+            stack.sdkProperties().forEach((key, value) -> values.put(transportPrefix + "." + key, value));
+        }
         return values;
     }
 }

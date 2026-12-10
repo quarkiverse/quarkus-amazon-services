@@ -44,7 +44,8 @@ public class S3EncryptionDevServicesProcessor {
         }
         var properties = ConfigProvider.getConfig();
         var backend = provisioning.provider().orElseGet(global::provider);
-        if (!properties.getOptionalValue(AWS + ".devservices." + backend.name().toLowerCase(Locale.ROOT) + ".enabled",
+        String backendName = backend.name().toLowerCase(Locale.ROOT).replace('_', '-');
+        if (!properties.getOptionalValue(AWS + ".devservices." + backendName + ".enabled",
                 Boolean.class).orElse(true)) {
             return;
         }
@@ -66,7 +67,7 @@ public class S3EncryptionDevServicesProcessor {
             if (noS3Endpoint && (dependencies.s3Async().isEmpty() || (sync && dependencies.s3().isEmpty()))
                     && localS3.add(name)) {
                 s3.produce(new RequireS3DevServicesBuildItem(provisioning, provisioning.buckets(),
-                        new DevServicesAwsClientTarget(prefix + ".devservices.s3", Map.of())));
+                        new DevServicesAwsClientTarget(prefix + ".devservices.s3", ENCRYPTION, Map.of())));
             }
             // Do not wrap data written to remote S3 with an emulator key unless the app opts in.
             boolean borrowsS3 = dependencies.s3Async().isPresent() || (sync && dependencies.s3().isPresent());
@@ -111,7 +112,7 @@ public class S3EncryptionDevServicesProcessor {
                 defaults.put(target + ".allow-remote-s3", "true");
             }
             kms.produce(new RequireKmsDevServicesBuildItem(provisioning, aliases,
-                    new DevServicesAwsClientTarget(target, defaults)));
+                    new DevServicesAwsClientTarget(target, ENCRYPTION, defaults)));
         }
     }
 

@@ -1,0 +1,136 @@
+[.configuration-legend]
+icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
+[.configuration-reference.searchable, cols="80,.^10,.^10"]
+|===
+
+h|[.header-title]##Configuration property##
+h|Type
+h|Default
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-enabled[`+++quarkus.aws.devservices.aws-emulator.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether Dev Services can start AWS Emulator when selected by a client.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-shared]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-shared[`+++quarkus.aws.devservices.aws-emulator.shared+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.shared+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether applications can discover and share the container in dev mode. Defaults to the global Dev Services sharing setting.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_SHARED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_SHARED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-service-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-service-name[`+++quarkus.aws.devservices.aws-emulator.service-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.service-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+The value of the `quarkus-dev-service-aws-emulator` label used to find the shared container.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_SERVICE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_SERVICE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++aws-emulator+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-image-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-image-name[`+++quarkus.aws.devservices.aws-emulator.image-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.image-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Container image override. By default, Dev Services builds the image locally from AWS's Linux package. A prebuilt image must accept the AWS Emulator command options and have a writable `/home/emulator`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_IMAGE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_IMAGE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port[`+++quarkus.aws.devservices.aws-emulator.port+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.port+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Fixed loopback port to publish and listen on. If omitted, the container engine picks a free host port.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_PORT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_PORT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-container-properties-environment-variable-name]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-container-properties-environment-variable-name[`+++quarkus.aws.devservices.aws-emulator.container-properties."environment-variable-name"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.container-properties."environment-variable-name"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Environment variables passed to the emulator container. Set `EMULATOR_TELEMETRY=on` to enable AWS Emulator telemetry.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_CONTAINER_PROPERTIES__ENVIRONMENT_VARIABLE_NAME_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_CONTAINER_PROPERTIES__ENVIRONMENT_VARIABLE_NAME_+++`
+endif::add-copy-button-to-env-var[]
+--
+|Map<String,String>
+|
+
+|===

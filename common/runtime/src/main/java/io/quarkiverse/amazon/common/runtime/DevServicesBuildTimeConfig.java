@@ -29,7 +29,7 @@ public interface DevServicesBuildTimeConfig {
     /**
      * The dev services stack provider to use for this service.
      * If not specified, the global setting from quarkus.aws.devservices.provider is used.
-     * Supported values: "floci", "localstack", "ministack", "moto"
+     * Supported values: "floci", "localstack", "ministack", "moto", "aws-emulator"
      * <p>
      * This allows per-service override of the global stack selection.
      * </p>
