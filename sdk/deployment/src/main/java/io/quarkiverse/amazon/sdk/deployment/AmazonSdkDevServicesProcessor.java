@@ -78,12 +78,10 @@ public class AmazonSdkDevServicesProcessor {
             for (String name : localClients) {
                 // Scope defaults to the generic SDK client.
                 String target = AmazonSdkDevServicesRuntimeConfig.clientPrefix(name);
-                defaults.put(target + ".endpoint-override", stack.getEndpoint().toString());
-                defaults.put(target + ".region", stack.getRegion());
-                defaults.put(target + ".credentials.type", "static");
-                defaults.put(target + ".credentials.static-provider.access-key-id", stack.getAccessKey());
-                defaults.put(target + ".credentials.static-provider.secret-access-key", stack.getSecretKey());
+                defaults.putAll(stack.clientProperties(target, target));
             }
+            // shortcut: named SDK clients share TLS settings until transports support per-client configuration.
+            stack.addTransportProperties(defaults, "quarkus.aws");
             return defaults;
         });
     }

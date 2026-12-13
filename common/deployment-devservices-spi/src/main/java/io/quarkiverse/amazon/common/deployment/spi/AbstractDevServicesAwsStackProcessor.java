@@ -1,6 +1,5 @@
 package io.quarkiverse.amazon.common.deployment.spi;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -21,10 +20,6 @@ public abstract class AbstractDevServicesAwsStackProcessor {
     private static final Logger log = Logger.getLogger(AbstractDevServicesAwsStackProcessor.class);
 
     private static final String ENDPOINT_OVERRIDE = "quarkus.%s.endpoint-override";
-    private static final String AWS_REGION = "quarkus.%s.aws.region";
-    private static final String AWS_CREDENTIALS_TYPE = "quarkus.%s.aws.credentials.type";
-    private static final String AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID = "quarkus.%s.aws.credentials.static-provider.access-key-id";
-    private static final String AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY = "quarkus.%s.aws.credentials.static-provider.secret-access-key";
 
     /**
      * Setup method to be called by service processors.
@@ -93,16 +88,10 @@ public abstract class AbstractDevServicesAwsStackProcessor {
      * @return map of configuration properties
      */
     protected Function<AwsStackContainer, Map<String, String>> getAwsStackClientConfig(String serviceName) {
+        String prefix = "quarkus." + serviceName;
         return awsStackContainer -> {
-            Map<String, String> config = new HashMap<>();
-            config.put(String.format(ENDPOINT_OVERRIDE, serviceName),
-                    awsStackContainer.getEndpoint().toString());
-            config.put(String.format(AWS_REGION, serviceName), awsStackContainer.getRegion());
-            config.put(String.format(AWS_CREDENTIALS_TYPE, serviceName), "static");
-            config.put(String.format(AWS_CREDENTIALS_STATIC_PROVIDER_ACCESS_KEY_ID, serviceName),
-                    awsStackContainer.getAccessKey());
-            config.put(String.format(AWS_CREDENTIALS_STATIC_PROVIDER_SECRET_ACCESS_KEY, serviceName),
-                    awsStackContainer.getSecretKey());
+            Map<String, String> config = awsStackContainer.clientProperties(prefix, prefix + ".aws");
+            awsStackContainer.addTransportProperties(config, prefix);
             return config;
         };
     }

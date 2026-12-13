@@ -15,7 +15,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The dev services stack provider to use. Supported values: "floci" (default), "localstack", "ministack", "moto"
+The dev services stack provider to use. Supported values: "floci" (default), "localstack", "ministack", "moto", "aws-emulator"
 
 This is a global setting that can be overridden per-service using the service-specific devservices.provider configuration.
 
@@ -27,7 +27,7 @@ ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_AWS_DEVSERVICES_PROVIDER+++`
 endif::add-copy-button-to-env-var[]
 --
-a|`floci`, `localstack`, `ministack`, `moto`
+a|`floci`, `localstack`, `ministack`, `moto`, `aws-emulator`
 |`+++floci+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-enabled]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-enabled[`+++quarkus.aws.devservices.enabled+++`]##

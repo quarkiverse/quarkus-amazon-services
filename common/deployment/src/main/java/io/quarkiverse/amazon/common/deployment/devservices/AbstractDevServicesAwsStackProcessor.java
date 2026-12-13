@@ -199,7 +199,7 @@ public abstract class AbstractDevServicesAwsStackProcessor {
         return false;
     }
 
-    private static Map<String, String> clientProperties(AwsStackContainer stack,
+    static Map<String, String> clientProperties(AwsStackContainer stack,
             List<DevServicesAwsStackProviderBuildItem> requestedServices) {
         Map<String, String> config = new HashMap<>();
         for (DevServicesAwsStackProviderBuildItem requestedService : requestedServices) {
@@ -222,9 +222,14 @@ public abstract class AbstractDevServicesAwsStackProcessor {
     static ServiceConfig buildServiceConfig(GlobalDevServicesBuildTimeConfig globalConfig,
             AwsStackDevServicesBuildTimeConfig config,
             List<DevServicesAwsStackProviderBuildItem> requestedServices) {
-        return new ServiceConfig(globalConfig, config, requestedServices.stream()
+        return new ServiceConfig(globalConfig, config, serviceConfigs(requestedServices));
+    }
+
+    static Map<String, Set<DevServicesBuildTimeConfig>> serviceConfigs(
+            List<DevServicesAwsStackProviderBuildItem> requestedServices) {
+        return requestedServices.stream()
                 .collect(Collectors.groupingBy(DevServicesAwsStackProviderBuildItem::getServiceName,
-                        Collectors.mapping(DevServicesAwsStackProviderBuildItem::getConfig, Collectors.toSet()))));
+                        Collectors.mapping(DevServicesAwsStackProviderBuildItem::getConfig, Collectors.toSet())));
     }
 
     public record ServiceConfig(GlobalDevServicesBuildTimeConfig globalConfig,

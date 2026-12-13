@@ -60,7 +60,7 @@ public class KmsDevServicesAwsStackProcessor extends AbstractDevServicesAwsStack
         }
 
         try (KmsClient client = awsStackContainer.configure(KmsClient.builder())
-                .httpClientBuilder(UrlConnectionHttpClient.builder())
+                .httpClientBuilder(awsStackContainer.provisioningHttpClient(UrlConnectionHttpClient.builder()))
                 .build()) {
             for (var keyName : keys) {
                 try {
