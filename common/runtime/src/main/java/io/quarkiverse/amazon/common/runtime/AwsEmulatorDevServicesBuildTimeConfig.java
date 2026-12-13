@@ -45,7 +45,7 @@ public interface AwsEmulatorDevServicesBuildTimeConfig {
      * {@code MAJOR.MINOR.PATCH} release from AWS, such as {@code 1.0.1222}. This setting applies when
      * {@code image-name} is unset.
      */
-    @WithDefault("1.0.1111")
+    @WithDefault("1.0.1222")
     String buildVersion();
 
     /**
