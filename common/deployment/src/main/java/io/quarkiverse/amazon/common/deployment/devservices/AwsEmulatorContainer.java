@@ -59,7 +59,6 @@ final class AwsEmulatorContainer extends StartableContainer<GenericContainer<?>>
     private static final String CREDENTIALS_FILE = "emulator_credentials";
     private static final String TRUSTSTORE_FILE = "truststore.p12";
     private static final String TRUSTSTORE_PASSWORD = "changeit";
-    private static final String PACKAGE_VERSION = "1.0.1111";
 
     private final Config applicationConfig;
     private Stack stack;
@@ -94,7 +93,7 @@ final class AwsEmulatorContainer extends StartableContainer<GenericContainer<?>>
                     @Override
                     protected String resolve() {
                         // Resolve the image during start(), where Quarkus retries stale Docker connections.
-                        return resolveOfficialImage();
+                        return resolveOfficialImage(config.buildVersion());
                     }
                 }).withImagePullPolicy(ignored -> false));
         AbstractDevServicesAwsStackProcessor.configureHostAccess(container);
@@ -113,7 +112,11 @@ final class AwsEmulatorContainer extends StartableContainer<GenericContainer<?>>
                         .withStartupTimeout(Duration.ofMinutes(2)));
     }
 
-    private static String resolveOfficialImage() {
+    private static String resolveOfficialImage(String version) {
+        if (!version.matches("[0-9]+\\.[0-9]+\\.[0-9]+")) {
+            throw new IllegalArgumentException(
+                    "quarkus.aws.devservices.aws-emulator.build-version must be an AWS Emulator version in MAJOR.MINOR.PATCH format");
+        }
         var docker = DockerClientFactory.instance();
         String engineArchitecture = docker.getInfo().getArchitecture();
         String rpmArchitecture = switch (engineArchitecture) {
@@ -131,7 +134,7 @@ final class AwsEmulatorContainer extends StartableContainer<GenericContainer<?>>
         } catch (IOException e) {
             throw new UncheckedIOException("Unable to read the AWS Emulator image build resources", e);
         }
-        String tag = "localhost/quarkus-aws-emulator:" + PACKAGE_VERSION + "-" + rpmArchitecture + "-"
+        String tag = "localhost/quarkus-aws-emulator:" + version + "-" + rpmArchitecture + "-"
                 + HashUtil.sha256(dockerfile + signingKey).substring(0, 16);
         try {
             docker.client().inspectImageCmd(tag).exec();
@@ -140,7 +143,7 @@ final class AwsEmulatorContainer extends StartableContainer<GenericContainer<?>>
             return new ImageFromDockerfile(tag, false)
                     .withFileFromString("Dockerfile", dockerfile)
                     .withFileFromString("aws-emulator-signing-key.asc", signingKey)
-                    .withBuildArg("EMULATOR_VERSION", PACKAGE_VERSION)
+                    .withBuildArg("EMULATOR_VERSION", version)
                     .get();
         }
     }

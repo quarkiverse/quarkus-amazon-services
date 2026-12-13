@@ -1,0 +1,131 @@
+name: Sync AWS Emulator version
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sync:
+    if: github.repository == 'quarkiverse/quarkus-amazon-services'
+    concurrency: ${{ github.workflow }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DOWNLOAD_BASE: https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS
+      VERSION_CONFIG: common/runtime/src/main/java/io/quarkiverse/amazon/common/runtime/AwsEmulatorDevServicesBuildTimeConfig.java
+      VERSION_REFERENCE: docs/modules/ROOT/pages/includes/quarkus-amazon-devservices-aws-emulator.adoc
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Select a newer AWS Emulator release
+        id: release
+        run: |
+          catalog="$RUNNER_TEMP/aws-emulator-versions.json"
+          curl --fail --silent --show-error --retry 3 --max-time 30 "$DOWNLOAD_BASE/versions.json" -o "$catalog"
+          version=$(python3 - "$catalog" <<'PY'
+          import json
+          import os
+          import re
+          import sys
+          from pathlib import Path
+
+          catalog = json.loads(Path(sys.argv[1]).read_text())
+          versions = [
+              tuple(map(int, match.groups()))
+              for entry in catalog["versions"]
+              if (match := re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)\.1", entry["version"]))
+          ]
+          if not versions:
+              sys.exit("The AWS catalog contains no release with RPM revision 1.")
+
+          config = Path(os.environ["VERSION_CONFIG"])
+          text = config.read_text()
+          current, = re.finditer(r'@WithDefault\("([0-9]+\.[0-9]+\.[0-9]+)"\)\s+String buildVersion\(\);', text)
+          latest = max(versions)
+          if latest > tuple(map(int, current[1].split("."))):
+              version = ".".join(map(str, latest))
+              config.write_text(text[:current.start(1)] + version + text[current.end(1):])
+              print(version)
+          PY
+          )
+          if [[ -z "$version" ]]; then
+            echo 'The pinned AWS Emulator version is up to date.'
+            exit 0
+          fi
+          for arch in x86_64 aarch64; do
+            for suffix in .rpm .rpm.sig; do
+              curl --head --fail --silent --show-error --retry 3 --max-time 30 --output /dev/null \
+                "$DOWNLOAD_BASE/aws-emulator-$version-1-$arch$suffix"
+            done
+          done
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.release.outputs.version != ''
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Regenerate the configuration reference
+        if: steps.release.outputs.version != ''
+        run: |
+          ./mvnw -B -pl docs,common/runtime -am -DskipTests process-classes
+          sed -z -E -i 's/\n+$/\n/' "$VERSION_REFERENCE"
+          git add -- "$VERSION_CONFIG" "$VERSION_REFERENCE"
+          git diff --cached --check
+
+      - uses: actions/create-github-app-token@v3
+        if: steps.release.outputs.version != ''
+        id: app-token
+        with:
+          client-id: ${{ vars.CI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Publish the version update
+        if: steps.app-token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          branch=automation/sync-aws-emulator
+          ref="refs/heads/$branch"
+          title="build: update AWS Emulator to $VERSION"
+          parent=$(git rev-parse HEAD)
+          tree=$(git write-tree)
+
+          gh auth setup-git
+          pr=$(gh pr list --base main --head "$branch" --json number,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+          expected=$(git ls-remote origin "$ref" | cut -f1)
+          if [[ -n "$expected" ]]; then
+            git fetch --no-tags --depth=2 origin "$expected"
+            existing=$(git show -s --format='%T %P' "$expected")
+          fi
+          if [[ "${existing:-}" != "$tree $parent" ]]; then
+            bot="$APP_SLUG[bot]"
+            bot_id=$(gh api "users/$bot" --jq .id)
+            commit=$(git -c user.name="$bot" -c user.email="$bot_id+$bot@users.noreply.github.com" \
+              commit-tree "$tree" -p "$parent" -m "$title")
+            git push --force-with-lease="$ref:$expected" origin "$commit:$ref"
+          fi
+          if [[ -z "$pr" ]]; then
+            gh pr create --base main --head "$branch" --title "$title" \
+              --body 'Updates the default AWS Emulator build version and its generated configuration reference.'
+          else
+            gh pr edit "$pr" --title "$title"
+          fi

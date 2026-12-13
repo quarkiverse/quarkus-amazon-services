@@ -41,6 +41,14 @@ public interface AwsEmulatorDevServicesBuildTimeConfig {
     Optional<String> imageName();
 
     /**
+     * AWS Emulator version to download when building the container image locally. Use a
+     * {@code MAJOR.MINOR.PATCH} release from AWS, such as {@code 1.0.1222}. This setting applies when
+     * {@code image-name} is unset.
+     */
+    @WithDefault("1.0.1111")
+    String buildVersion();
+
+    /**
      * Fixed loopback host port to publish when starting a container. If omitted, the container engine picks a free
      * host port. When joining a shared container, Dev Services uses its published port.
      */

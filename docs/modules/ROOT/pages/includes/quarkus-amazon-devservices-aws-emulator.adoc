@@ -91,6 +91,27 @@ endif::add-copy-button-to-env-var[]
 |string
 |
 
+a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-build-version]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-build-version[`+++quarkus.aws.devservices.aws-emulator.build-version+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.build-version+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+AWS Emulator version to download when building the container image locally. Use a `MAJOR.MINOR.PATCH` release from AWS, such as `1.0.1222`. This setting applies when `image-name` is unset.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_BUILD_VERSION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_BUILD_VERSION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++1.0.1111+++`
+
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port[`+++quarkus.aws.devservices.aws-emulator.port+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.aws.devservices.aws-emulator.port+++[]

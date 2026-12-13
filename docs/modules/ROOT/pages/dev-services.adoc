@@ -139,6 +139,8 @@ quarkus.aws.devservices.localstack.image-name=localstack/localstack:4.13
 
 When `quarkus.aws.devservices.aws-emulator.image-name` is unset, Dev Services builds and caches
 `localhost/quarkus-aws-emulator:<version>-<arch>-<hash>` from the bundled Dockerfile.
+Set `quarkus.aws.devservices.aws-emulator.build-version` to choose the AWS Emulator release for this build,
+for example `1.0.1222`.
 To use an image you built, set `quarkus.aws.devservices.aws-emulator.image-name` to its image reference.
 
 AWS Emulator Dev Services currently supports only container engines that publish ports on the application's
