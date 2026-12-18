@@ -147,10 +147,6 @@ public class AmazonServicesClientsProcessor {
             BuildProducer<NativeImageProxyDefinitionBuildItem> proxyDefinition,
             BuildProducer<ServiceProviderBuildItem> serviceProvider) {
 
-        reflectiveClasses
-                .produce(ReflectiveClassBuildItem.builder("com.sun.xml.internal.stream.XMLInputFactoryImpl",
-                        "com.sun.xml.internal.stream.XMLOutputFactoryImpl").methods().build());
-
         boolean syncTransportNeeded = amazonClients.stream().anyMatch(item -> item.getSyncClassName().isPresent());
         boolean asyncTransportNeeded = amazonClients.stream().anyMatch(item -> item.getAsyncClassName().isPresent());
         final Predicate<RequireAmazonClientTransportBuilderBuildItem> isSyncApache = client -> client
