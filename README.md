@@ -1,6 +1,6 @@
 # Quarkus Amazon Services
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-53-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-54-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 [![Version](https://img.shields.io/maven-central/v/io.quarkiverse.amazonservices/quarkus-amazon-services-bom?logo=apache-maven&style=flat-square)](https://search.maven.org/artifact/io.quarkiverse.amazonservices/quarkus-amazon-services-bom)
@@ -221,6 +221,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/MBBekier"><img src="https://avatars.githubusercontent.com/u/221687905?v=4&size=100" width="100px" height="100px" alt="MBBekier"/><br /><sub><b>MBBekier</b></sub></a><br /><a href="https://github.com/quarkiverse/quarkus-amazon-services/commits?author=MBBekier" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/matheusandre1"><img src="https://avatars.githubusercontent.com/u/92062874?v=4&size=100" width="100px" height="100px" alt="Matheus André"/><br /><sub><b>Matheus André</b></sub></a><br /><a href="https://github.com/quarkiverse/quarkus-amazon-services/commits?author=matheusandre1" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://amaechler.com"><img src="https://avatars.githubusercontent.com/u/1240238?v=4&size=100" width="100px" height="100px" alt="Andreas Maechler"/><br /><sub><b>Andreas Maechler</b></sub></a><br /><a href="https://github.com/quarkiverse/quarkus-amazon-services/issues?q=author%3Aamaechler" title="Bug reports">🐛</a> <a href="https://github.com/quarkiverse/quarkus-amazon-services/commits?author=amaechler" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/synop-erik"><img src="https://avatars.githubusercontent.com/u/223183726?v=4&size=100" width="100px" height="100px" alt="Erik Mattheis"/><br /><sub><b>Erik Mattheis</b></sub></a><br /><a href="https://github.com/quarkiverse/quarkus-amazon-services/commits?author=synop-erik" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
