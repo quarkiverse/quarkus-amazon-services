@@ -110,7 +110,7 @@ Environment variable: `+++QUARKUS_AWS_DEVSERVICES_AWS_EMULATOR_BUILD_VERSION+++`
 endif::add-copy-button-to-env-var[]
 --
 |string
-|`+++1.0.1237+++`
+|`+++1.0.1348+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port]] [.property-path]##link:#quarkus-amazon-common_quarkus-aws-devservices-aws-emulator-port[`+++quarkus.aws.devservices.aws-emulator.port+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -155,4 +155,3 @@ endif::add-copy-button-to-env-var[]
 |
 
 |===
-
