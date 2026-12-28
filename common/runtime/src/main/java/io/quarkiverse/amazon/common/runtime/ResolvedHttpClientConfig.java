@@ -133,7 +133,7 @@ public final class ResolvedHttpClientConfig {
             }
 
             @Override
-            public CrtHttpClientConfig crt() {
+            public AsyncCrtHttpClientConfig crt() {
                 return ResolvedHttpClientConfig.crt(service.crt(), global.crt());
             }
 
@@ -294,8 +294,10 @@ public final class ResolvedHttpClientConfig {
         };
     }
 
-    private static CrtHttpClientConfig crt(CrtHttpClientConfig service, CrtHttpClientConfig global) {
-        return new CrtHttpClientConfig() {
+    // The async type only adds deprecations, so it serves both transports.
+    @SuppressWarnings("removal")
+    private static AsyncCrtHttpClientConfig crt(CrtHttpClientConfig service, CrtHttpClientConfig global) {
+        return new AsyncCrtHttpClientConfig() {
             @Override
             public Optional<Duration> connectionMaxIdleTime() {
                 return service.connectionMaxIdleTime().or(global::connectionMaxIdleTime);
@@ -361,10 +363,10 @@ public final class ResolvedHttpClientConfig {
             }
 
             @Override
-            public TcpKeepAliveConfiguration tcpKeepAlive() {
+            public AsyncTcpKeepAliveConfiguration tcpKeepAlive() {
                 TcpKeepAliveConfiguration s = service.tcpKeepAlive();
                 TcpKeepAliveConfiguration g = global.tcpKeepAlive();
-                return new TcpKeepAliveConfiguration() {
+                return new AsyncTcpKeepAliveConfiguration() {
                     @Override
                     public Optional<Boolean> configuredEnabled() {
                         return s.configuredEnabled().or(g::configuredEnabled);

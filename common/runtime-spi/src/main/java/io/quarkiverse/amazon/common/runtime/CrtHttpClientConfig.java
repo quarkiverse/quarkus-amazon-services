@@ -17,7 +17,6 @@ public interface CrtHttpClientConfig {
     /**
      * The maximum amount of time that a connection should be allowed to remain open
      * while idle.
-     * For async CRT clients an explicit value overrides {@code async-client.connection-max-idle-time}.
      */
     @ConfigDocDefault("60S")
     @WithConverter(DurationConverter.class)
@@ -25,14 +24,12 @@ public interface CrtHttpClientConfig {
 
     /**
      * The maximum number of allowed concurrent requests.
-     * For async CRT clients an explicit value overrides {@code async-client.max-concurrency}.
      */
     @ConfigDocDefault("50")
     Optional<Integer> maxConcurrency();
 
     /**
-     * The amount of time to wait when initially establishing a connection before
-     * giving up and timing out.
+     * The amount of time to wait for a connection from the pool.
      */
     @ConfigDocDefault("10S")
     @WithConverter(DurationConverter.class)
