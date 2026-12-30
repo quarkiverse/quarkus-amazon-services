@@ -168,7 +168,7 @@ class AwsCredentialsProviderScalarConfigTest {
         try (var provider = (ProcessCredentialsProvider) config.type().create(config, ROOT)) {
             assertEquals("123456789012", field(provider, "staticAccountId"));
             assertEquals(false, field(provider, "asyncCredentialUpdateEnabled"));
-            assertEquals(Duration.ofSeconds(15), field(provider, "credentialRefreshThreshold"));
+            assertEquals(Duration.ofSeconds(15), field(provider, "prefetchTime"));
             assertEquals(1024L * 1024, field(provider, "processOutputLimit"));
         }
     }
