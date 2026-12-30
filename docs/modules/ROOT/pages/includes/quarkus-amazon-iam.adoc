@@ -800,10 +800,12 @@ TLS trust managers provider type.
 Available providers:
 
 * `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
+* `system-property` - Provider checks the standard `javax.net.ssl.trustStore`, `javax.net.ssl.trustStorePassword`, and
+                      `javax.net.ssl.trustStoreType` properties defined by the
                        https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
+* `file-store` - Provider that loads the trust store from a file. Not supported by the `aws-crt` transports.
+
+When unset, the `aws-crt` transports use the trust store of the operating system.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1303,7 +1305,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The maximum amount of time that a connection should be allowed to remain open while idle. For async CRT clients an explicit value overrides `async-client.connection-max-idle-time`.
+The maximum amount of time that a connection should be allowed to remain open while idle.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1324,7 +1326,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The maximum number of allowed concurrent requests. For async CRT clients an explicit value overrides `async-client.max-concurrency`.
+The maximum number of allowed concurrent requests.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1345,7 +1347,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The amount of time to wait when initially establishing a connection before giving up and timing out.
+The amount of time to wait for a connection from the pool.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1992,7 +1994,7 @@ endif::add-copy-button-to-config-props[]
 --
 The maximum number of pending acquires allowed.
 
-Once this exceeds, acquire tries will be failed.
+Once this exceeds, acquire tries will be failed. The CRT transport leaves the queue unlimited when this setting is unset.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2080,7 +2082,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-The amount of time to wait when acquiring a connection from the pool before giving up and timing out. For CRT use `crt.connection-acquisition-timeout`, whose SDK default is retained when unset.
+The amount of time to wait when acquiring a connection from the pool before giving up and timing out. For CRT, this setting takes precedence over the deprecated `crt.connection-acquisition-timeout`. If neither is configured, CRT retains its SDK default.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2124,7 +2126,7 @@ endif::add-copy-button-to-config-props[]
 --
 The maximum amount of time that a connection should be allowed to remain open while idle.
 
-Currently has no effect if `quarkus..async-client.use-idle-connection-reaper` is false.
+With Netty, this has no effect when `quarkus..async-client.use-idle-connection-reaper` is false.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2168,7 +2170,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Configure whether to enable or disable TCP KeepAlive. Applicable only to netty-nio client.
+Configure whether to enable TCP keepalive for Netty or CRT. For CRT, this setting takes precedence over the deprecated `crt.tcp-keep-alive.enabled`.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2231,9 +2233,9 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Netty TLS handshake timeout. For CRT use `crt.tls-negotiation-timeout`.
+TLS handshake timeout. For CRT, this setting takes precedence over the deprecated `crt.tls-negotiation-timeout`.
 
-The SDK default changes with `defaults-mode`: 3.1s for standard and cross-region, 1.1s for in-region, 30s for mobile.
+The Netty SDK default changes with `defaults-mode`: 3.1s for standard and cross-region, 1.1s for in-region, 30s for mobile.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2657,10 +2659,12 @@ TLS trust managers provider type.
 Available providers:
 
 * `trust-all` - Use this provider to disable the validation of servers certificates and therefore trust all server certificates.
-* `system-property` - Provider checks the standard `javax.net.ssl.keyStore`, `javax.net.ssl.keyStorePassword`, and
-                      `javax.net.ssl.keyStoreType` properties defined by the
+* `system-property` - Provider checks the standard `javax.net.ssl.trustStore`, `javax.net.ssl.trustStorePassword`, and
+                      `javax.net.ssl.trustStoreType` properties defined by the
                        https://docs.oracle.com/javase/8/docs/technotes/guides/security/jsse/JSSERefGuide.html[JSSE].
-* `file-store` - Provider that loads the key store from a file.
+* `file-store` - Provider that loads the trust store from a file. Not supported by the `aws-crt` transports.
+
+When unset, the `aws-crt` transports use the trust store of the operating system.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -2859,69 +2863,6 @@ h|[[quarkus-amazon-iam_section_quarkus-iam-async-client-crt]] [.section-name.sec
 h|Type
 h|Default
 
-a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-connection-max-idle-time]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-connection-max-idle-time[`+++quarkus.iam.async-client.crt.connection-max-idle-time+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.iam.async-client.crt.connection-max-idle-time+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum amount of time that a connection should be allowed to remain open while idle. For async CRT clients an explicit value overrides `async-client.connection-max-idle-time`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_IAM_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_IAM_ASYNC_CLIENT_CRT_CONNECTION_MAX_IDLE_TIME+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-iam_quarkus-iam[icon:question-circle[title=More information about the Duration format]]
-|`+++60S+++`
-
-a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-max-concurrency]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-max-concurrency[`+++quarkus.iam.async-client.crt.max-concurrency+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.iam.async-client.crt.max-concurrency+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The maximum number of allowed concurrent requests. For async CRT clients an explicit value overrides `async-client.max-concurrency`.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_IAM_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_IAM_ASYNC_CLIENT_CRT_MAX_CONCURRENCY+++`
-endif::add-copy-button-to-env-var[]
---
-|int
-|`+++50+++`
-
-a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-connection-acquisition-timeout]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-connection-acquisition-timeout[`+++quarkus.iam.async-client.crt.connection-acquisition-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.iam.async-client.crt.connection-acquisition-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-The amount of time to wait when initially establishing a connection before giving up and timing out.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_IAM_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_IAM_ASYNC_CLIENT_CRT_CONNECTION_ACQUISITION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-iam_quarkus-iam[icon:question-circle[title=More information about the Duration format]]
-|`+++10S+++`
-
 a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-read-buffer-size-in-bytes]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-read-buffer-size-in-bytes[`+++quarkus.iam.async-client.crt.read-buffer-size-in-bytes+++`]##
 ifdef::add-copy-button-to-config-props[]
 config_property_copy_button:+++quarkus.iam.async-client.crt.read-buffer-size-in-bytes+++[]
@@ -2963,27 +2904,6 @@ endif::add-copy-button-to-env-var[]
 --
 |int
 |
-
-a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-tls-negotiation-timeout]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-tls-negotiation-timeout[`+++quarkus.iam.async-client.crt.tls-negotiation-timeout+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.iam.async-client.crt.tls-negotiation-timeout+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Maximum time allowed for the TLS handshake.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_IAM_ASYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_IAM_ASYNC_CLIENT_CRT_TLS_NEGOTIATION_TIMEOUT+++`
-endif::add-copy-button-to-env-var[]
---
-|link:https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/time/Duration.html[Duration] link:#duration-note-anchor-quarkus-amazon-iam_quarkus-iam[icon:question-circle[title=More information about the Duration format]]
-|`+++10S+++`
 
 a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-post-quantum-tls-enabled]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-post-quantum-tls-enabled[`+++quarkus.iam.async-client.crt.post-quantum-tls-enabled+++`]##
 ifdef::add-copy-button-to-config-props[]
@@ -3238,27 +3158,6 @@ endif::add-copy-button-to-env-var[]
 --
 |boolean
 |`+++true+++`
-
-a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-tcp-keep-alive-enabled]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-tcp-keep-alive-enabled[`+++quarkus.iam.async-client.crt.tcp-keep-alive.enabled+++`]##
-ifdef::add-copy-button-to-config-props[]
-config_property_copy_button:+++quarkus.iam.async-client.crt.tcp-keep-alive.enabled+++[]
-endif::add-copy-button-to-config-props[]
-
-
-[.description]
---
-Configure whether to enable or disable TCP KeepAlive.
-
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_IAM_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_IAM_ASYNC_CLIENT_CRT_TCP_KEEP_ALIVE_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---
-|boolean
-|`+++false+++`
 
 a| [[quarkus-amazon-iam_quarkus-iam-async-client-crt-tcp-keep-alive-keep-alive-interval]] [.property-path]##link:#quarkus-amazon-iam_quarkus-iam-async-client-crt-tcp-keep-alive-keep-alive-interval[`+++quarkus.iam.async-client.crt.tcp-keep-alive.keep-alive-interval+++`]##
 ifdef::add-copy-button-to-config-props[]

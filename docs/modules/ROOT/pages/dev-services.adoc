@@ -151,7 +151,9 @@ local loopback interface.
 AWS Emulator and HTTPS endpoints that require a different TLS truststore need separate client transports.
 For generic SDK clients, the truststore is set on `quarkus.aws.sync-client` and `quarkus.aws.async-client`,
 which every Amazon client without its own TLS configuration inherits.
-`aws-crt` transports cannot use AWS Emulator.
+`aws-crt` transports cannot use this truststore. To use them with AWS Emulator, set
+`tls-trust-managers-provider.type=trust-all` on the service's `sync-client` or `async-client`, in the dev and test profiles
+only. This disables server certificate verification.
 ====
 
 === LocalStack Auth Token

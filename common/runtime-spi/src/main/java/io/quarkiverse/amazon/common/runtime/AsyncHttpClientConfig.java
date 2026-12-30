@@ -39,6 +39,7 @@ public interface AsyncHttpClientConfig {
      * The maximum number of pending acquires allowed.
      * <p>
      * Once this exceeds, acquire tries will be failed.
+     * The CRT transport leaves the queue unlimited when this setting is unset.
      */
     @WithName("max-pending-connection-acquires")
     @ConfigDocDefault("10000")
@@ -94,7 +95,8 @@ public interface AsyncHttpClientConfig {
     /**
      * The amount of time to wait when acquiring a connection from the pool before
      * giving up and timing out.
-     * For CRT use {@code crt.connection-acquisition-timeout}, whose SDK default is retained when unset.
+     * For CRT, this setting takes precedence over the deprecated {@code crt.connection-acquisition-timeout}.
+     * If neither is configured, CRT retains its SDK default.
      */
     @WithConverter(DurationConverter.class)
     @WithName("connection-acquisition-timeout")
@@ -117,8 +119,7 @@ public interface AsyncHttpClientConfig {
      * The maximum amount of time that a connection should be allowed to remain open
      * while idle.
      * <p>
-     * Currently has no effect if
-     * `quarkus.<amazon-service>.async-client.use-idle-connection-reaper` is false.
+     * With Netty, this has no effect when `quarkus.<amazon-service>.async-client.use-idle-connection-reaper` is false.
      */
     @WithConverter(DurationConverter.class)
     @WithName("connection-max-idle-time")
@@ -145,7 +146,8 @@ public interface AsyncHttpClientConfig {
     }
 
     /**
-     * Configure whether to enable or disable TCP KeepAlive. Applicable only to netty-nio client.
+     * Configure whether to enable TCP keepalive for Netty or CRT.
+     * For CRT, this setting takes precedence over the deprecated {@code crt.tcp-keep-alive.enabled}.
      */
     @WithName("tcp-keep-alive")
     @ConfigDocDefault("false")
@@ -159,7 +161,7 @@ public interface AsyncHttpClientConfig {
      * AWS CRT-based HTTP client specific configurations
      */
     @ConfigDocSection
-    CrtHttpClientConfig crt();
+    AsyncCrtHttpClientConfig crt();
 
     /**
      * The HTTP protocol to use.
@@ -179,9 +181,10 @@ public interface AsyncHttpClientConfig {
     Optional<ProtocolNegotiation> protocolNegotiation();
 
     /**
-     * Netty TLS handshake timeout. For CRT use {@code crt.tls-negotiation-timeout}.
+     * TLS handshake timeout. For CRT, this setting takes precedence over the deprecated
+     * {@code crt.tls-negotiation-timeout}.
      * <p>
-     * The SDK default changes with {@code defaults-mode}: 3.1s for standard and cross-region, 1.1s for in-region, 30s for
+     * The Netty SDK default changes with {@code defaults-mode}: 3.1s for standard and cross-region, 1.1s for in-region, 30s for
      * mobile.
      */
     @WithConverter(DurationConverter.class)

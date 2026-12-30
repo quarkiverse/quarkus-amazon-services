@@ -6,6 +6,8 @@ import static io.quarkiverse.amazon.fake.deployment.FakeClientInspector.httpClie
 import static io.quarkiverse.amazon.fake.deployment.FakeClientInspector.httpClientOption;
 import static io.quarkiverse.amazon.fake.deployment.SdkHttpClients.AWS_CRT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,6 +32,7 @@ import software.amazon.awssdk.http.Protocol;
 import software.amazon.awssdk.http.SdkHttpConfigurationOption;
 import software.amazon.awssdk.services.fake.FakeAsyncClient;
 import software.amazon.awssdk.services.fake.FakeClient;
+import software.amazon.awssdk.utils.AttributeMap;
 
 public class AwsCrtClientTest {
 
@@ -47,7 +50,10 @@ public class AwsCrtClientTest {
             .overrideConfigKey("quarkus.fake-service.devservices.enabled", "false")
             .overrideConfigKey("quarkus.fake-service.aws.region", "us-east-1")
             .overrideConfigKey("quarkus.fake-service.sync-client.type", "aws-crt")
-            .overrideConfigKey("quarkus.fake-service.async-client.type", "aws-crt");
+            .overrideConfigKey("quarkus.fake-service.async-client.type", "aws-crt")
+            .overrideConfigKey("quarkus.fake-service.sync-client.tls-key-managers-provider.type", "none")
+            .setLogRecordPredicate(r -> r.getMessage().contains("ignores the configured"))
+            .assertLogRecords(records -> assertTrue(records.isEmpty()));
 
     @Test
     public void test() {
@@ -70,17 +76,36 @@ public class AwsCrtClientTest {
             assertEquals(false, field(proxy, "useEnvironmentVariableValues"));
         }
         assertEquals(Duration.ofSeconds(7), httpClientOption(sync, SdkHttpConfigurationOption.TLS_NEGOTIATION_TIMEOUT));
-        assertEquals(Duration.ofSeconds(7), httpClientOption(async, SdkHttpConfigurationOption.TLS_NEGOTIATION_TIMEOUT));
-        assertEquals(23, httpClientOption(async, SdkHttpConfigurationOption.MAX_CONNECTIONS));
-        assertEquals(Duration.ofSeconds(13), httpClientOption(async, SdkHttpConfigurationOption.CONNECTION_MAX_IDLE_TIMEOUT));
+        assertEquals(Duration.ofSeconds(6), httpClientOption(async, SdkHttpConfigurationOption.TLS_NEGOTIATION_TIMEOUT));
+        assertEquals(Duration.ofSeconds(8), httpClientOption(async, SdkHttpConfigurationOption.CONNECTION_ACQUIRE_TIMEOUT));
+        assertEquals(17, httpClientOption(async, SdkHttpConfigurationOption.MAX_CONNECTIONS));
+        assertEquals(Duration.ofSeconds(11), httpClientOption(async, SdkHttpConfigurationOption.CONNECTION_MAX_IDLE_TIMEOUT));
+        assertEquals(61, field(httpClientBuilder(async), "maxPendingConnectionAcquires"));
+        assertNull(field(httpClientBuilder(async), "tcpKeepAliveConfiguration"));
         assertEquals(Protocol.HTTP1_1, httpClientOption(async, SdkHttpConfigurationOption.PROTOCOL));
     }
 
     @Test
+    void crtSpecificOptionsRemainFallbacks() throws Exception {
+        var config = transportConfig(AsyncHttpClientConfig.class, Map.of(
+                "test.crt.max-concurrency", "23",
+                "test.crt.connection-max-idle-time", "13s",
+                "test.crt.connection-acquisition-timeout", "9s",
+                "test.crt.tls-negotiation-timeout", "7s",
+                "test.crt.tcp-keep-alive.enabled", "true"));
+        var builder = crtConfigurator().configureAsync("test", config);
+        var options = ((AttributeMap.Builder) field(builder, "standardOptions")).build();
+        assertEquals(23, options.get(SdkHttpConfigurationOption.MAX_CONNECTIONS));
+        assertEquals(Duration.ofSeconds(13), options.get(SdkHttpConfigurationOption.CONNECTION_MAX_IDLE_TIMEOUT));
+        assertEquals(Duration.ofSeconds(9), options.get(SdkHttpConfigurationOption.CONNECTION_ACQUIRE_TIMEOUT));
+        assertEquals(Duration.ofSeconds(7), options.get(SdkHttpConfigurationOption.TLS_NEGOTIATION_TIMEOUT));
+        assertNotNull(field(builder, "tcpKeepAliveConfiguration"));
+        assertNull(field(builder, "maxPendingConnectionAcquires"));
+    }
+
+    @Test
     void connectionHealthTimeoutMatchesNativeBoundary() throws Exception {
-        // The conditional CRT configurator is available at runtime, not on this test module's compile classpath.
-        var configurator = Class.forName("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator")
-                .asSubclass(AbstractAmazonClientTransportConfigurator.class).getConstructor().newInstance();
+        var configurator = crtConfigurator();
         for (String timeout : new String[] { "1ms", "1s", "1999ms" }) {
             var syncError = assertThrows(RuntimeConfigurationError.class,
                     () -> configurator.configureSync("test", healthConfig(SyncHttpClientConfig.class, timeout)));
@@ -101,11 +126,21 @@ public class AwsCrtClientTest {
     }
 
     private <T> T healthConfig(Class<T> type, String timeout) {
-        return (new SmallRyeConfigBuilder().withMapping(type, "test")
-                .withSources(new MapBackedConfigSource("test", Map.of(
-                        "test.crt.num-event-loop-threads", "2",
-                        "test.crt.connection-health-configuration.minimum-throughput-in-bps", "128",
-                        "test.crt.connection-health-configuration.minimum-throughput-timeout", timeout)) {
-                }).build().getConfigMapping(type, "test"));
+        return transportConfig(type, Map.of(
+                "test.crt.num-event-loop-threads", "2",
+                "test.crt.connection-health-configuration.minimum-throughput-in-bps", "128",
+                "test.crt.connection-health-configuration.minimum-throughput-timeout", timeout));
+    }
+
+    private static <T> T transportConfig(Class<T> type, Map<String, String> properties) {
+        return new SmallRyeConfigBuilder().withMapping(type, "test")
+                .withSources(new MapBackedConfigSource("test", properties) {
+                }).build().getConfigMapping(type, "test");
+    }
+
+    private static AbstractAmazonClientTransportConfigurator crtConfigurator() throws ReflectiveOperationException {
+        // The conditional CRT configurator is available at runtime, not on this test module's compile classpath.
+        return Class.forName("io.quarkiverse.amazon.common.runtime.AmazonClientAwsCrtTransportConfigurator")
+                .asSubclass(AbstractAmazonClientTransportConfigurator.class).getConstructor().newInstance();
     }
 }
